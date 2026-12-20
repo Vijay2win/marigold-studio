@@ -17,7 +17,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
 
 packages:
-  SherpaOnnx:
+  SherpaOnnxKit:
     path: Vendor/SherpaOnnx
 
 targets:
@@ -35,7 +35,7 @@ targets:
         type: folder
         optional: true
     dependencies:
-      - package: SherpaOnnx
+      - package: SherpaOnnxKit
         product: SherpaOnnxKit
     info:
       path: MarigoldStudio/Info.plist

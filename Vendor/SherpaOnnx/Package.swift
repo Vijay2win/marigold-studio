@@ -7,7 +7,7 @@ import PackageDescription
 // xcframeworks otherwise emit include/module.modulemap and Xcode
 // fails with "Multiple commands produce".
 let package = Package(
-    name: "SherpaOnnx",
+    name: "SherpaOnnxKit",
     platforms: [.iOS(.v13)],
     products: [.library(name: "SherpaOnnxKit", targets: ["SherpaOnnxKit"])],
     targets: [
