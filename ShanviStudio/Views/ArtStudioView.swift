@@ -1,0 +1,534 @@
+import PencilKit
+import SwiftUI
+
+// MARK: - PencilKit canvas wrapper
+
+struct PaintingCanvas: UIViewRepresentable {
+    @Binding var canvasView: PKCanvasView
+    let tool: PKTool
+
+    func makeUIView(context: Context) -> PKCanvasView {
+        canvasView.drawingPolicy = .anyInput
+        canvasView.backgroundColor = .clear
+        canvasView.isOpaque = false
+        canvasView.tool = tool
+        return canvasView
+    }
+
+    func updateUIView(_ uiView: PKCanvasView, context: Context) {
+        uiView.tool = tool
+    }
+}
+
+// MARK: - Template outline drawings (light guide lines under the paint)
+
+struct TemplateOutlineView: View {
+    let template: ColoringTemplate
+    var lineColor: Color = Color(hex: "C9BBA8")
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            let cx = w / 2
+            let cy = h / 2
+            let r = min(w, h) / 2
+
+            ZStack {
+                switch template {
+                case .blank:
+                    EmptyView()
+                case .mandala:
+                    ForEach(0..<4, id: \.self) { i in
+                        Circle()
+                            .stroke(lineColor, lineWidth: 2)
+                            .frame(width: r * 2 * CGFloat(1.0 - Double(i) * 0.22),
+                                   height: r * 2 * CGFloat(1.0 - Double(i) * 0.22))
+                            .position(x: cx, y: cy)
+                    }
+                    ForEach(0..<12, id: \.self) { i in
+                        Ellipse()
+                            .stroke(lineColor, lineWidth: 2)
+                            .frame(width: r * 0.34, height: r * 0.72)
+                            .offset(y: -r * 0.58)
+                            .rotationEffect(.degrees(Double(i) * 30))
+                            .position(x: cx, y: cy)
+                    }
+                case .butterfly:
+                    Ellipse().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.28, height: r * 1.5).position(x: cx, y: cy)
+                    ForEach([-1.0, 1.0], id: \.self) { side in
+                        Ellipse().stroke(lineColor, lineWidth: 2.5)
+                            .frame(width: r * 1.05, height: r * 0.85)
+                            .rotationEffect(.degrees(side * -28))
+                            .position(x: cx + side * r * 0.62, y: cy - r * 0.38)
+                        Ellipse().stroke(lineColor, lineWidth: 2.5)
+                            .frame(width: r * 0.9, height: r * 0.72)
+                            .rotationEffect(.degrees(side * 24))
+                            .position(x: cx + side * r * 0.55, y: cy + r * 0.42)
+                        Circle().stroke(lineColor, lineWidth: 2)
+                            .frame(width: r * 0.34, height: r * 0.34)
+                            .position(x: cx + side * r * 0.62, y: cy - r * 0.38)
+                    }
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.36, height: r * 0.36)
+                        .position(x: cx, y: cy - r * 0.88)
+                case .stainedGlass:
+                    ForEach(0..<5, id: \.self) { i in
+                        Path { p in
+                            p.move(to: CGPoint(x: w * CGFloat(i) / 4, y: 0))
+                            p.addLine(to: CGPoint(x: w * CGFloat(i) / 4, y: h))
+                        }.stroke(lineColor, lineWidth: 2)
+                        Path { p in
+                            p.move(to: CGPoint(x: 0, y: h * CGFloat(i) / 4))
+                            p.addLine(to: CGPoint(x: w, y: h * CGFloat(i) / 4))
+                        }.stroke(lineColor, lineWidth: 2)
+                    }
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 1.1, height: r * 1.1).position(x: cx, y: cy)
+                    DiamondShape().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 1.5, height: r * 1.5).position(x: cx, y: cy)
+                case .oceanWaves:
+                    ForEach(0..<6, id: \.self) { row in
+                        WavePath(amplitude: 26, wavelength: 150)
+                            .stroke(lineColor, lineWidth: 2.5)
+                            .frame(height: 60)
+                            .offset(y: -h / 2 + 70 + CGFloat(row) * (h - 120) / 5)
+                    }
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: 110, height: 110)
+                        .position(x: w - 110, y: 110)
+                case .mountainSunset:
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.62, height: r * 0.62)
+                        .position(x: cx, y: h * 0.34)
+                    TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: w * 0.62, height: h * 0.52)
+                        .position(x: w * 0.34, y: h * 0.72)
+                    TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: w * 0.55, height: h * 0.42)
+                        .position(x: w * 0.72, y: h * 0.78)
+                    Path { p in
+                        p.move(to: CGPoint(x: 0, y: h * 0.94))
+                        p.addLine(to: CGPoint(x: w, y: h * 0.94))
+                    }.stroke(lineColor, lineWidth: 2.5)
+                case .cozyCat:
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 1.25, height: r * 1.25).position(x: cx, y: cy + r * 0.1)
+                    ForEach([-1.0, 1.0], id: \.self) { side in
+                        TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                            .frame(width: r * 0.5, height: r * 0.55)
+                            .position(x: cx + side * r * 0.48, y: cy - r * 0.62)
+                        Circle().fill(lineColor)
+                            .frame(width: 14, height: 14)
+                            .position(x: cx + side * r * 0.3, y: cy - r * 0.05)
+                        ForEach(0..<3, id: \.self) { i in
+                            Path { p in
+                                let y = cy + r * 0.28 + CGFloat(i - 1) * 16
+                                p.move(to: CGPoint(x: cx + side * r * 0.22, y: y))
+                                p.addLine(to: CGPoint(x: cx + side * r * 0.85, y: y + CGFloat(i - 1) * 10))
+                            }.stroke(lineColor, lineWidth: 2)
+                        }
+                    }
+                    Ellipse().stroke(lineColor, lineWidth: 2)
+                        .frame(width: r * 0.22, height: r * 0.14)
+                        .position(x: cx, y: cy + r * 0.28)
+                case .spacePlanets:
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.95, height: r * 0.95)
+                        .position(x: cx - r * 0.25, y: cy)
+                    Ellipse().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 1.7, height: r * 0.42)
+                        .rotationEffect(.degrees(-16))
+                        .position(x: cx - r * 0.25, y: cy + r * 0.08)
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.5, height: r * 0.5)
+                        .position(x: cx + r * 0.85, y: cy - r * 0.62)
+                    Circle().stroke(lineColor, lineWidth: 2)
+                        .frame(width: r * 0.34, height: r * 0.34)
+                        .position(x: cx + r * 0.7, y: cy + r * 0.68)
+                    ForEach(0..<14, id: \.self) { i in
+                        let angle = Double(i) * 2.39996
+                        let dist = r * (0.55 + 0.05 * Double(i % 7))
+                        Image(systemName: "star")
+                            .font(.system(size: 22))
+                            .foregroundStyle(lineColor)
+                            .position(x: cx + cos(angle) * dist, y: cy + sin(angle) * dist * 0.82)
+                    }
+                case .geometricQuilt:
+                    ForEach(0..<4, id: \.self) { row in
+                        ForEach(0..<5, id: \.self) { col in
+                            DiamondShape().stroke(lineColor, lineWidth: 2)
+                                .frame(width: w / 5, height: h / 4)
+                                .position(x: w * (CGFloat(col) + 0.5) / 5,
+                                          y: h * (CGFloat(row) + 0.5) / 4)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct DiamondShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+struct TriangleShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+struct WavePath: Shape {
+    var amplitude: CGFloat
+    var wavelength: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let steps = max(2, Int(rect.width / 8))
+        for i in 0...steps {
+            let x = rect.minX + rect.width * CGFloat(i) / CGFloat(steps)
+            let y = rect.midY + sin((x / wavelength) * .pi * 2) * amplitude
+            if i == 0 { p.move(to: CGPoint(x: x, y: y)) } else { p.addLine(to: CGPoint(x: x, y: y)) }
+        }
+        return p
+    }
+}
+
+// MARK: - Art Studio
+
+struct ArtStudioView: View {
+    @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var speech: SpeechService
+
+    @State private var canvasView = PKCanvasView()
+    @State private var template: ColoringTemplate = .blank
+    @State private var selectedColor: Color = Color(hex: "E86A5E")
+    @State private var brushWidth: CGFloat = 14
+    @State private var toolKind: ToolKind = .marker
+    @State private var ideaIndex: Int = 0
+    @State private var showSaveSheet = false
+    @State private var showClearConfirm = false
+    @State private var celebration: String? = nil
+    @State private var canvasSize: CGSize = .zero
+
+    enum ToolKind: String, CaseIterable, Identifiable {
+        case marker, pencil, crayon, eraser
+        var id: String { rawValue }
+        var label: String {
+            switch self {
+            case .marker: return "Marker"
+            case .pencil: return "Pencil"
+            case .crayon: return "Crayon"
+            case .eraser: return "Eraser"
+            }
+        }
+        var icon: String {
+            switch self {
+            case .marker: return "paintbrush.pointed.fill"
+            case .pencil: return "pencil.tip"
+            case .crayon: return "paintbrush.fill"
+            case .eraser: return "eraser.fill"
+            }
+        }
+    }
+
+    private let palette: [Color] = [
+        Color(hex: "E86A5E"), Color(hex: "F08A43"), Color(hex: "F5C842"),
+        Color(hex: "3B9E78"), Color(hex: "2A9D8F"), Color(hex: "4A8AD4"),
+        Color(hex: "7C5CBF"), Color(hex: "D45E8A"), Color(hex: "EC74A8"),
+        Color(hex: "8C6148"), Color(hex: "2D2638"), Color(hex: "FFFFFF")
+    ]
+
+    private var currentTool: PKTool {
+        switch toolKind {
+        case .marker:
+            return PKInkingTool(.marker, color: UIColor(selectedColor), width: brushWidth)
+        case .pencil:
+            return PKInkingTool(.pencil, color: UIColor(selectedColor), width: max(3, brushWidth * 0.55))
+        case .crayon:
+            return PKInkingTool(.crayon, color: UIColor(selectedColor), width: brushWidth * 1.25)
+        case .eraser:
+            return PKEraserTool(.bitmap, width: brushWidth * 2.2)
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            RoomHeader(emoji: "🎨", title: "Art Studio",
+                       subtitle: "Paint with your finger or Apple Pencil",
+                       accent: StudioTheme.artCoral)
+            ideaBar
+            templatePicker
+            canvasArea
+            toolbar
+        }
+        .padding(28)
+        .studioPage()
+        .navigationTitle("Art Studio")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showSaveSheet) {
+            SaveArtworkSheet(template: template) { title, caption in
+                saveArtwork(title: title, caption: caption)
+            }
+            .environmentObject(speech)
+        }
+        .confirmationDialog("Start a fresh canvas?", isPresented: $showClearConfirm, titleVisibility: .visible) {
+            Button("Yes, clear my painting", role: .destructive) {
+                canvasView.drawing = PKDrawing()
+            }
+            Button("Keep painting", role: .cancel) {}
+        } message: {
+            Text("Your saved paintings in the gallery will stay safe.")
+        }
+        .overlay {
+            if let celebration {
+                CelebrationOverlay(
+                    title: "Beautiful work, Shanvi! 🎨",
+                    message: celebration,
+                    starsEarned: 3
+                ) { self.celebration = nil }
+            }
+        }
+    }
+
+    private var ideaBar: some View {
+        HStack(spacing: 14) {
+            Text("💡").font(.title)
+            Text(ArtIdeaLibrary.prompts[ideaIndex % ArtIdeaLibrary.prompts.count])
+                .font(.system(.title3, design: .rounded))
+                .foregroundStyle(StudioTheme.inkPrimary)
+            Spacer()
+            SpeakButton(text: ArtIdeaLibrary.prompts[ideaIndex % ArtIdeaLibrary.prompts.count],
+                        tint: StudioTheme.hintGold)
+            Button {
+                ideaIndex += 1
+            } label: {
+                Label("New idea", systemImage: "arrow.triangle.2.circlepath")
+            }
+            .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.artCoral))
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .studioCard(accent: StudioTheme.hintGold, background: StudioTheme.hintGoldSoft)
+    }
+
+    private var templatePicker: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                ForEach(ColoringTemplate.allCases) { item in
+                    ChoiceChip(text: item.title, emoji: item.emoji,
+                               accent: StudioTheme.artCoral,
+                               isSelected: template == item) {
+                        template = item
+                    }
+                }
+            }
+            .padding(.vertical, 2)
+        }
+    }
+
+    private var canvasArea: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(Color.white)
+            TemplateOutlineView(template: template)
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            PaintingCanvas(canvasView: $canvasView, tool: currentTool)
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .overlay(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .strokeBorder(StudioTheme.artCoral.opacity(0.3), lineWidth: 2)
+        )
+        .shadow(color: StudioTheme.inkPrimary.opacity(0.07), radius: 14, x: 0, y: 6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { canvasSize = geo.size }
+                    .onChange(of: geo.size) { _, newValue in canvasSize = newValue }
+            }
+        )
+    }
+
+    private var toolbar: some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 12) {
+                ForEach(palette, id: \.self) { color in
+                    Button {
+                        selectedColor = color
+                        if toolKind == .eraser { toolKind = .marker }
+                    } label: {
+                        Circle()
+                            .fill(color)
+                            .frame(width: 44, height: 44)
+                            .overlay(
+                                Circle().strokeBorder(
+                                    selectedColor == color && toolKind != .eraser
+                                        ? StudioTheme.inkPrimary : StudioTheme.borderSoft,
+                                    lineWidth: selectedColor == color && toolKind != .eraser ? 3.5 : 1.5
+                                )
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Paint color")
+                }
+                ColorPicker("", selection: $selectedColor, supportsOpacity: false)
+                    .labelsHidden()
+                    .frame(width: 48)
+                    .accessibilityLabel("Pick any color")
+                Spacer()
+                ForEach(ToolKind.allCases) { kind in
+                    ChoiceChip(text: kind.label, accent: StudioTheme.artCoral,
+                               isSelected: toolKind == kind) {
+                        toolKind = kind
+                    }
+                }
+            }
+            HStack(spacing: 18) {
+                Image(systemName: "circle.fill")
+                    .font(.system(size: 10))
+                    .foregroundStyle(StudioTheme.inkSecondary)
+                Slider(value: $brushWidth, in: 4...40)
+                    .tint(StudioTheme.artCoral)
+                    .frame(maxWidth: 320)
+                Image(systemName: "circle.fill")
+                    .font(.system(size: 26))
+                    .foregroundStyle(StudioTheme.inkSecondary)
+                Spacer()
+                Button {
+                    canvasView.undoManager?.undo()
+                } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
+                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
+                Button {
+                    canvasView.undoManager?.redo()
+                } label: { Label("Redo", systemImage: "arrow.uturn.forward") }
+                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
+                Button {
+                    showClearConfirm = true
+                } label: { Label("Clear", systemImage: "trash") }
+                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.artCoral))
+                Button {
+                    showSaveSheet = true
+                } label: { Label("Save to Gallery", systemImage: "heart.fill") }
+                    .buttonStyle(StudioPillButtonStyle(background: StudioTheme.artCoral))
+            }
+        }
+        .padding(18)
+        .studioCard(accent: StudioTheme.artCoral)
+    }
+
+    private func saveArtwork(title: String, caption: String) {
+        let size = canvasSize == .zero ? CGSize(width: 900, height: 650) : canvasSize
+        let drawingImage = canvasView.drawing.image(
+            from: CGRect(origin: .zero, size: size), scale: 2
+        )
+        // Composite: white paper + template guide lines + her paint on top.
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let templateImage = ImageRenderer(
+            content: TemplateOutlineView(template: template)
+                .frame(width: size.width, height: size.height)
+        ).uiImage
+        let finalImage = renderer.image { _ in
+            UIColor.white.setFill()
+            UIRectFill(CGRect(origin: .zero, size: size))
+            templateImage?.draw(in: CGRect(origin: .zero, size: size))
+            drawingImage.draw(in: CGRect(origin: .zero, size: size))
+        }
+        if appState.addArtwork(title: title, sentence: caption,
+                               templateName: template.title, image: finalImage) != nil {
+            appState.addStars(3)
+            celebration = caption.isEmpty
+                ? "Your painting is saved in My Gallery & Book."
+                : "“\(caption)” — saved in My Gallery & Book."
+            speech.speak("Beautiful work, Shanvi! Your painting is saved.")
+        }
+    }
+}
+
+// MARK: - Save sheet: name it + write one sentence about it
+
+struct SaveArtworkSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var speech: SpeechService
+    let template: ColoringTemplate
+    let onSave: (String, String) -> Void
+
+    @State private var title: String = ""
+    @State private var caption: String = ""
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    Text("\(template.emoji) Name your painting")
+                        .font(.system(.title, design: .rounded).weight(.bold))
+                        .foregroundStyle(StudioTheme.inkPrimary)
+
+                    TextField("My Painting", text: $title)
+                        .font(.system(.title3, design: .rounded))
+                        .padding(16)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(StudioTheme.surfaceMuted))
+
+                    Text("Write one sentence about your picture:")
+                        .font(.system(.headline, design: .rounded).weight(.semibold))
+                        .foregroundStyle(StudioTheme.inkPrimary)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            ForEach(ArtIdeaLibrary.captionStarters, id: \.self) { starter in
+                                ChoiceChip(text: starter.trimmingCharacters(in: .whitespaces) + "…",
+                                           accent: StudioTheme.wordLavender,
+                                           isSelected: caption.hasPrefix(starter)) {
+                                    caption = starter
+                                }
+                            }
+                        }
+                    }
+
+                    TextField("I painted a…", text: $caption, axis: .vertical)
+                        .font(.system(.title3, design: .rounded))
+                        .lineLimit(2...4)
+                        .padding(16)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(StudioTheme.surfaceMuted))
+
+                    HStack(spacing: 14) {
+                        if !caption.trimmingCharacters(in: .whitespaces).isEmpty {
+                            SpeakButton(text: caption)
+                        }
+                        Spacer()
+                        Button("Keep Painting") { dismiss() }
+                            .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.inkSecondary))
+                        Button {
+                            onSave(title, caption)
+                            dismiss()
+                        } label: {
+                            Label("Save Painting", systemImage: "heart.fill")
+                        }
+                        .buttonStyle(StudioPillButtonStyle(background: StudioTheme.artCoral))
+                    }
+                }
+                .padding(32)
+            }
+            .studioPage()
+            .navigationTitle("Save to Gallery")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .presentationDetents([.large])
+    }
+}
