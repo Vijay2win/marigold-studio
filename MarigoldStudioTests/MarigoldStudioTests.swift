@@ -234,6 +234,12 @@ final class MarigoldStudioTests: XCTestCase {
         XCTAssertEqual(Set(generated.map { $0.seed }).count, generated.count)
     }
 
+    func testCrosswordWordPraises() {
+        XCTAssertGreaterThanOrEqual(CrosswordPlayView.wordPraises.count, 12)
+        XCTAssertEqual(Set(CrosswordPlayView.wordPraises).count,
+                       CrosswordPlayView.wordPraises.count)
+    }
+
     func testTraceSentences() {
         XCTAssertGreaterThanOrEqual(TraceView.traceSentences.count, 30)
         XCTAssertEqual(Set(TraceView.traceSentences).count,

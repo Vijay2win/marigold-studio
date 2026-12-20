@@ -81,6 +81,30 @@ struct CrosswordPlayView: View {
     @State private var correctKeys: Set<String> = []
     @State private var celebration: (title: String, message: String, stars: Int)? = nil
     @State private var didAwardStars = false
+    @State private var praisedClueIDs: Set<String> = []
+    @State private var praise: String? = nil
+    @State private var praiseIndex = 0
+
+    /// Spoken appreciation for every finished word, rotating so it
+    /// always sounds fresh and exciting.
+    static let wordPraises = [
+        "You are AMAZING, Shanvi!",
+        "Wow! Great work! Yay!",
+        "You can do ANYTHING!",
+        "Fantastic spelling, superstar!",
+        "Hooray! You found the word!",
+        "Brilliant! Your brain is shining!",
+        "Yay yay yay! Perfect!",
+        "You are a word wizard!",
+        "Incredible! Keep going, champion!",
+        "Wow, that was super smart!",
+        "Bravo! Beautiful spelling!",
+        "You did it! I am so proud of you!",
+        "Spectacular! Another word conquered!",
+        "Hip hip hooray! Great job!",
+        "You are unstoppable, Shanvi!",
+        "Magnificent! What a clever girl!"
+    ]
 
     private var solution: [[Character?]] { puzzle.solutionGrid() }
     private var cellNumbers: [String: Int] { puzzle.cellNumbers() }
@@ -122,6 +146,25 @@ struct CrosswordPlayView: View {
                 select(clue: first)
             }
         }
+        .overlay(alignment: .top) {
+            if let praise {
+                Text(praise)
+                    .font(.system(.title2, design: .rounded).weight(.bold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 26)
+                    .padding(.vertical, 14)
+                    .background(Capsule().fill(
+                        LinearGradient(colors: [StudioTheme.crosswordTeal,
+                                                StudioTheme.successGreen],
+                                       startPoint: .leading,
+                                       endPoint: .trailing)))
+                    .shadow(radius: 12, y: 5)
+                    .padding(.top, 56)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.45, dampingFraction: 0.6), value: praise)
         .overlay {
             if let celebration {
                 CelebrationOverlay(title: celebration.title,
@@ -519,7 +562,30 @@ struct CrosswordPlayView: View {
         }
     }
 
+    /// Every finished word earns spoken appreciation, a banner, and
+    /// a star, then moves her to the next unfinished word.
+    private func praiseFinishedWords() {
+        for clue in puzzle.clues
+        where !praisedClueIDs.contains(clue.id) && isClueCorrect(clue) {
+            praisedClueIDs.insert(clue.id)
+            appState.addStars(1)
+            let message = Self.wordPraises[praiseIndex % Self.wordPraises.count]
+            praiseIndex += 1
+            praise = "🎉 " + message
+            speech.speak(message + " The word is " + clue.answer.lowercased() + "!")
+            if let next = puzzle.clues.first(where: { !isClueCorrect($0) }) {
+                select(clue: next)
+            }
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2.4))
+                praise = nil
+            }
+            return
+        }
+    }
+
     private func checkCompletion() {
+        praiseFinishedWords()
         for row in 0..<puzzle.rows {
             for col in 0..<puzzle.cols {
                 guard let answer = solution[row][col] else { continue }
@@ -545,7 +611,7 @@ struct CrosswordPlayView: View {
             }
         })
         wrongKeys = []
-        speech.speak("You finished the \(puzzle.title) crossword! Amazing work, Shanvi!")
+        speech.speak("YAY! You finished the whole \(puzzle.title) crossword! You are amazing, Shanvi! You can do anything!")
         celebration = ("Puzzle Complete! 🧩🎉",
                        "You found every word in \(puzzle.title). Amazing spelling!",
                        stars)
