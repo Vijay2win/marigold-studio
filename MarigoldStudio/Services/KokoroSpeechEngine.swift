@@ -29,6 +29,28 @@ final class KokoroSpeechEngine {
         queue.async { [weak self] in _ = self?.loadIfNeeded() }
     }
 
+    // MARK: - Disk cache (survives relaunch)
+
+    private static var cacheDirectory: URL? {
+        let dir = FileManager.default.urls(for: .cachesDirectory,
+                                           in: .userDomainMask).first?
+            .appendingPathComponent("KokoroCache", isDirectory: true)
+        if let dir {
+            try? FileManager.default.createDirectory(
+                at: dir, withIntermediateDirectories: true)
+        }
+        return dir
+    }
+
+    private static func diskCacheURL(for key: String) -> URL? {
+        var hash: UInt64 = 1469598103934665603
+        for byte in key.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 1099511628211
+        }
+        return cacheDirectory?.appendingPathComponent("\(hash).wav")
+    }
+
     /// Warm female reader (af_heart in Kokoro en-v0_19 voice list).
     static let speakerId = 3
 
@@ -135,6 +157,11 @@ final class KokoroSpeechEngine {
                 guard self.isCurrent(token) else { return }
                 let cacheKey = chunk + (slower ? "|slow" : "|normal")
                 var wav = self.cache[cacheKey]
+                if wav == nil, let url = Self.diskCacheURL(for: cacheKey),
+                   let data = try? Data(contentsOf: url) {
+                    wav = data
+                    self.cache[cacheKey] = data
+                }
                 if wav == nil {
                     var genConfig = SherpaOnnxGenerationConfigSwift()
                     genConfig.sid = Self.speakerId
@@ -153,6 +180,9 @@ final class KokoroSpeechEngine {
                     let generated = Self.wavData(samples: samples,
                                                  sampleRate: sampleRate)
                     self.cache[cacheKey] = generated
+                    if let url = Self.diskCacheURL(for: cacheKey) {
+                        try? generated.write(to: url)
+                    }
                     self.cacheOrder.append(cacheKey)
                     if self.cacheOrder.count > 200 {
                         let evict = self.cacheOrder.removeFirst()
