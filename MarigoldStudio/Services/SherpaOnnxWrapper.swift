@@ -1925,7 +1925,7 @@ func sherpaOnnxOfflineSpeechDenoiserGtcrnModelConfig(model: String = "")
 func sherpaOnnxOfflineSpeechDenoiserDpdfNetModelConfig(model: String = "")
   -> SherpaOnnxOfflineSpeechDenoiserDpdfNetModelConfig
 {
-  return SherpaOnnxOfflineSpeechDenoiserDpdfNetModelConfig(model: toCPointer(model))
+  return SherpaOnnxOfflineSpeechDenoiserDpdfNetModelConfig(model: toCPointer(model), attenuation_limit_db: 0)
 }
 
 func sherpaOnnxOfflineSpeechDenoiserModelConfig(
