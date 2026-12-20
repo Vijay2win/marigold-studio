@@ -64,6 +64,16 @@ struct DictationView: View {
 
     private var isExact: Bool { typedWords == targetWords }
 
+    /// Textbook paragraph box: starts roomy and grows with the
+    /// text so every word stays visible, nothing hidden front
+    /// or back, no scrolling inside the box.
+    private var textBoxHeight: CGFloat {
+        let charactersPerLine = 34
+        let lines = max(3, Int(ceil(Double(max(typed.count, 1))
+                                    / Double(charactersPerLine))))
+        return min(320, CGFloat(44 + lines * 44))
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
@@ -91,7 +101,7 @@ struct DictationView: View {
                 ColoredTypingView(text: $typed,
                                   targetWords: targetWords,
                                   focusRequest: focusRequest)
-                    .frame(height: 120)
+                    .frame(height: textBoxHeight)
                     .background(RoundedRectangle(cornerRadius: 18)
                         .fill(StudioTheme.surfaceMuted))
                     .overlay(RoundedRectangle(cornerRadius: 18)
@@ -307,11 +317,12 @@ struct ColoredTypingView: UIViewRepresentable {
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
         view.delegate = context.coordinator
-        view.font = UIFont.rounded(ofSize: 30, weight: .semibold)
+        view.font = UIFont.rounded(ofSize: 32, weight: .semibold)
         view.backgroundColor = .clear
         view.autocorrectionType = .no
         view.autocapitalizationType = .sentences
         view.keyboardType = .default
+        view.isScrollEnabled = false
         view.textContainerInset = UIEdgeInsets(top: 14, left: 14,
                                                bottom: 14, right: 14)
         view.accessibilityLabel = "Type the sentence you hear"
@@ -337,11 +348,15 @@ struct ColoredTypingView: UIViewRepresentable {
 
     private func colored(_ value: String) -> NSAttributedString {
         let result = NSMutableAttributedString(string: value)
-        let baseFont = UIFont.rounded(ofSize: 30, weight: .semibold)
+        let baseFont = UIFont.rounded(ofSize: 32, weight: .semibold)
         result.addAttribute(.font, value: baseFont,
                             range: NSRange(location: 0, length: result.length))
         result.addAttribute(.foregroundColor,
                             value: UIColor.label,
+                            range: NSRange(location: 0, length: result.length))
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineSpacing = 8
+        result.addAttribute(.paragraphStyle, value: paragraph,
                             range: NSRange(location: 0, length: result.length))
         // Color each completed word (followed by a space, or the
         // whole text when it exactly matches so far).
