@@ -1,18 +1,19 @@
 import SwiftUI
+import UIKit
 
 /// Listen & Type: the app speaks a sentence, she types it from
-/// hearing. Word-by-word feedback, typo help with word splitting,
-/// big spoken congratulations, then the next sentence. Thousands of
-/// sentences across five complexity levels.
+/// hearing on the iPad keyboard. Typed words turn green in place
+/// as they become correct. Compact layout that fits above the
+/// keyboard: speaker buttons sit right beside the text box.
 struct DictationView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var speech: SpeechService
 
-    /// Starts mid-level (Confident) and climbs automatically as
-    /// she finishes sentences: every 3 finished, one level up.
+    /// Starts mid-level (Confident) and climbs slowly: every 8
+    /// finished sentences, one level up.
     @State private var level = 3
     @State private var finishedAtLevel = 0
-    static let sentencesPerLevelUp = 3
+    static let sentencesPerLevelUp = 8
     @State private var index = 0
     @State private var typed = ""
     @State private var finishedCount = 0
@@ -21,7 +22,7 @@ struct DictationView: View {
     @State private var helpText: String? = nil
     @State private var showSentence = false
     @State private var completedCurrent = false
-    @FocusState private var fieldFocused: Bool
+    @State private var focusRequest = 0
     /// Bumped on any manual navigation so a pending praise
     /// auto-advance cannot skip past what she chose.
     @State private var advanceToken = 0
@@ -64,58 +65,33 @@ struct DictationView: View {
     private var isExact: Bool { typedWords == targetWords }
 
     var body: some View {
-        ScrollView {
-        VStack(alignment: .leading, spacing: 20) {
-            RoomHeader(emoji: "🎧", title: "Listen & Type",
-                       subtitle: "I say a sentence, you type it on the keyboard",
-                       accent: StudioTheme.dictationMagenta)
-            levelPicker
-            VStack(spacing: 20) {
-                Text("🎧 Listen, then type the sentence!")
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                Text("🎧 Listen & Type")
                     .font(.system(.title2, design: .rounded).weight(.bold))
                     .foregroundStyle(StudioTheme.dictationMagenta)
+                Spacer()
+                Text("⭐ \(finishedCount) · Level \(level) \(DictationLibrary.levelTitles[level - 1])\(level < 5 ? " · \(Self.sentencesPerLevelUp - finishedAtLevel) to level up" : " · Top level 👑")")
+                    .font(.system(.headline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(StudioTheme.inkSecondary)
+            }
 
-                HStack(spacing: 12) {
-                    Button {
-                        speech.speak(sentence)
-                    } label: {
-                        Label("Hear the Sentence", systemImage: "speaker.wave.2.fill")
-                    }
-                    .buttonStyle(StudioPillButtonStyle(background: StudioTheme.dictationMagenta))
-                    Button {
-                        speech.speak(sentence, slower: true)
-                    } label: {
-                        Label("Slowly", systemImage: "tortoise.fill")
-                    }
-                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.hintGold))
-                    Button {
-                        showSentence.toggle()
-                    } label: {
-                        Label(showSentence ? "Hide Words" : "Peek",
-                              systemImage: showSentence ? "eye.slash" : "eye")
-                    }
-                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
-                }
+            levelPicker
 
-                if showSentence {
-                    Text(sentence)
-                        .font(.system(.title3, design: .rounded).weight(.semibold))
-                        .foregroundStyle(StudioTheme.inkSecondary)
-                        .multilineTextAlignment(.center)
-                }
+            if showSentence {
+                Text(sentence)
+                    .font(.system(.title3, design: .rounded).weight(.semibold))
+                    .foregroundStyle(StudioTheme.inkSecondary)
+            }
 
-                wordFeedback
-
-                TextField("Tap here and type what you hear…", text: $typed)
-                    .font(.system(size: 30, weight: .semibold, design: .rounded))
-                    .multilineTextAlignment(.center)
-                    .autocorrectionDisabled(true)
-                    .textInputAutocapitalization(.sentences)
-                    .focused($fieldFocused)
-                    .keyboardType(.default)
-                    .submitLabel(.done)
-                    .padding(18)
-                    .frame(maxWidth: 760)
+            // Text box with speaker buttons right beside it, so
+            // repeating is one tap without scrolling past the
+            // keyboard. Typed words color in place.
+            HStack(alignment: .top, spacing: 12) {
+                ColoredTypingView(text: $typed,
+                                  targetWords: targetWords,
+                                  focusRequest: focusRequest)
+                    .frame(height: 120)
                     .background(RoundedRectangle(cornerRadius: 18)
                         .fill(StudioTheme.surfaceMuted))
                     .overlay(RoundedRectangle(cornerRadius: 18)
@@ -127,56 +103,86 @@ struct DictationView: View {
                             finishSentence()
                         }
                     }
-                    .onSubmit { checkTyped() }
 
-                if let helpText {
-                    HStack(alignment: .top, spacing: 10) {
-                        Text("💡")
-                        Text(helpText)
-                            .font(.system(.title3, design: .rounded))
-                            .foregroundStyle(StudioTheme.inkPrimary)
-                        Spacer()
-                        SpeakButton(text: helpText, tint: StudioTheme.hintGold,
-                                    label: "")
-                    }
-                    .padding(16)
-                    .background(RoundedRectangle(cornerRadius: 18)
-                        .fill(StudioTheme.hintGoldSoft))
-                }
-
-                HStack(spacing: 12) {
+                VStack(spacing: 12) {
                     Button {
-                        checkTyped()
+                        speech.speak(sentence)
                     } label: {
-                        Label("Check My Sentence", systemImage: "checkmark.circle.fill")
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.system(size: 30, weight: .bold))
+                            .frame(width: 72, height: 56)
                     }
-                    .buttonStyle(StudioPillButtonStyle(background: StudioTheme.successGreen))
-                    Button {
-                        advanceToken += 1
-                        praise = nil
-                        nextSentence()
-                    } label: {
-                        Label("Next Sentence", systemImage: "arrow.right.circle.fill")
-                    }
-                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.artCoral))
-                }
+                    .buttonStyle(StudioPillButtonStyle(background: StudioTheme.dictationMagenta))
+                    .accessibilityLabel("Hear the sentence again")
 
-                Text("Finished: \(finishedCount) ⭐   Level \(level) \(DictationLibrary.levelTitles[level - 1])   \(level < 5 ? "· \(Self.sentencesPerLevelUp - finishedAtLevel) more to level up! 🚀" : "· Top level! 👑")")
-                    .font(.system(.headline, design: .rounded).weight(.semibold))
-                    .foregroundStyle(StudioTheme.inkSecondary)
+                    Button {
+                        speech.speak(sentence, slower: true)
+                    } label: {
+                        Image(systemName: "tortoise.fill")
+                            .font(.system(size: 26, weight: .bold))
+                            .frame(width: 72, height: 52)
+                    }
+                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.hintGold))
+                    .accessibilityLabel("Hear it slowly")
+                }
             }
-            .padding(20)
-            .frame(maxWidth: .infinity)
-            .studioCard(accent: StudioTheme.dictationMagenta)
+
+            if let helpText {
+                HStack(alignment: .top, spacing: 10) {
+                    Text("💡")
+                    Text(helpText)
+                        .font(.system(.headline, design: .rounded))
+                        .foregroundStyle(StudioTheme.inkPrimary)
+                    Spacer()
+                    SpeakButton(text: helpText, tint: StudioTheme.hintGold,
+                                label: "")
+                }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 16)
+                    .fill(StudioTheme.hintGoldSoft))
+            }
+
+            HStack(spacing: 12) {
+                Button {
+                    checkTyped()
+                } label: {
+                    Label("Check", systemImage: "checkmark.circle.fill")
+                }
+                .buttonStyle(StudioPillButtonStyle(background: StudioTheme.successGreen))
+                Button {
+                    showSentence.toggle()
+                } label: {
+                    Label(showSentence ? "Hide" : "Peek",
+                          systemImage: showSentence ? "eye.slash" : "eye")
+                }
+                .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
+                Button {
+                    advanceToken += 1
+                    praise = nil
+                    nextSentence()
+                } label: {
+                    Label("Next Sentence", systemImage: "arrow.right.circle.fill")
+                }
+                .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.artCoral))
+                Spacer()
+            }
+            Spacer(minLength: 0)
         }
+        .padding(16)
+        .frame(maxWidth: 1100)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .studioPage()
+        .navigationTitle("Listen & Type")
+        .navigationBarTitleDisplayMode(.inline)
+        .studioHomeButton()
         .onAppear {
             speech.speak(sentence)
-            // Bring up the iPad keyboard right away so she can type.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                fieldFocused = true
-            }
+            focusRequest += 1
         }
-        .onTapGesture { fieldFocused = true }
+        .onDisappear {
+            advanceToken += 1
+            praise = nil
+        }
         .overlay(alignment: .top) {
             if let praise {
                 Text(praise)
@@ -196,23 +202,10 @@ struct DictationView: View {
             }
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.6), value: praise)
-        .padding(16)
-        .frame(maxWidth: 1100)
-        .frame(maxWidth: .infinity)
-        }
-        .studioPage()
-        .navigationTitle("Listen & Type")
-        .navigationBarTitleDisplayMode(.inline)
-        .studioHomeButton()
-        .onDisappear {
-            // Leaving the room cancels any pending praise advance.
-            advanceToken += 1
-            praise = nil
-        }
     }
 
     private var levelPicker: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             ForEach(1...5, id: \.self) { item in
                 ChoiceChip(text: "\(item) \(DictationLibrary.levelTitles[item - 1])",
                            accent: StudioTheme.dictationMagenta,
@@ -230,36 +223,15 @@ struct DictationView: View {
         }
     }
 
-    /// One chip per target word: green correct, gold close (typo),
-    /// pink different, gray not typed yet. Shows the word split for
-    /// close words so she can fix them herself.
-    private var wordFeedback: some View {
-        FlowChips(words: targetWords.indices.map { i in
-            wordChipLabel(i)
-        }, accent: StudioTheme.dictationMagenta) { _ in }
-    }
-
-    private func wordChipLabel(_ i: Int) -> String {
-        let target = targetWords[i]
-        guard i < typedWords.count else { return "_____ " }
-        let typedWord = typedWords[i]
-        if typedWord == target { return "✅ \(typedWord)" }
-        if TypoChecker.isClose(typedWord, to: target) {
-            return "🔍 \(typedWord) (close!)"
-        }
-        return "❌ \(typedWord)"
-    }
-
     private func checkTyped() {
         if isExact {
             if !completedCurrent { finishSentence() }
             return
         }
-        // Find the first problem word and teach the fix.
         for i in targetWords.indices {
             let target = targetWords[i]
             if i >= typedWords.count {
-                helpText = "You need \(targetWords.count - typedWords.count) more word(s). Listen again, slowly!"
+                helpText = "You need \(targetWords.count - typedWords.count) more word(s). Tap the speaker to listen again!"
                 speech.speak("Almost! Listen again for the last words.")
                 return
             }
@@ -270,7 +242,7 @@ struct DictationView: View {
                 helpText = "Word \(i + 1): you typed “\(typedWord)”. \(help)"
                 speech.speak("So close! " + help)
             } else {
-                helpText = "Word \(i + 1) is different. Split the right word and sound it out: \(WordSplitter.splitDisplay(target)). Tap Slowly to hear it again."
+                helpText = "Word \(i + 1) is different. Split the right word and sound it out: \(WordSplitter.splitDisplay(target)). Tap the tortoise to hear it slowly."
                 speech.speak("Good try! Listen to word \(i + 1) again, slowly.")
             }
             return
@@ -297,7 +269,7 @@ struct DictationView: View {
                 level += 1
                 finishedAtLevel = 0
                 index = 0
-                speech.speak("LEVEL UP! You are now level \(level), \(DictationLibrary.levelTitles[level - 1])! The sentences get trickier. You can do it, Shanvi!")
+                speech.speak("LEVEL UP! You are now level \(level), \(DictationLibrary.levelTitles[level - 1])! The sentences get a little trickier. You can do it, Shanvi!")
                 praise = "🚀 LEVEL UP! Level \(level): \(DictationLibrary.levelTitles[level - 1])!"
                 try? await Task.sleep(for: .seconds(2.5))
                 guard token == advanceToken else { return }
@@ -318,6 +290,103 @@ struct DictationView: View {
         helpText = nil
         showSentence = false
         completedCurrent = false
-        fieldFocused = true
+        focusRequest += 1
+    }
+}
+
+/// Text view that colors each typed word in place: green when the
+/// word matches the sentence, gold when close, pink when different,
+/// dark while still being typed. No separate feedback line.
+struct ColoredTypingView: UIViewRepresentable {
+    @Binding var text: String
+    var targetWords: [String]
+    var focusRequest: Int
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.delegate = context.coordinator
+        view.font = UIFont.rounded(ofSize: 30, weight: .semibold)
+        view.backgroundColor = .clear
+        view.autocorrectionType = .no
+        view.autocapitalizationType = .sentences
+        view.keyboardType = .default
+        view.textContainerInset = UIEdgeInsets(top: 14, left: 14,
+                                               bottom: 14, right: 14)
+        view.accessibilityLabel = "Type the sentence you hear"
+        return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {
+        context.coordinator.parent = self
+        if view.text != text {
+            let selection = view.selectedRange
+            view.attributedText = colored(text)
+            view.selectedRange = selection
+        } else {
+            let selection = view.selectedRange
+            view.attributedText = colored(text)
+            view.selectedRange = selection
+        }
+        if context.coordinator.lastFocusRequest != focusRequest {
+            context.coordinator.lastFocusRequest = focusRequest
+            DispatchQueue.main.async { view.becomeFirstResponder() }
+        }
+    }
+
+    private func colored(_ value: String) -> NSAttributedString {
+        let result = NSMutableAttributedString(string: value)
+        let baseFont = UIFont.rounded(ofSize: 30, weight: .semibold)
+        result.addAttribute(.font, value: baseFont,
+                            range: NSRange(location: 0, length: result.length))
+        result.addAttribute(.foregroundColor,
+                            value: UIColor.label,
+                            range: NSRange(location: 0, length: result.length))
+        // Color each completed word (followed by a space, or the
+        // whole text when it exactly matches so far).
+        let words = value.split(separator: " ", omittingEmptySubsequences: false)
+        var location = 0
+        for (i, rawWord) in words.enumerated() {
+            let word = String(rawWord)
+            let length = (word as NSString).length
+            defer { location += length + 1 }
+            guard !word.isEmpty, i < targetWords.count else { continue }
+            let cleaned = word.lowercased()
+                .trimmingCharacters(in: CharacterSet(charactersIn: ".,"))
+            let isLast = i == words.count - 1
+            let color: UIColor
+            if cleaned == targetWords[i] {
+                color = UIColor.systemGreen
+            } else if isLast && !value.hasSuffix(" ") {
+                color = UIColor.label // still typing this word
+            } else if TypoChecker.isClose(cleaned, to: targetWords[i]) {
+                color = UIColor.systemOrange
+            } else {
+                color = UIColor.systemPink
+            }
+            result.addAttribute(.foregroundColor, value: color,
+                                range: NSRange(location: location, length: length))
+        }
+        return result
+    }
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var parent: ColoredTypingView
+        var lastFocusRequest = -1
+        init(_ parent: ColoredTypingView) { self.parent = parent }
+        func textViewDidChange(_ textView: UITextView) {
+            parent.text = textView.text
+        }
+    }
+}
+
+extension UIFont {
+    static func rounded(ofSize size: CGFloat, weight: UIFont.Weight) -> UIFont {
+        let base = UIFont.systemFont(ofSize: size, weight: weight)
+        if let descriptor = base.fontDescriptor.withDesign(.rounded) {
+            return UIFont(descriptor: descriptor, size: size)
+        }
+        return base
     }
 }

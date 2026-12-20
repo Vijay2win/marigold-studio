@@ -76,7 +76,7 @@ enum DictationLibrary {
         case 2: return subjects.count * simpleVerbs.count * places.count
         case 3: return subjects.count * adjectives.count * actions.count * objects.count
         case 4: return subjects.count * actions.count * objects.count * places.count * timePhrases.count
-        default: return subjects.count * actions.count * objects.count * connectors.count * secondActions.count * reasons.count
+        default: return subjects.count * actions.count * objects.count * connectors.count * secondActions.count
         }
     }
 
@@ -116,8 +116,7 @@ enum DictationLibrary {
             let object = pick(objects)
             let connector = pick(connectors)
             let second = pick(secondActions)
-            let reason = pick(reasons)
-            return "\(subject) \(action) \(object), \(connector) \(second) \(reason)."
+            return "\(subject) \(action) \(object) \(connector) \(second)."
         }
     }
 }
