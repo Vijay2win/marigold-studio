@@ -61,6 +61,11 @@ tap away, and everything created is saved on the device.
 
 ## Building
 
+**New to Xcode? Start with [SETUP.md](SETUP.md)** — requirements
+checklist, Xcode install, signing with a free Apple Account, iPad
+Developer Mode, first deploy, and the free-account 7-day rule.
+`scripts/setup-mac.sh` checks the Mac and opens the project for you.
+
 Requires Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 (the project is described in `project.yml`):
 
