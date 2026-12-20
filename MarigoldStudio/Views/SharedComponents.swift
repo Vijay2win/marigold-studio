@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Big friendly speak button used everywhere so Shanvi can always hear
+/// Big friendly speak button used everywhere so the learner can always hear
 /// a word, clue, or sentence read aloud.
 struct SpeakButton: View {
     @EnvironmentObject private var speech: SpeechService

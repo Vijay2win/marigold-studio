@@ -40,14 +40,14 @@ stored on-device.
 
 ## Architecture
 
-- `ShanviStudio/App/` — app entry point and theme.
-- `ShanviStudio/Models/` — all content as plain Swift data plus pure
+- `MarigoldStudio/App/` — app entry point and theme.
+- `MarigoldStudio/Models/` — all content as plain Swift data plus pure
   logic (crossword grids, math generation, libraries). No SwiftUI
   imports here except where a model genuinely carries a `Color`
   (`PatternModels`). Content additions belong here, not in views.
-- `ShanviStudio/Services/` — `SpeechService` (text-to-speech) and
+- `MarigoldStudio/Services/` — `SpeechService` (text-to-speech) and
   `PersistenceService` (JSON progress + artwork PNGs in Documents).
-- `ShanviStudio/Views/` — one file per room, plus `HomeView` (room
+- `MarigoldStudio/Views/` — one file per room, plus `HomeView` (room
   registry: `StudioRoom` enum drives the home grid and navigation) and
   `SharedComponents`. Adding a room means: a view file, a `StudioRoom`
   case with title/subtitle/emoji/accent, and a `roomView` branch.
@@ -56,7 +56,7 @@ stored on-device.
   Views read it via `@EnvironmentObject`; they never write files directly.
 - The Xcode project is generated from `project.yml` with XcodeGen.
   **Never edit or commit the `.xcodeproj`** (it is gitignored). New
-  source files under `ShanviStudio/` or `ShanviStudioTests/` are picked
+  source files under `MarigoldStudio/` or `MarigoldStudioTests/` are picked
   up automatically on the next `xcodegen generate`.
 
 ## Content conventions

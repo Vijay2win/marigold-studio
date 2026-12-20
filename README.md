@@ -1,4 +1,4 @@
-# Studio 🎨
+# Marigold Studio 🌼
 
 A gentle, joyful iPad learning app that bundles several mini-apps into one
 calm "studio" with nine rooms: painting, crosswords, sentence building,
@@ -67,7 +67,7 @@ Requires Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 ```sh
 brew install xcodegen
 xcodegen generate
-open ShanviStudio.xcodeproj
+open MarigoldStudio.xcodeproj
 ```
 
 Then run on an iPad (iPadOS 17+) or the iPad simulator. Signing is
@@ -88,6 +88,6 @@ and progress persists.
   saved sentences, and painting PNGs. No accounts, no network.
 - Voice uses the system speech synthesizer; the home screen has
   **Slow voice** and **Sound on/off** toggles.
-- Content lives in `ShanviStudio/Models/` as plain Swift data. Adding a
+- Content lives in `MarigoldStudio/Models/` as plain Swift data. Adding a
   crossword, scene, word list, story, or pattern is just adding an
   entry there; see `AGENTS.md` for the conventions and validation rules.

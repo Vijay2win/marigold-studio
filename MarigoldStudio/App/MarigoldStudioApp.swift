@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct ShanviStudioApp: App {
+struct MarigoldStudioApp: App {
     @StateObject private var appState = AppState()
     @StateObject private var speechService = SpeechService()
 

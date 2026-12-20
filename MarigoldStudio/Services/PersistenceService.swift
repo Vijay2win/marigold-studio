@@ -22,6 +22,8 @@ final class PersistenceService {
             self.baseDirectory = baseDirectory
         } else {
             let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            // Folder name kept from the app's earlier name so saved
+            // paintings and sentences carry over after the rename.
             self.baseDirectory = docs.appendingPathComponent("ShanviStudioData", isDirectory: true)
         }
         self.progressURL = self.baseDirectory.appendingPathComponent("progress.json")

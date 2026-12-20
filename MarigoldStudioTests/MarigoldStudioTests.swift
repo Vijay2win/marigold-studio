@@ -1,7 +1,7 @@
 import XCTest
-@testable import ShanviStudio
+@testable import MarigoldStudio
 
-final class ShanviStudioTests: XCTestCase {
+final class MarigoldStudioTests: XCTestCase {
 
     // Every crossword must be internally consistent: answers fit the grid,
     // crossing letters agree, and the word bank always contains the answer
