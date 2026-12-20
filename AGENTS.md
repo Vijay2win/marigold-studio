@@ -92,8 +92,10 @@ stored on-device.
   are read aloud individually, so each must stand alone.
 - **Coloring pages** (`ColoringCatalog.swift`): 135 pages. Classics
   are hand-drawn `ColoringTemplate` outlines; the rest are detailed
-  scenes composed by `SceneOutlineView` from a seed (house, trees,
-  mountains, river, sun, flowers). Add pages by adding titles to a
+  scenes composed by `SceneOutlineView` from a seed. Scene style is
+  strict: few elements, big shapes, smooth curves, thick rounded
+  strokes, closed regions to color inside. The first detailed version
+  read as confusing clutter; if a scene looks busy, simplify it. Add pages by adding titles to a
   category list; add a new scene kind only with a matching `Scene`
   drawing function. Do not add downloaded artwork without a clear
   license; generated outlines avoid the problem entirely. Switching
