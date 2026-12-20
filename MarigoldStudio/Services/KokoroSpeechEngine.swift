@@ -79,21 +79,27 @@ final class KokoroSpeechEngine {
             tokens: paths.tokens,
             dataDir: dataDir,
             lexicon: paths.lexicon)
-        let modelConfig = sherpaOnnxOfflineTtsModelConfig(
-            kokoro: kokoro, numThreads: max(4, ProcessInfo.processInfo.activeProcessorCount), debug: 0)
-        var config = sherpaOnnxOfflineTtsConfig(model: modelConfig)
-        let engine = SherpaOnnxOfflineTtsWrapper(config: &config)
-        // A nil C handle means the model failed to load; treating
-        // that as success would crash on the first generate call.
-        guard engine.tts != nil else {
-            status = "engine failed to load model"
-            NSLog("Kokoro: %@", status)
-            return nil
+        // CoreML provider uses the Neural Engine/GPU on device;
+        // fall back to CPU if it cannot load (e.g. simulator).
+        for provider in ["coreml", "cpu"] {
+            let modelConfig = sherpaOnnxOfflineTtsModelConfig(
+                kokoro: kokoro,
+                numThreads: max(4, ProcessInfo.processInfo.activeProcessorCount),
+                debug: 0, provider: provider)
+            var config = sherpaOnnxOfflineTtsConfig(model: modelConfig)
+            let engine = SherpaOnnxOfflineTtsWrapper(config: &config)
+            if engine.tts != nil {
+                status = "loaded (\(provider))"
+                NSLog("Kokoro: loaded with provider %@", provider)
+                tts = engine
+                return engine
+            }
+            NSLog("Kokoro: provider %@ failed, trying next", provider)
         }
-        status = "loaded"
-        NSLog("Kokoro: loaded")
-        tts = engine
-        return engine
+        status = "engine failed to load model"
+        NSLog("Kokoro: %@", status)
+        return nil
+
     }
 
     /// Speak with Kokoro. Returns false when the model is not
@@ -133,8 +139,11 @@ final class KokoroSpeechEngine {
                     genConfig.sid = Self.speakerId
                     genConfig.speed = slower ? 0.95 : 1.15
                     genConfig.silenceScale = 0.2
+                    let started = Date()
                     let audio = engine.generateWithConfig(
                         text: chunk, config: genConfig, callback: nil, arg: nil)
+                    NSLog("Kokoro: generated %d chars in %.2fs",
+                          chunk.count, Date().timeIntervalSince(started))
                     let samples = audio.samples
                     let sampleRate = Int(audio.sampleRate)
                     guard audio.audio != nil, !samples.isEmpty, sampleRate > 0 else {
