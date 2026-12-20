@@ -85,6 +85,7 @@ struct TraceView: View {
     @State private var praise: String? = nil
     @State private var completedCurrent = false
     @State private var checkTask: Task<Void, Never>? = nil
+    @State private var finishTask: Task<Void, Never>? = nil
     @State private var praiseIndex = 0
 
     /// Big, silly, joyful praise, spoken out loud. Rotates so it
@@ -219,6 +220,10 @@ struct TraceView: View {
             }
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.6), value: praise)
+        .onDisappear {
+            checkTask?.cancel()
+            finishTask?.cancel()
+        }
         .overlay {
             if let celebration {
                 CelebrationOverlay(title: "Wonderful Tracing! ✍️",
@@ -321,6 +326,12 @@ struct TraceView: View {
     }
 
     private func clearCanvas() {
+        // Any manual navigation (Back, mode, letter strip, Clear)
+        // cancels a pending praise-then-advance, so it cannot jump
+        // past the word she just chose or speak over it.
+        finishTask?.cancel()
+        finishTask = nil
+        praise = nil
         canvasView.drawing = PKDrawing()
         completedCurrent = false
     }
@@ -338,8 +349,10 @@ struct TraceView: View {
         if tracedCount % 10 == 0 {
             celebration = "You traced \(tracedCount) things. Wonderful handwriting practice!"
         }
-        Task { @MainActor in
+        finishTask?.cancel()
+        finishTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(2.6))
+            guard !Task.isCancelled else { return }
             praise = nil
             index = (index + 1) % items.count
             clearCanvas()

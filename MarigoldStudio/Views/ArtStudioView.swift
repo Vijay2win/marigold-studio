@@ -12,11 +12,26 @@ struct PaintingCanvas: UIViewRepresentable {
     var backgroundImage: UIImage? = nil
     var zoomable: Bool = true
     var onDrawingChanged: (() -> Void)? = nil
+    var onZoomChanged: ((CGFloat) -> Void)? = nil
 
     final class Coordinator: NSObject, PKCanvasViewDelegate {
         var onDrawingChanged: (() -> Void)?
+        var onZoomChanged: ((CGFloat) -> Void)?
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
             onDrawingChanged?()
+        }
+
+        /// PencilKit zooms its own drawing layer but does not transform
+        /// custom subviews, so the outline image would stay unzoomed
+        /// while the paint grows. Resize it to the (scaled) content
+        /// size on every zoom change to keep outline and paint aligned.
+        func scrollViewDidZoom(_ scrollView: UIScrollView) {
+            if let imageView = scrollView.viewWithTag(977) as? UIImageView,
+               scrollView.contentSize != .zero {
+                imageView.frame = CGRect(origin: .zero,
+                                         size: scrollView.contentSize)
+            }
+            onZoomChanged?(scrollView.zoomScale)
         }
     }
 
@@ -44,6 +59,7 @@ struct PaintingCanvas: UIViewRepresentable {
         imageView.isUserInteractionEnabled = false
         canvasView.insertSubview(imageView, at: 0)
         context.coordinator.onDrawingChanged = onDrawingChanged
+        context.coordinator.onZoomChanged = onZoomChanged
         canvasView.delegate = context.coordinator
         return canvasView
     }
@@ -51,6 +67,7 @@ struct PaintingCanvas: UIViewRepresentable {
     func updateUIView(_ uiView: PKCanvasView, context: Context) {
         uiView.tool = tool
         context.coordinator.onDrawingChanged = onDrawingChanged
+        context.coordinator.onZoomChanged = onZoomChanged
         if uiView.bounds.size != .zero, uiView.zoomScale == 1 {
             uiView.contentSize = uiView.bounds.size
         }
@@ -666,7 +683,8 @@ struct ArtStudioView: View {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(Color.white)
             PaintingCanvas(canvasView: $canvasView, tool: currentTool,
-                           backgroundImage: outlineImage)
+                           backgroundImage: outlineImage,
+                           onZoomChanged: { zoomScale = $0 })
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .overlay(
