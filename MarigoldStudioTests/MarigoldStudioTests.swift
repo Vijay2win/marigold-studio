@@ -173,6 +173,17 @@ final class MarigoldStudioTests: XCTestCase {
         }
     }
 
+    func testAnimalQuizData() {
+        for level in 1...3 {
+            let animals = AnimalQuizView.animals.filter { $0.level == level }
+            XCTAssertGreaterThanOrEqual(animals.count, 12, "level \(level)")
+            XCTAssertEqual(Set(animals.map { $0.name }).count, animals.count)
+            for animal in animals {
+                XCTAssertFalse(animal.fact.isEmpty, animal.name)
+            }
+        }
+    }
+
     func testTraceWordsAreClean() {
         XCTAssertEqual(Set(TraceView.traceWords).count, TraceView.traceWords.count)
         for word in TraceView.traceWords {

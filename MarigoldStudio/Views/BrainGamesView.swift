@@ -6,8 +6,15 @@ struct BrainGamesView: View {
     enum Mode: String, CaseIterable, Identifiable {
         case memory = "Memory Match"
         case sorting = "Sorting Game"
+        case animals = "Animal Names"
         var id: String { rawValue }
-        var emoji: String { self == .memory ? "🃏" : "🧺" }
+        var emoji: String {
+            switch self {
+            case .memory: return "🃏"
+            case .sorting: return "🧺"
+            case .animals: return "🦁"
+            }
+        }
     }
 
     @State private var mode: Mode = .memory
@@ -33,6 +40,8 @@ struct BrainGamesView: View {
                     MemoryMatchView()
                 case .sorting:
                     SortingGameView()
+                case .animals:
+                    AnimalQuizView()
                 }
             }
             .padding(16)
