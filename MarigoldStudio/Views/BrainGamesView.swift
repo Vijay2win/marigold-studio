@@ -229,6 +229,7 @@ struct SortingGameView: View {
 
     struct SortSet: Identifiable {
         let id: String
+        let level: Int
         let title: String
         let emoji: String
         let categories: [(String, String)]   // (name, emoji)
@@ -236,32 +237,104 @@ struct SortingGameView: View {
     }
 
     static let sets: [SortSet] = [
-        SortSet(id: "food_animals", title: "Food or Animal?", emoji: "🍎",
+        SortSet(id: "food_animals", level: 1, title: "Food or Animal?", emoji: "🍎",
                 categories: [("Food", "🍎"), ("Animal", "🐶")],
                 items: [("🍎", "apple", "Food"), ("🐶", "dog", "Animal"),
                         ("🍌", "banana", "Food"), ("🐱", "cat", "Animal"),
                         ("🧀", "cheese", "Food"), ("🦁", "lion", "Animal"),
                         ("🍇", "grapes", "Food"), ("🐢", "turtle", "Animal")]),
-        SortSet(id: "sky_sea", title: "Sky or Sea?", emoji: "🌊",
+        SortSet(id: "sky_sea", level: 1, title: "Sky or Sea?", emoji: "🌊",
                 categories: [("Sky", "☁️"), ("Sea", "🌊")],
                 items: [("✈️", "airplane", "Sky"), ("🐠", "fish", "Sea"),
                         ("☁️", "cloud", "Sky"), ("🦀", "crab", "Sea"),
                         ("🪁", "kite", "Sky"), ("🐬", "dolphin", "Sea"),
                         ("🌙", "moon", "Sky"), ("⛵", "sailboat", "Sea")]),
-        SortSet(id: "big_small", title: "Big or Small?", emoji: "🐘",
+        SortSet(id: "big_small", level: 1, title: "Big or Small?", emoji: "🐘",
                 categories: [("Big", "🐘"), ("Small", "🐜")],
                 items: [("🐘", "elephant", "Big"), ("🐜", "ant", "Small"),
                         ("🏔️", "mountain", "Big"), ("🐞", "ladybug", "Small"),
                         ("🐋", "whale", "Big"), ("🪶", "feather", "Small"),
                         ("🌳", "big tree", "Big"), ("🐝", "bee", "Small")]),
-        SortSet(id: "colors", title: "Warm or Cool Colors?", emoji: "🎨",
+        SortSet(id: "colors", level: 1, title: "Warm or Cool Colors?", emoji: "🎨",
                 categories: [("Warm", "🔥"), ("Cool", "❄️")],
                 items: [("🔴", "red", "Warm"), ("🔵", "blue", "Cool"),
                         ("🟠", "orange", "Warm"), ("🟢", "green", "Cool"),
                         ("🟡", "yellow", "Warm"), ("🟣", "purple", "Cool"),
-                        ("🌸", "pink", "Warm"), ("🌊", "teal", "Cool")])
+                        ("🌸", "pink", "Warm"), ("🌊", "teal", "Cool")]),
+        // Level 2: three categories, trickier items
+        SortSet(id: "land_water_air", level: 2, title: "Land, Water, or Air?", emoji: "🦁",
+                categories: [("Land", "🦁"), ("Water", "🐠"), ("Air", "🦅")],
+                items: [("🦁", "lion", "Land"), ("🐠", "fish", "Water"),
+                        ("🦅", "eagle", "Air"), ("🐘", "elephant", "Land"),
+                        ("🦈", "shark", "Water"), ("🦋", "butterfly", "Air"),
+                        ("🦒", "giraffe", "Land"), ("🐙", "octopus", "Water"),
+                        ("🦉", "owl", "Air"), ("🐴", "horse", "Land"),
+                        ("🦀", "crab", "Water"), ("🐝", "bee", "Air")]),
+        SortSet(id: "fruit_veg_sweet", level: 2, title: "Fruit, Vegetable, or Sweet?", emoji: "🍓",
+                categories: [("Fruit", "🍓"), ("Vegetable", "🥕"), ("Sweet", "🍰")],
+                items: [("🍓", "strawberry", "Fruit"), ("🥕", "carrot", "Vegetable"),
+                        ("🍰", "cake", "Sweet"), ("🍇", "grapes", "Fruit"),
+                        ("🥦", "broccoli", "Vegetable"), ("🍦", "ice cream", "Sweet"),
+                        ("🍍", "pineapple", "Fruit"), ("🌽", "corn", "Vegetable"),
+                        ("🍩", "donut", "Sweet"), ("🥭", "mango", "Fruit"),
+                        ("🍆", "eggplant", "Vegetable"), ("🍪", "cookie", "Sweet")]),
+        SortSet(id: "wheels_wings_sails", level: 2, title: "Wheels, Wings, or Sails?", emoji: "🚗",
+                categories: [("Wheels", "🚗"), ("Wings", "✈️"), ("Sails", "⛵")],
+                items: [("🚗", "car", "Wheels"), ("✈️", "airplane", "Wings"),
+                        ("⛵", "sailboat", "Sails"), ("🚌", "bus", "Wheels"),
+                        ("🚁", "helicopter", "Wings"), ("🚢", "ship", "Sails"),
+                        ("🚲", "bicycle", "Wheels"), ("🪁", "kite", "Wings"),
+                        ("🛶", "canoe", "Sails"), ("🚂", "train", "Wheels"),
+                        ("🎈", "hot air balloon", "Wings"), ("🚤", "speedboat", "Sails")]),
+        // Level 3: four categories, complex thinking
+        SortSet(id: "animal_families", level: 3, title: "Mammal, Bird, Fish, or Insect?", emoji: "🦁",
+                categories: [("Mammal", "🦁"), ("Bird", "🦅"), ("Fish", "🐠"), ("Insect", "🦋")],
+                items: [("🦁", "lion", "Mammal"), ("🦅", "eagle", "Bird"),
+                        ("🐠", "goldfish", "Fish"), ("🦋", "butterfly", "Insect"),
+                        ("🐬", "dolphin", "Mammal"), ("🐧", "penguin", "Bird"),
+                        ("🦈", "shark", "Fish"), ("🐝", "bee", "Insect"),
+                        ("🦇", "bat", "Mammal"), ("🦉", "owl", "Bird"),
+                        ("🐡", "pufferfish", "Fish"), ("🐞", "ladybug", "Insect"),
+                        ("🐋", "whale", "Mammal"), ("🦩", "flamingo", "Bird"),
+                        ("🐟", "salmon", "Fish"), ("🦗", "grasshopper", "Insect")]),
+        SortSet(id: "food_groups", level: 3, title: "Fruit, Vegetable, Grain, or Dairy?", emoji: "🧀",
+                categories: [("Fruit", "🍎"), ("Vegetable", "🥕"), ("Grain", "🍞"), ("Dairy", "🧀")],
+                items: [("🍎", "apple", "Fruit"), ("🥕", "carrot", "Vegetable"),
+                        ("🍞", "bread", "Grain"), ("🧀", "cheese", "Dairy"),
+                        ("🍇", "grapes", "Fruit"), ("🥦", "broccoli", "Vegetable"),
+                        ("🍚", "rice", "Grain"), ("🥛", "milk", "Dairy"),
+                        ("🍌", "banana", "Fruit"), ("🌽", "corn", "Vegetable"),
+                        ("🍝", "pasta", "Grain"), ("🍦", "ice cream", "Dairy"),
+                        ("🍍", "pineapple", "Fruit"), ("🍆", "eggplant", "Vegetable"),
+                        ("🥞", "pancakes", "Grain"), ("🧈", "butter", "Dairy")]),
+        SortSet(id: "where_it_goes", level: 3, title: "Kitchen, Garden, School, or Beach?", emoji: "🏖️",
+                categories: [("Kitchen", "🍳"), ("Garden", "🌻"), ("School", "🎒"), ("Beach", "🏖️")],
+                items: [("🍳", "frying pan", "Kitchen"), ("🌻", "sunflower", "Garden"),
+                        ("🎒", "backpack", "School"), ("🏖️", "umbrella", "Beach"),
+                        ("🔪", "knife", "Kitchen"), ("🌱", "seedling", "Garden"),
+                        ("✏️", "pencil", "School"), ("🐚", "seashell", "Beach"),
+                        ("🍽️", "plate", "Kitchen"), ("🦋", "butterfly", "Garden"),
+                        ("📚", "books", "School"), ("🏄", "surfboard", "Beach"),
+                        ("🥄", "spoon", "Kitchen"), ("🌳", "tree", "Garden"),
+                        ("🖍️", "crayons", "School"), ("🦀", "crab", "Beach")]),
+        SortSet(id: "seasons", level: 3, title: "Spring, Summer, Fall, or Winter?", emoji: "🍂",
+                categories: [("Spring", "🌸"), ("Summer", "☀️"), ("Fall", "🍂"), ("Winter", "❄️")],
+                items: [("🌸", "blossom", "Spring"), ("☀️", "sunshine", "Summer"),
+                        ("🍂", "falling leaves", "Fall"), ("❄️", "snowflake", "Winter"),
+                        ("🐣", "baby chick", "Spring"), ("🍉", "watermelon", "Summer"),
+                        ("🎃", "pumpkin", "Fall"), ("⛄", "snowman", "Winter"),
+                        ("🌷", "tulip", "Spring"), ("🏊", "swimming", "Summer"),
+                        ("🍎", "apple picking", "Fall"), ("🧣", "scarf", "Winter"),
+                        ("🌦️", "spring rain", "Spring"), ("🍦", "ice cream", "Summer"),
+                        ("🦃", "turkey", "Fall"), ("🎿", "skiing", "Winter")])
+
     ]
 
+    static func sets(level: Int) -> [SortSet] {
+        sets.filter { $0.level == level }
+    }
+
+    @State private var level = 1
     @State private var set: SortSet = sets[0]
     @State private var queue: [SortItem] = []
     @State private var sorted: [String: [SortItem]] = [:]
@@ -274,7 +347,20 @@ struct SortingGameView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 12) {
-                ForEach(Self.sets) { item in
+                ForEach(1...3, id: \.self) { item in
+                    ChoiceChip(text: "Level \(item)", emoji: item == 1 ? "🌱" : (item == 2 ? "🌿" : "🌳"),
+                               accent: StudioTheme.brainIndigo,
+                               isSelected: level == item) {
+                        level = item
+                        set = Self.sets(level: item)[0]
+                        newGame()
+                        speech.speak("Level \(item). \(set.categories.count) groups to sort into!")
+                    }
+                }
+                Spacer()
+            }
+            HStack(spacing: 12) {
+                ForEach(Self.sets(level: level)) { item in
                     ChoiceChip(text: item.title, emoji: item.emoji,
                                accent: StudioTheme.brainIndigo,
                                isSelected: set.id == item.id) {
@@ -357,6 +443,14 @@ struct SortingGameView: View {
                                    message: celebration,
                                    starsEarned: 3) {
                     self.celebration = nil
+                    if level < 3 {
+                        level += 1
+                        set = Self.sets(level: level)[0]
+                        newGame()
+                        speech.speak("LEVEL UP! Level \(level) has \(set.categories.count) groups. You can do it, Shanvi!")
+                    } else {
+                        newGame()
+                    }
                 }
             }
         }

@@ -158,17 +158,18 @@ final class MarigoldStudioTests: XCTestCase {
                            "\(theme.id): duplicate pictures")
         }
         for set in SortingGameView.sets {
-            XCTAssertEqual(set.categories.count, 2, set.id)
+            XCTAssertEqual(set.categories.count, set.level + 1, set.id)
             let names = Set(set.categories.map { $0.0 })
             for item in set.items {
                 XCTAssertTrue(names.contains(item.2),
                               "\(set.id): \(item.1) sorts into unknown \(item.2)")
             }
-            // Both baskets get used, roughly evenly.
+            // Every basket gets used, roughly evenly.
             for name in names {
                 XCTAssertGreaterThanOrEqual(
                     set.items.filter { $0.2 == name }.count, 3, set.id)
             }
+            XCTAssertGreaterThanOrEqual(set.items.count, 8, set.id)
         }
     }
 
