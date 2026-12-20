@@ -9,14 +9,14 @@ import PackageDescription
 let package = Package(
     name: "SherpaOnnx",
     platforms: [.iOS(.v13)],
-    products: [.library(name: "SherpaOnnx", targets: ["SherpaOnnx"])],
+    products: [.library(name: "SherpaOnnxKit", targets: ["SherpaOnnxKit"])],
     targets: [
         .binaryTarget(name: "sherpa-onnx", path: "Frameworks/sherpa-onnx.xcframework"),
         .binaryTarget(name: "onnxruntime", path: "Frameworks/onnxruntime.xcframework"),
         .target(
-            name: "SherpaOnnx",
+            name: "SherpaOnnxKit",
             dependencies: ["sherpa-onnx", "onnxruntime"],
-            path: "Sources/SherpaOnnx",
+            path: "Sources/SherpaOnnxKit",
             linkerSettings: [
                 .linkedLibrary("c++"),
                 .linkedFramework("Accelerate"),

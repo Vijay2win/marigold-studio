@@ -1,5 +1,5 @@
 // Vendored from sherpa-onnx swift-api-examples (Apache-2.0, Xiaomi Corporation).
-import SherpaOnnx
+import SherpaOnnxKit
 /// swift-api-examples/SherpaOnnx.swift
 /// Copyright (c)  2023  Xiaomi Corporation
 /// Modified for Swift Package Manager distribution
