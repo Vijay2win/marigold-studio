@@ -35,6 +35,12 @@ enum ColoringTemplate: String, CaseIterable, Identifiable {
     case cozyCat
     case spacePlanets
     case geometricQuilt
+    case rainbow
+    case flowerGarden
+    case tropicalFish
+    case cozyHouse
+    case rocketShip
+    case iceCream
 
     var id: String { rawValue }
 
@@ -49,6 +55,12 @@ enum ColoringTemplate: String, CaseIterable, Identifiable {
         case .cozyCat: return "Cozy Cat"
         case .spacePlanets: return "Space Planets"
         case .geometricQuilt: return "Pattern Quilt"
+        case .rainbow: return "Rainbow Sky"
+        case .flowerGarden: return "Flower Garden"
+        case .tropicalFish: return "Tropical Fish"
+        case .cozyHouse: return "Cozy House"
+        case .rocketShip: return "Rocket Ship"
+        case .iceCream: return "Ice Cream Sundae"
         }
     }
 
@@ -63,6 +75,12 @@ enum ColoringTemplate: String, CaseIterable, Identifiable {
         case .cozyCat: return "cat"
         case .spacePlanets: return "moon.stars"
         case .geometricQuilt: return "diamond"
+        case .rainbow: return "rainbow"
+        case .flowerGarden: return "camera.macro"
+        case .tropicalFish: return "fish"
+        case .cozyHouse: return "house"
+        case .rocketShip: return "paperplane"
+        case .iceCream: return "birthday.cake"
         }
     }
 
@@ -77,6 +95,12 @@ enum ColoringTemplate: String, CaseIterable, Identifiable {
         case .cozyCat: return "🐱"
         case .spacePlanets: return "🪐"
         case .geometricQuilt: return "🧩"
+        case .rainbow: return "🌈"
+        case .flowerGarden: return "🌻"
+        case .tropicalFish: return "🐠"
+        case .cozyHouse: return "🏠"
+        case .rocketShip: return "🚀"
+        case .iceCream: return "🍦"
         }
     }
 }
@@ -94,7 +118,31 @@ enum ArtIdeaLibrary {
         "Paint a bouquet of flowers for someone you love.",
         "Paint a sunny beach with gentle waves and golden sand.",
         "Paint a mandala using a repeating pattern of colors.",
-        "Paint a cozy treehouse hidden inside green leaves."
+        "Paint a cozy treehouse hidden inside green leaves.",
+        "Paint a rainbow arching over rolling green hills.",
+        "Paint a garden of tall sunflowers facing the sun.",
+        "Paint a tropical fish with stripes and bubbles.",
+        "Paint a cozy house with a red roof and a garden path.",
+        "Paint a rocket ship flying past the moon and stars.",
+        "Paint a giant ice cream sundae with three scoops.",
+        "Paint a friendly dragon with rainbow wings.",
+        "Paint a lighthouse shining over gentle night waves.",
+        "Paint a hot air balloon floating over tiny houses.",
+        "Paint a peacock showing its beautiful feather tail.",
+        "Paint a snowy village with warm glowing windows.",
+        "Paint a mermaid castle under the sea.",
+        "Paint a picnic blanket under a big shady tree.",
+        "Paint a carousel with horses and bright lights.",
+        "Paint a waterfall between two green mountains.",
+        "Paint a baby elephant playing in the rain.",
+        "Paint a kite festival with kites of every color.",
+        "Paint a pumpkin patch on a crisp autumn day.",
+        "Paint a campfire under a sky full of stars.",
+        "Paint a train crossing a bridge over a river.",
+        "Paint a birthday cake with candles and sprinkles.",
+        "Paint a field of lavender under a purple sunset.",
+        "Paint a snowman family with scarves and hats.",
+        "Paint a magical castle on a cloud with rainbow flags."
     ]
 
     static let captionStarters: [String] = [
@@ -102,6 +150,10 @@ enum ArtIdeaLibrary {
         "This is my ",
         "I used bright colors to draw ",
         "My picture shows ",
-        "I love how this "
+        "I love how this ",
+        "The colors in my picture are ",
+        "I feel happy when I look at ",
+        "My favorite part is ",
+        "I worked hard on "
     ]
 }

@@ -7,7 +7,7 @@ final class ShanviStudioTests: XCTestCase {
     // crossing letters agree, and the word bank always contains the answer
     // (that is her main "help me find the word" path).
     func testCrosswordPuzzlesAreConsistent() {
-        XCTAssertEqual(CrosswordLibrary.puzzles.count, 10)
+        XCTAssertEqual(CrosswordLibrary.puzzles.count, 20)
         for puzzle in CrosswordLibrary.puzzles {
             var grid: [String: Character] = [:]
             for clue in puzzle.clues {
@@ -96,6 +96,29 @@ final class ShanviStudioTests: XCTestCase {
         let second = bank.shuffledDeterministic(seed: "art_1d")
         XCTAssertEqual(first, second)
         XCTAssertEqual(Set(first), Set(bank))
+    }
+
+    func testStoriesAreWellFormed() {
+        XCTAssertEqual(StoryLibrary.stories.count, 10)
+        for story in StoryLibrary.stories {
+            XCTAssertEqual(story.sentences.count, 6, story.id)
+            XCTAssertEqual(story.question.choices.count, 3, story.id)
+            XCTAssertTrue(story.question.choices.indices.contains(story.question.correctIndex),
+                          story.id)
+            for sentence in story.sentences {
+                XCTAssertTrue(sentence.hasSuffix("."), "\(story.id): \(sentence)")
+            }
+        }
+    }
+
+    func testContentVolume() {
+        XCTAssertEqual(WordStudioLibrary.scenes.count, 24)
+        XCTAssertEqual(WordStudioLibrary.categories.count, 12)
+        XCTAssertEqual(WordStudioLibrary.categories.flatMap { $0.words }.count, 120)
+        XCTAssertEqual(PixelArtLibrary.templates.count, 20)
+        XCTAssertEqual(ColoringTemplate.allCases.count, 15)
+        XCTAssertEqual(ArtIdeaLibrary.prompts.count, 36)
+        XCTAssertEqual(MathTopic.allCases.count, 9)
     }
 
     @MainActor

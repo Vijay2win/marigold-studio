@@ -7,6 +7,9 @@ enum MathTopic: String, CaseIterable, Identifiable {
     case fractions
     case decimalsMoney
     case numberPatterns
+    case wordProblems
+    case tellingTime
+    case shapes
 
     var id: String { rawValue }
 
@@ -18,6 +21,9 @@ enum MathTopic: String, CaseIterable, Identifiable {
         case .fractions: return "Fractions"
         case .decimalsMoney: return "Decimals & Money"
         case .numberPatterns: return "Number Patterns"
+        case .wordProblems: return "Story Problems"
+        case .tellingTime: return "Telling Time"
+        case .shapes: return "Shapes"
         }
     }
 
@@ -29,6 +35,9 @@ enum MathTopic: String, CaseIterable, Identifiable {
         case .fractions: return "Fractions"
         case .decimalsMoney: return "Money"
         case .numberPatterns: return "Patterns"
+        case .wordProblems: return "Stories"
+        case .tellingTime: return "Time"
+        case .shapes: return "Shapes"
         }
     }
 
@@ -40,6 +49,9 @@ enum MathTopic: String, CaseIterable, Identifiable {
         case .fractions: return "🥧"
         case .decimalsMoney: return "💵"
         case .numberPatterns: return "🔢"
+        case .wordProblems: return "📖"
+        case .tellingTime: return "🕐"
+        case .shapes: return "🔷"
         }
     }
 
@@ -79,6 +91,8 @@ enum MathVisualAid: Equatable {
     case fractionBars(numA: Int, numB: Int, denom: Int, isAddition: Bool)
     case moneyBreakdown(dollarsA: Int, centsA: Int, dollarsB: Int, centsB: Int, isAddition: Bool)
     case patternJumps(terms: [Int], step: Int, isMultiply: Bool)
+    case clockFace(hour: Int, minute: Int)
+    case shapeSides(name: String, sides: Int, count: Int)
 }
 
 struct MathProblem: Identifiable, Equatable {
@@ -134,6 +148,12 @@ enum MathGenerator {
             return makeDecimalsMoney(difficulty: difficulty)
         case .numberPatterns:
             return makeNumberPatterns(difficulty: difficulty)
+        case .wordProblems:
+            return makeWordProblem(difficulty: difficulty)
+        case .tellingTime:
+            return makeTellingTime(difficulty: difficulty)
+        case .shapes:
+            return makeShapes(difficulty: difficulty)
         }
     }
 
@@ -456,6 +476,187 @@ enum MathGenerator {
                 inputMode: .integer
             )
         }
+    }
+
+    private static func makeWordProblem(difficulty: MathDifficulty) -> MathProblem {
+        // Friendly one-step story problems about art, animals, and snacks.
+        struct Story {
+            let prompt: String
+            let spoken: String
+            let answer: Int
+            let hints: [String]
+            let aid: MathVisualAid
+        }
+        let gentle = difficulty == .gentle
+        let a = gentle ? Int.random(in: 6...28) : Int.random(in: 24...86)
+        let b = gentle ? Int.random(in: 3...19) : Int.random(in: 15...58)
+        let groups = Int.random(in: 3...6)
+        let perGroup = gentle ? Int.random(in: 3...6) : Int.random(in: 6...9)
+        let stories: [Story] = [
+            Story(
+                prompt: "You have \(a) crayons. You buy \(b) more. How many crayons now?",
+                spoken: "You have \(a) crayons. You buy \(b) more. How many crayons do you have now?",
+                answer: a + b,
+                hints: ["Buying more means we add: \(a) + \(b).",
+                        "Add the ones first, then the tens.",
+                        "\(a) + \(b) = \(a + b) crayons."],
+                aid: .placeValue(a: a, b: b, isAddition: true)
+            ),
+            Story(
+                prompt: "There are \(a + b) stickers. You give \(b) to a friend. How many are left?",
+                spoken: "There are \(a + b) stickers. You give \(b) to a friend. How many stickers are left?",
+                answer: a,
+                hints: ["Giving away means we subtract: \(a + b) − \(b).",
+                        "Count back \(b) from \(a + b), or think: \(b) + ? = \(a + b).",
+                        "\(a + b) − \(b) = \(a) stickers left."],
+                aid: .placeValue(a: a + b, b: b, isAddition: false)
+            ),
+            Story(
+                prompt: "\(groups) friends each paint \(perGroup) pictures. How many pictures in all?",
+                spoken: "\(groups) friends each paint \(perGroup) pictures. How many pictures in all?",
+                answer: groups * perGroup,
+                hints: ["Equal groups means we multiply: \(groups) × \(perGroup).",
+                        "Count by \(perGroup)s, \(groups) times.",
+                        "\(groups) × \(perGroup) = \(groups * perGroup) pictures."],
+                aid: .equalGroups(total: groups * perGroup, groups: groups, perGroup: perGroup)
+            ),
+            Story(
+                prompt: "\(groups * perGroup) cupcakes are shared equally by \(groups) kids. How many each?",
+                spoken: "\(groups * perGroup) cupcakes are shared equally by \(groups) kids. How many cupcakes does each kid get?",
+                answer: perGroup,
+                hints: ["Sharing equally means we divide: \(groups * perGroup) ÷ \(groups).",
+                        "Think of the times table: \(groups) × ? = \(groups * perGroup).",
+                        "\(groups) × \(perGroup) = \(groups * perGroup), so each kid gets \(perGroup)."],
+                aid: .equalGroups(total: groups * perGroup, groups: groups, perGroup: perGroup)
+            ),
+            Story(
+                prompt: "A book has \(a + b) pages. You read \(b) pages. How many pages are left?",
+                spoken: "A book has \(a + b) pages. You read \(b) pages. How many pages are left to read?",
+                answer: a,
+                hints: ["Pages left means subtract: \(a + b) − \(b).",
+                        "Break \(b) into tens and ones to subtract in steps.",
+                        "\(a + b) − \(b) = \(a) pages left."],
+                aid: .placeValue(a: a + b, b: b, isAddition: false)
+            ),
+            Story(
+                prompt: "You collect \(a) seashells on Monday and \(b) on Tuesday. How many in all?",
+                spoken: "You collect \(a) seashells on Monday and \(b) seashells on Tuesday. How many seashells in all?",
+                answer: a + b,
+                hints: ["In all means we add: \(a) + \(b).",
+                        "Add the ones, then add the tens.",
+                        "\(a) + \(b) = \(a + b) seashells."],
+                aid: .placeValue(a: a, b: b, isAddition: true)
+            )
+        ]
+        let story = stories.randomElement() ?? stories[0]
+        return MathProblem(
+            id: UUID(),
+            topic: .wordProblems,
+            difficulty: difficulty,
+            prompt: story.prompt,
+            spokenPrompt: story.spoken,
+            correctAnswerDisplay: "\(story.answer)",
+            acceptedAnswers: ["\(story.answer)"],
+            stepHints: story.hints,
+            visualAid: story.aid,
+            inputMode: .integer
+        )
+    }
+
+    private static func makeTellingTime(difficulty: MathDifficulty) -> MathProblem {
+        let hour = Int.random(in: 1...12)
+        let minuteChoices = difficulty == .gentle ? [0, 30] : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
+        let minute = minuteChoices.randomElement() ?? 0
+        let minuteText = String(format: "%02d", minute)
+        let askMinute = difficulty == .grade5 && Bool.random()
+        if askMinute {
+            return MathProblem(
+                id: UUID(),
+                topic: .tellingTime,
+                difficulty: difficulty,
+                prompt: "The clock shows \(hour):\(minuteText). How many minutes past \(hour)?",
+                spokenPrompt: "The clock shows \(hour) \(minuteText). How many minutes past \(hour) is it?",
+                correctAnswerDisplay: "\(minute)",
+                acceptedAnswers: ["\(minute)"],
+                stepHints: [
+                    "The long hand points to the minutes.",
+                    "Count by 5s around the clock: 5, 10, 15, 20…",
+                    "The long hand is on \(minute / 5 == 0 ? 12 : minute / 5), so it is \(minute) minutes past \(hour)."
+                ],
+                visualAid: .clockFace(hour: hour, minute: minute),
+                inputMode: .integer
+            )
+        }
+        let addHours = difficulty == .gentle ? 1 : Int.random(in: 1...3)
+        let laterHour = ((hour + addHours - 1) % 12) + 1
+        return MathProblem(
+            id: UUID(),
+            topic: .tellingTime,
+            difficulty: difficulty,
+            prompt: "It is \(hour):\(minuteText) now. What hour will it be in \(addHours) hour\(addHours == 1 ? "" : "s")?",
+            spokenPrompt: "It is \(hour) \(minuteText) now. What hour will it be in \(addHours) hour\(addHours == 1 ? "" : "s")?",
+            correctAnswerDisplay: "\(laterHour)",
+            acceptedAnswers: ["\(laterHour)", "\(laterHour):\(minuteText)"],
+            stepHints: [
+                "The short hand points to the hour: \(hour).",
+                "Count forward \(addHours) hour\(addHours == 1 ? "" : "s") from \(hour). After 12 comes 1 again.",
+                "\(hour) + \(addHours) hours makes \(laterHour):\(minuteText)."
+            ],
+            visualAid: .clockFace(hour: hour, minute: minute),
+            inputMode: .integer
+        )
+    }
+
+    private static func makeShapes(difficulty: MathDifficulty) -> MathProblem {
+        struct ShapeFact {
+            let name: String
+            let sides: Int
+            let emoji: String
+        }
+        let shapes = [
+            ShapeFact(name: "triangle", sides: 3, emoji: "🔺"),
+            ShapeFact(name: "square", sides: 4, emoji: "🟦"),
+            ShapeFact(name: "rectangle", sides: 4, emoji: "▭"),
+            ShapeFact(name: "pentagon", sides: 5, emoji: "⬠"),
+            ShapeFact(name: "hexagon", sides: 6, emoji: "⬡"),
+            ShapeFact(name: "octagon", sides: 8, emoji: "🛑")
+        ]
+        let shape = shapes.randomElement() ?? shapes[0]
+        if difficulty == .grade5 && Bool.random() {
+            let count = Int.random(in: 2...5)
+            return MathProblem(
+                id: UUID(),
+                topic: .shapes,
+                difficulty: difficulty,
+                prompt: "\(shape.emoji) How many sides do \(count) \(shape.name)s have in all?",
+                spokenPrompt: "How many sides do \(count) \(shape.name)s have in all?",
+                correctAnswerDisplay: "\(count * shape.sides)",
+                acceptedAnswers: ["\(count * shape.sides)"],
+                stepHints: [
+                    "One \(shape.name) has \(shape.sides) sides.",
+                    "\(count) shapes means \(count) × \(shape.sides).",
+                    "\(count) × \(shape.sides) = \(count * shape.sides) sides in all."
+                ],
+                visualAid: .shapeSides(name: shape.name, sides: shape.sides, count: count),
+                inputMode: .integer
+            )
+        }
+        return MathProblem(
+            id: UUID(),
+            topic: .shapes,
+            difficulty: difficulty,
+            prompt: "\(shape.emoji) How many sides does a \(shape.name) have?",
+            spokenPrompt: "How many sides does a \(shape.name) have?",
+            correctAnswerDisplay: "\(shape.sides)",
+            acceptedAnswers: ["\(shape.sides)"],
+            stepHints: [
+                "Picture a \(shape.name) and count its straight edges.",
+                "Touch each side as you count: 1, 2, 3…",
+                "A \(shape.name) has \(shape.sides) sides."
+            ],
+            visualAid: .shapeSides(name: shape.name, sides: shape.sides, count: 1),
+            inputMode: .integer
+        )
     }
 
     private static func formatMoney(_ cents: Int) -> String {

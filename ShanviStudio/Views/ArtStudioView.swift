@@ -164,6 +164,181 @@ struct TemplateOutlineView: View {
                                           y: h * (CGFloat(row) + 0.5) / 4)
                         }
                     }
+                case .rainbow:
+                    ForEach(0..<5, id: \.self) { i in
+                        Path { p in
+                            let radius = r * (1.35 - CGFloat(i) * 0.18)
+                            p.addArc(center: CGPoint(x: cx, y: h * 0.82),
+                                     radius: radius,
+                                     startAngle: .degrees(180),
+                                     endAngle: .degrees(0),
+                                     clockwise: false)
+                        }.stroke(lineColor, lineWidth: 2.5)
+                    }
+                    ForEach([-1.0, 1.0], id: \.self) { side in
+                        Ellipse().stroke(lineColor, lineWidth: 2.5)
+                            .frame(width: r * 0.85, height: r * 0.42)
+                            .position(x: cx + side * r * 1.22, y: h * 0.82)
+                        Circle().stroke(lineColor, lineWidth: 2)
+                            .frame(width: r * 0.42, height: r * 0.42)
+                            .position(x: cx + side * r * 1.05, y: h * 0.74)
+                    }
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.5, height: r * 0.5)
+                        .position(x: w * 0.88, y: h * 0.16)
+                case .flowerGarden:
+                    ForEach(0..<5, id: \.self) { i in
+                        let fx = w * (0.14 + CGFloat(i) * 0.18)
+                        let fy = h * (i % 2 == 0 ? 0.34 : 0.46)
+                        ForEach(0..<8, id: \.self) { petal in
+                            Ellipse().stroke(lineColor, lineWidth: 2)
+                                .frame(width: r * 0.2, height: r * 0.4)
+                                .offset(y: -r * 0.24)
+                                .rotationEffect(.degrees(Double(petal) * 45))
+                                .position(x: fx, y: fy)
+                        }
+                        Circle().stroke(lineColor, lineWidth: 2)
+                            .frame(width: r * 0.26, height: r * 0.26)
+                            .position(x: fx, y: fy)
+                        Path { p in
+                            p.move(to: CGPoint(x: fx, y: fy + r * 0.2))
+                            p.addLine(to: CGPoint(x: fx, y: h * 0.92))
+                        }.stroke(lineColor, lineWidth: 2.5)
+                        Ellipse().stroke(lineColor, lineWidth: 2)
+                            .frame(width: r * 0.34, height: r * 0.16)
+                            .rotationEffect(.degrees(-30))
+                            .position(x: fx + r * 0.16, y: h * 0.72)
+                    }
+                    Path { p in
+                        p.move(to: CGPoint(x: 0, y: h * 0.92))
+                        p.addLine(to: CGPoint(x: w, y: h * 0.92))
+                    }.stroke(lineColor, lineWidth: 2.5)
+                case .tropicalFish:
+                    Ellipse().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 1.7, height: r * 1.0)
+                        .position(x: cx - r * 0.18, y: cy)
+                    TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.72, height: r * 0.95)
+                        .rotationEffect(.degrees(-90))
+                        .position(x: cx + r * 0.92, y: cy)
+                    Circle().fill(lineColor)
+                        .frame(width: 16, height: 16)
+                        .position(x: cx - r * 0.68, y: cy - r * 0.14)
+                    ForEach(0..<4, id: \.self) { i in
+                        Path { p in
+                            let x = cx - r * 0.38 + CGFloat(i) * r * 0.3
+                            p.move(to: CGPoint(x: x, y: cy - r * 0.46))
+                            p.addQuadCurve(to: CGPoint(x: x, y: cy + r * 0.46),
+                                           control: CGPoint(x: x + r * 0.16, y: cy))
+                        }.stroke(lineColor, lineWidth: 2)
+                    }
+                    Ellipse().stroke(lineColor, lineWidth: 2)
+                        .frame(width: r * 0.42, height: r * 0.24)
+                        .rotationEffect(.degrees(28))
+                        .position(x: cx - r * 0.1, y: cy + r * 0.24)
+                    ForEach(0..<6, id: \.self) { i in
+                        Circle().stroke(lineColor, lineWidth: 2)
+                            .frame(width: CGFloat(18 + i * 7), height: CGFloat(18 + i * 7))
+                            .position(x: cx - r * 1.05 + CGFloat(i % 3) * 34,
+                                      y: cy - r * 0.55 - CGFloat(i / 3) * 52)
+                    }
+                case .cozyHouse:
+                    Rectangle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 1.45, height: r * 1.05)
+                        .position(x: cx, y: cy + r * 0.34)
+                    TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 1.85, height: r * 0.8)
+                        .position(x: cx, y: cy - r * 0.58)
+                    Rectangle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.42, height: r * 0.72)
+                        .position(x: cx, y: cy + r * 0.52)
+                    Circle().stroke(lineColor, lineWidth: 2)
+                        .frame(width: 12, height: 12)
+                        .position(x: cx + r * 0.13, y: cy + r * 0.52)
+                    ForEach([-1.0, 1.0], id: \.self) { side in
+                        Rectangle().stroke(lineColor, lineWidth: 2.5)
+                            .frame(width: r * 0.42, height: r * 0.42)
+                            .position(x: cx + side * r * 0.48, y: cy + r * 0.14)
+                        Path { p in
+                            let wx = cx + side * r * 0.48
+                            p.move(to: CGPoint(x: wx, y: cy - r * 0.07))
+                            p.addLine(to: CGPoint(x: wx, y: cy + r * 0.35))
+                            p.move(to: CGPoint(x: wx - r * 0.21, y: cy + r * 0.14))
+                            p.addLine(to: CGPoint(x: wx + r * 0.21, y: cy + r * 0.14))
+                        }.stroke(lineColor, lineWidth: 1.8)
+                    }
+                    Rectangle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.26, height: r * 0.5)
+                        .position(x: cx + r * 0.58, y: cy - r * 0.72)
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.46, height: r * 0.46)
+                        .position(x: w * 0.12, y: h * 0.16)
+                    Path { p in
+                        p.move(to: CGPoint(x: 0, y: h * 0.9))
+                        p.addLine(to: CGPoint(x: w, y: h * 0.9))
+                    }.stroke(lineColor, lineWidth: 2.5)
+                case .rocketShip:
+                    Ellipse().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.78, height: r * 1.7)
+                        .position(x: cx, y: cy - r * 0.18)
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.4, height: r * 0.4)
+                        .position(x: cx, y: cy - r * 0.48)
+                    ForEach([-1.0, 1.0], id: \.self) { side in
+                        TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                            .frame(width: r * 0.52, height: r * 0.78)
+                            .rotationEffect(.degrees(side * 24))
+                            .position(x: cx + side * r * 0.52, y: cy + r * 0.52)
+                    }
+                    TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.5, height: r * 0.72)
+                        .rotationEffect(.degrees(180))
+                        .position(x: cx, y: cy + r * 0.98)
+                    TriangleShape().stroke(lineColor, lineWidth: 2)
+                        .frame(width: r * 0.28, height: r * 0.44)
+                        .rotationEffect(.degrees(180))
+                        .position(x: cx, y: cy + r * 0.92)
+                    ForEach(0..<12, id: \.self) { i in
+                        let angle = Double(i) * 2.39996
+                        let dist = r * (0.85 + 0.06 * Double(i % 5))
+                        Image(systemName: "star")
+                            .font(.system(size: 22))
+                            .foregroundStyle(lineColor)
+                            .position(x: cx + cos(angle) * dist, y: cy + sin(angle) * dist * 0.85)
+                    }
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.44, height: r * 0.44)
+                        .position(x: w * 0.86, y: h * 0.18)
+                case .iceCream:
+                    TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.95, height: r * 1.25)
+                        .rotationEffect(.degrees(180))
+                        .position(x: cx, y: cy + r * 0.55)
+                    ForEach(0..<4, id: \.self) { i in
+                        Path { p in
+                            let y = cy + r * 0.12 + CGFloat(i) * r * 0.24
+                            let half = r * (0.42 - CGFloat(i) * 0.09)
+                            p.move(to: CGPoint(x: cx - half, y: y))
+                            p.addLine(to: CGPoint(x: cx + half, y: y))
+                        }.stroke(lineColor, lineWidth: 1.8)
+                    }
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.92, height: r * 0.92)
+                        .position(x: cx - r * 0.36, y: cy - r * 0.28)
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.92, height: r * 0.92)
+                        .position(x: cx + r * 0.36, y: cy - r * 0.28)
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.85, height: r * 0.85)
+                        .position(x: cx, y: cy - r * 0.78)
+                    Circle().stroke(lineColor, lineWidth: 2.5)
+                        .frame(width: r * 0.24, height: r * 0.24)
+                        .position(x: cx, y: cy - r * 1.32)
+                    Path { p in
+                        p.move(to: CGPoint(x: cx, y: cy - r * 1.44))
+                        p.addQuadCurve(to: CGPoint(x: cx + r * 0.24, y: cy - r * 1.66),
+                                       control: CGPoint(x: cx + r * 0.06, y: cy - r * 1.62))
+                    }.stroke(lineColor, lineWidth: 2.5)
                 }
             }
         }

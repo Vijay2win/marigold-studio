@@ -1,0 +1,390 @@
+import SwiftUI
+
+/// Calm thinking games: memory matching and sorting. No timers,
+/// unlimited tries, everything is spoken.
+struct BrainGamesView: View {
+    enum Mode: String, CaseIterable, Identifiable {
+        case memory = "Memory Match"
+        case sorting = "Sorting Game"
+        var id: String { rawValue }
+        var emoji: String { self == .memory ? "🃏" : "🧺" }
+    }
+
+    @State private var mode: Mode = .memory
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                RoomHeader(emoji: "🧠", title: "Brain Games",
+                           subtitle: "Matching and sorting games. Take all the time you need.",
+                           accent: StudioTheme.patternMint)
+                HStack(spacing: 12) {
+                    ForEach(Mode.allCases) { item in
+                        ChoiceChip(text: item.rawValue, emoji: item.emoji,
+                                   accent: StudioTheme.patternMint,
+                                   isSelected: mode == item) {
+                            mode = item
+                        }
+                    }
+                    Spacer()
+                }
+                switch mode {
+                case .memory:
+                    MemoryMatchView()
+                case .sorting:
+                    SortingGameView()
+                }
+            }
+            .padding(28)
+            .frame(maxWidth: 1100)
+            .frame(maxWidth: .infinity)
+        }
+        .studioPage()
+        .navigationTitle("Brain Games")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Memory match
+
+struct MemoryMatchView: View {
+    @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var speech: SpeechService
+
+    struct Card: Identifiable, Equatable {
+        let id = UUID()
+        let emoji: String
+        let word: String
+        var isFaceUp = false
+        var isMatched = false
+    }
+
+    struct Theme: Identifiable {
+        let id: String
+        let title: String
+        let emoji: String
+        let pairs: [(String, String)]
+    }
+
+    static let themes: [Theme] = [
+        Theme(id: "animals", title: "Animals", emoji: "🦁", pairs: [
+            ("🦁", "lion"), ("🐘", "elephant"), ("🦋", "butterfly"),
+            ("🐬", "dolphin"), ("🦉", "owl"), ("🐢", "turtle")
+        ]),
+        Theme(id: "food", title: "Yummy Food", emoji: "🍓", pairs: [
+            ("🍓", "strawberry"), ("🥭", "mango"), ("🍰", "cake"),
+            ("🍦", "ice cream"), ("🍇", "grapes"), ("🧁", "cupcake")
+        ]),
+        Theme(id: "nature", title: "Nature", emoji: "🌻", pairs: [
+            ("🌻", "sunflower"), ("🌈", "rainbow"), ("🌙", "moon"),
+            ("⭐", "star"), ("🌊", "wave"), ("🍂", "leaf")
+        ]),
+        Theme(id: "art", title: "Art Things", emoji: "🎨", pairs: [
+            ("🎨", "palette"), ("🖌️", "brush"), ("✏️", "pencil"),
+            ("🌈", "rainbow"), ("🦋", "butterfly"), ("🌸", "flower")
+        ])
+    ]
+
+    @State private var theme: Theme = themes[0]
+    @State private var cards: [Card] = []
+    @State private var firstPick: UUID? = nil
+    @State private var isChecking = false
+    @State private var celebration: String? = nil
+
+    private var matchedPairs: Int { cards.filter { $0.isMatched }.count / 2 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 12) {
+                ForEach(Self.themes) { item in
+                    ChoiceChip(text: item.title, emoji: item.emoji,
+                               accent: StudioTheme.patternMint,
+                               isSelected: theme.id == item.id) {
+                        theme = item
+                        newGame()
+                    }
+                }
+                Spacer()
+                Text("\(matchedPairs) of \(theme.pairs.count) pairs found")
+                    .font(.system(.headline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(StudioTheme.patternMint)
+                Button {
+                    newGame()
+                } label: {
+                    Label("Shuffle", systemImage: "shuffle")
+                }
+                .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.patternMint))
+            }
+
+            Text("Tap two cards. Find the matching pictures!")
+                .font(.system(.title3, design: .rounded))
+                .foregroundStyle(StudioTheme.inkSecondary)
+
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16)], spacing: 16) {
+                ForEach(cards) { card in
+                    Button {
+                        tap(card)
+                    } label: {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .fill(card.isMatched
+                                      ? StudioTheme.successGreenSoft
+                                      : (card.isFaceUp ? Color.white : StudioTheme.patternMint))
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .strokeBorder(card.isMatched
+                                              ? StudioTheme.successGreen
+                                              : StudioTheme.patternMint.opacity(0.4),
+                                              lineWidth: card.isMatched ? 3 : 1.5)
+                            if card.isFaceUp || card.isMatched {
+                                VStack(spacing: 6) {
+                                    Text(card.emoji).font(.system(size: 58))
+                                    Text(card.word)
+                                        .font(.system(.headline, design: .rounded).weight(.bold))
+                                        .foregroundStyle(StudioTheme.inkPrimary)
+                                }
+                            } else {
+                                Text("⭐").font(.system(size: 44))
+                            }
+                        }
+                        .frame(height: 150)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(card.isFaceUp || card.isMatched ? card.word : "Hidden card")
+                }
+            }
+        }
+        .padding(24)
+        .studioCard(accent: StudioTheme.patternMint)
+        .onAppear {
+            if cards.isEmpty { newGame() }
+        }
+        .overlay {
+            if let celebration {
+                CelebrationOverlay(title: "All Pairs Found! 🃏🎉",
+                                   message: celebration,
+                                   starsEarned: 4) {
+                    self.celebration = nil
+                    newGame()
+                }
+            }
+        }
+    }
+
+    private func newGame() {
+        cards = theme.pairs.flatMap { pair in
+            [Card(emoji: pair.0, word: pair.1), Card(emoji: pair.0, word: pair.1)]
+        }.shuffled()
+        firstPick = nil
+        isChecking = false
+    }
+
+    private func tap(_ card: Card) {
+        guard !isChecking,
+              let index = cards.firstIndex(where: { $0.id == card.id }),
+              !cards[index].isFaceUp, !cards[index].isMatched else { return }
+        cards[index].isFaceUp = true
+        speech.speak(cards[index].word)
+
+        guard let firstID = firstPick,
+              let firstIndex = cards.firstIndex(where: { $0.id == firstID }) else {
+            firstPick = card.id
+            return
+        }
+        firstPick = nil
+        if cards[firstIndex].word == cards[index].word {
+            cards[firstIndex].isMatched = true
+            cards[index].isMatched = true
+            speech.speak("You found two \(cards[index].word)s!")
+            if cards.allSatisfy({ $0.isMatched }) {
+                appState.addStars(4)
+                celebration = "You matched every \(theme.title) pair. Super memory!"
+                speech.speak("All pairs found! Super memory!")
+            }
+        } else {
+            isChecking = true
+            let a = firstIndex
+            let b = index
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) {
+                if a < cards.count { cards[a].isFaceUp = false }
+                if b < cards.count { cards[b].isFaceUp = false }
+                isChecking = false
+            }
+        }
+    }
+}
+
+// MARK: - Sorting game
+
+struct SortingGameView: View {
+    @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var speech: SpeechService
+
+    struct SortItem: Identifiable, Equatable {
+        let id = UUID()
+        let emoji: String
+        let word: String
+        let category: String
+    }
+
+    struct SortSet: Identifiable {
+        let id: String
+        let title: String
+        let emoji: String
+        let categories: [(String, String)]   // (name, emoji)
+        let items: [(String, String, String)] // (emoji, word, category)
+    }
+
+    static let sets: [SortSet] = [
+        SortSet(id: "food_animals", title: "Food or Animal?", emoji: "🍎",
+                categories: [("Food", "🍎"), ("Animal", "🐶")],
+                items: [("🍎", "apple", "Food"), ("🐶", "dog", "Animal"),
+                        ("🍌", "banana", "Food"), ("🐱", "cat", "Animal"),
+                        ("🧀", "cheese", "Food"), ("🦁", "lion", "Animal"),
+                        ("🍇", "grapes", "Food"), ("🐢", "turtle", "Animal")]),
+        SortSet(id: "sky_sea", title: "Sky or Sea?", emoji: "🌊",
+                categories: [("Sky", "☁️"), ("Sea", "🌊")],
+                items: [("✈️", "airplane", "Sky"), ("🐠", "fish", "Sea"),
+                        ("☁️", "cloud", "Sky"), ("🦀", "crab", "Sea"),
+                        ("🪁", "kite", "Sky"), ("🐬", "dolphin", "Sea"),
+                        ("🌙", "moon", "Sky"), ("⛵", "sailboat", "Sea")]),
+        SortSet(id: "big_small", title: "Big or Small?", emoji: "🐘",
+                categories: [("Big", "🐘"), ("Small", "🐜")],
+                items: [("🐘", "elephant", "Big"), ("🐜", "ant", "Small"),
+                        ("🏔️", "mountain", "Big"), ("🐞", "ladybug", "Small"),
+                        ("🐋", "whale", "Big"), ("🪶", "feather", "Small"),
+                        ("🌳", "big tree", "Big"), ("🐝", "bee", "Small")]),
+        SortSet(id: "colors", title: "Warm or Cool Colors?", emoji: "🎨",
+                categories: [("Warm", "🔥"), ("Cool", "❄️")],
+                items: [("🔴", "red", "Warm"), ("🔵", "blue", "Cool"),
+                        ("🟠", "orange", "Warm"), ("🟢", "green", "Cool"),
+                        ("🟡", "yellow", "Warm"), ("🟣", "purple", "Cool"),
+                        ("🌸", "pink", "Warm"), ("🌊", "teal", "Cool")])
+    ]
+
+    @State private var set: SortSet = sets[0]
+    @State private var queue: [SortItem] = []
+    @State private var sorted: [String: [SortItem]] = [:]
+    @State private var wrongFlash = false
+    @State private var celebration: String? = nil
+
+    private var current: SortItem? { queue.first }
+    private var sortedCount: Int { sorted.values.flatMap { $0 }.count }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 12) {
+                ForEach(Self.sets) { item in
+                    ChoiceChip(text: item.title, emoji: item.emoji,
+                               accent: StudioTheme.patternMint,
+                               isSelected: set.id == item.id) {
+                        set = item
+                        newGame()
+                    }
+                }
+                Spacer()
+                Text("\(sortedCount) of \(set.items.count) sorted")
+                    .font(.system(.headline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(StudioTheme.patternMint)
+            }
+
+            if let current {
+                VStack(spacing: 14) {
+                    Text("Where does this belong?")
+                        .font(.system(.title3, design: .rounded).weight(.semibold))
+                        .foregroundStyle(StudioTheme.inkSecondary)
+                    Text(current.emoji)
+                        .font(.system(size: 96))
+                        .padding(24)
+                        .background(RoundedRectangle(cornerRadius: 28)
+                            .fill(wrongFlash ? StudioTheme.artCoralSoft : StudioTheme.patternMintSoft))
+                    Text(current.word)
+                        .font(.system(size: 40, weight: .bold, design: .rounded))
+                        .foregroundStyle(StudioTheme.inkPrimary)
+                    SpeakButton(text: current.word, tint: StudioTheme.patternMint,
+                                label: "Hear the Word")
+                }
+                .frame(maxWidth: .infinity)
+
+                HStack(spacing: 18) {
+                    ForEach(set.categories, id: \.0) { category in
+                        Button {
+                            choose(category.0)
+                        } label: {
+                            VStack(spacing: 8) {
+                                Text(category.1).font(.system(size: 44))
+                                Text(category.0)
+                                    .font(.system(.title2, design: .rounded).weight(.bold))
+                                    .foregroundStyle(StudioTheme.inkPrimary)
+                                if let items = sorted[category.0], !items.isEmpty {
+                                    Text(items.map { $0.emoji }.joined(separator: " "))
+                                        .font(.system(size: 26))
+                                }
+                            }
+                            .padding(22)
+                            .frame(maxWidth: .infinity)
+                            .background(RoundedRectangle(cornerRadius: 24)
+                                .fill(Color.white))
+                            .overlay(RoundedRectangle(cornerRadius: 24)
+                                .strokeBorder(StudioTheme.patternMint.opacity(0.45), lineWidth: 2))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            } else {
+                Text("All sorted! 🎉")
+                    .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                    .foregroundStyle(StudioTheme.successGreen)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 30)
+                Button {
+                    newGame()
+                } label: {
+                    Label("Play Again", systemImage: "arrow.counterclockwise")
+                }
+                .buttonStyle(StudioPillButtonStyle(background: StudioTheme.patternMint))
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(24)
+        .studioCard(accent: StudioTheme.patternMint)
+        .onAppear {
+            if queue.isEmpty && sorted.isEmpty { newGame() }
+        }
+        .overlay {
+            if let celebration {
+                CelebrationOverlay(title: "Sorting Superstar! 🧺🎉",
+                                   message: celebration,
+                                   starsEarned: 3) {
+                    self.celebration = nil
+                }
+            }
+        }
+    }
+
+    private func newGame() {
+        queue = set.items.map { SortItem(emoji: $0.0, word: $0.1, category: $0.2) }.shuffled()
+        sorted = [:]
+        wrongFlash = false
+    }
+
+    private func choose(_ category: String) {
+        guard let current else { return }
+        if category == current.category {
+            sorted[category, default: []].append(current)
+            queue.removeFirst()
+            wrongFlash = false
+            speech.speak("Yes! \(current.word) belongs with \(category).")
+            if queue.isEmpty {
+                appState.addStars(3)
+                celebration = "You sorted everything in \(set.title) correctly!"
+                speech.speak("All sorted! Sorting superstar!")
+            }
+        } else {
+            wrongFlash = true
+            speech.speak("Good try! Think again. Where does \(current.word) belong?")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+                wrongFlash = false
+            }
+        }
+    }
+}

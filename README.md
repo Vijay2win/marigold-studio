@@ -1,51 +1,63 @@
-# Shanvi's Studio 🎨
+# Studio 🎨
 
-A gentle, joyful iPad app made for Shanvi (5th grade): artistic, understands
-everything, speaks in words, and is learning to speak in full sentences.
-The app keeps her happily busy with things she already loves, and quietly
-triggers thinking and sentence-building along the way.
+A gentle, joyful iPad learning app that bundles several mini-apps into one
+calm "studio" with nine rooms: painting, crosswords, sentence building,
+typing, math, pattern coloring, read-along stories, brain games, and
+letter tracing.
 
-Design rules everywhere: **no timers, no losing, no buzzers.** Every screen
-can be repeated as many times as she likes. Everything speaks out loud
-(with a slow-voice option), help is always one tap away, and everything she
-makes is saved on the iPad.
+Design rules everywhere: **no timers, no losing, no buzzers.** Every
+activity can be repeated as many times as the learner likes. Everything
+can be heard read aloud (with a slow-voice option), help is always one
+tap away, and everything created is saved on the device.
 
 ## The rooms
 
 - **🎨 Art Studio** — Finger or Apple Pencil painting (PencilKit) with
-  marker / pencil / crayon / eraser, 12 colors + any color, brush size,
-  undo/redo. Nine coloring templates (mandala, butterfly, stained glass,
-  ocean waves, mountain sunset, cozy cat, space planets, pattern quilt,
-  blank canvas) with light guide lines, plus a rotating painting idea she
-  can hear read aloud. Saving asks her to name the painting and write one
-  sentence about it (with sentence starters) — art and language together.
-- **🧩 Crossword Corner** — 10 themed puzzles (art, animals, nature,
-  kitchen, school, space, ocean, music, home, seasons). She is good at
-  spelling and needs help *finding* words, so every clue has: an emoji, a
-  spoken clue, an easy hint, and a **word bank** to choose from, plus
-  "show a letter" and a kind check that highlights only the letters to
-  re-look at. Big on-screen keyboard, tap a cell to switch Across/Down.
+  marker / pencil / crayon / eraser, a color palette plus a full color
+  picker, brush size, and undo/redo. 15 coloring templates (mandala,
+  butterfly, stained glass, ocean waves, mountain sunset, cat, planets,
+  quilt, rainbow, flower garden, fish, house, rocket, ice cream, blank
+  canvas) with light guide lines, plus 36 rotating painting ideas that
+  can be heard read aloud. Saving asks for a title and one sentence
+  about the picture, with sentence starters provided.
+- **🧩 Crossword Corner** — 20 themed puzzles (art, animals, nature,
+  kitchen, school, space, ocean, music, home, seasons, garden, sports,
+  body, travel, farm, sea life, feelings, and more), 6 words each.
+  Every clue has an emoji, a spoken clue, an easy hint, and a **word
+  bank** to choose from, plus "show a letter" and a kind check that
+  highlights only the letters to re-look at. Big on-screen keyboard;
+  tap a cell to switch Across/Down.
 - **💬 Word Studio** — three activities:
-  - *Build a Sentence*: 12 scenes (painting, park, snack, rainy day,
-    school, animals, beach, music, reading, dinner, weekend, night).
-    Tap one choice per row (Who / Action / What) to build a full sentence,
-    listen to it, listen slowly, say it out loud, save it to her book.
-  - *Type the Word*: 60 words in 6 categories. Letter tiles turn green as
-    she types correctly; hear the word, or hear it in a sentence.
-  - *My Writing*: free writing with sentence starters and emoji stamps,
-    read back aloud at normal or slow speed, saved to her book.
-- **🔢 Math Meadow** — 5th-grade topics (add/subtract, multiply, divide,
-  fractions, decimals & money, number patterns) at Warm-Up and 5th Grade
-  levels. Big keypad, spoken problems, step-by-step hints revealed one at
-  a time, and picture help (place-value blocks, partial products, equal
-  groups, fraction bars, money breakdown, pattern jumps). After two tries
-  she can see the answer with the steps — never stuck, never shamed.
-- **🌈 Pattern Play** — color-by-number pixel art (10 pictures) for the
-  repetitive, calming coloring she enjoys. Tap or drag, peek at the
-  finished picture, progress bar, checkmarks as squares land right.
-- **🖼️ My Gallery & Book** — all her saved paintings (with her sentence
-  about each, read aloud) and all her saved sentences, listen / listen
-  slowly. Stars earned across every room show on the home screen.
+  - *Build a Sentence*: 24 scenes. Tap one choice per row
+    (Who / Action / What) to build a full sentence, listen to it,
+    listen slowly, say it out loud, and save it to the book.
+  - *Type the Word*: 120 words in 12 categories. Letter tiles turn
+    green as each correct letter is typed; hear the word, or hear it
+    used in a sentence.
+  - *My Writing*: free writing with sentence starters and emoji
+    stamps, read back aloud at normal or slow speed, saved to the book.
+- **🔢 Math Meadow** — 9 topics (add/subtract, multiply, divide,
+  fractions, decimals & money, number patterns, story problems, telling
+  time, shapes) at Warm-Up and Grade-5 levels. Big keypad, spoken
+  problems, step-by-step hints revealed one at a time, and picture help
+  (place-value blocks, partial products, equal groups, fraction bars,
+  money breakdown, pattern jumps, an analog clock face, polygon
+  outlines). After two tries the answer can be revealed with the steps,
+  so the learner never gets stuck.
+- **🌈 Pattern Play** — color-by-number pixel art, 20 pictures.
+  Tap or drag to paint, peek at the finished picture, progress bar,
+  checkmarks as squares land right.
+- **📖 Story Corner** — 10 read-along stories, 6 sentences each.
+  Tap any sentence to hear it, hear the whole story (normal or slow),
+  then answer one gentle comprehension question.
+- **🧠 Brain Games** — Memory Match (4 themes) and a Sorting Game
+  (4 sorting sets: food/animal, sky/sea, big/small, warm/cool colors).
+  Unlimited tries, everything spoken.
+- **✍️ Trace & Write** — trace uppercase letters, numbers 0–20, and
+  15 words over handwriting guide lines with finger or Apple Pencil.
+- **🖼️ My Gallery & Book** — all saved paintings (with the sentence
+  written about each, read aloud) and all saved sentences.
+  Stars earned across every room show on the home screen.
 
 ## Building
 
@@ -59,21 +71,23 @@ open ShanviStudio.xcodeproj
 ```
 
 Then run on an iPad (iPadOS 17+) or the iPad simulator. Signing is
-automatic; pick your team in Xcode if prompted. To put it on her iPad,
-connect the iPad, select it as the run destination, and press Run
-(a free Apple ID works; the app then needs re-running every 7 days,
+automatic; pick a development team in Xcode if prompted. To install on
+a personal iPad, connect it, select it as the run destination, and press
+Run (a free Apple ID works, with the app needing a re-run every 7 days;
 a paid developer account lasts a year).
 
 Run the unit tests with ⌘U. They verify every crossword grid is
-consistent (crossings agree, word banks contain answers), every generated
-math problem accepts its own answer and carries hints, sentence scenes
-build their sample sentences, and progress persists.
+consistent (crossings agree, word banks contain answers), every
+generated math problem accepts its own answer and carries hints,
+sentence scenes build their sample sentences, stories are well-formed,
+and progress persists.
 
 ## Notes
 
-- All data stays on the device (`Documents/ShanviStudioData/`): progress,
-  stars, saved sentences, and painting PNGs. No accounts, no network.
+- All data stays on the device (Documents folder): progress, stars,
+  saved sentences, and painting PNGs. No accounts, no network.
 - Voice uses the system speech synthesizer; the home screen has
   **Slow voice** and **Sound on/off** toggles.
-- Content lives in `ShanviStudio/Models/` as plain Swift data — adding a
-  crossword, scene, word list, or pattern is just adding an entry there.
+- Content lives in `ShanviStudio/Models/` as plain Swift data. Adding a
+  crossword, scene, word list, story, or pattern is just adding an
+  entry there; see `AGENTS.md` for the conventions and validation rules.

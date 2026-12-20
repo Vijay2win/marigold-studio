@@ -6,6 +6,9 @@ enum StudioRoom: String, CaseIterable, Identifiable {
     case words
     case math
     case patterns
+    case stories
+    case games
+    case trace
     case gallery
 
     var id: String { rawValue }
@@ -18,6 +21,9 @@ enum StudioRoom: String, CaseIterable, Identifiable {
         case .math: return "Math Meadow"
         case .patterns: return "Pattern Play"
         case .gallery: return "My Gallery & Book"
+        case .stories: return "Story Corner"
+        case .games: return "Brain Games"
+        case .trace: return "Trace & Write"
         }
     }
 
@@ -29,6 +35,9 @@ enum StudioRoom: String, CaseIterable, Identifiable {
         case .math: return "Numbers with step-by-step help"
         case .patterns: return "Color repeating patterns, square by square"
         case .gallery: return "Your paintings and sentences, all saved"
+        case .stories: return "Read-along stories, tap and listen"
+        case .games: return "Memory matching and sorting games"
+        case .trace: return "Trace letters, numbers, and words"
         }
     }
 
@@ -40,6 +49,9 @@ enum StudioRoom: String, CaseIterable, Identifiable {
         case .math: return "🔢"
         case .patterns: return "🌈"
         case .gallery: return "🖼️"
+        case .stories: return "📖"
+        case .games: return "🧠"
+        case .trace: return "✍️"
         }
     }
 
@@ -51,6 +63,9 @@ enum StudioRoom: String, CaseIterable, Identifiable {
         case .math: return StudioTheme.mathAmber
         case .patterns: return StudioTheme.patternMint
         case .gallery: return StudioTheme.galleryRose
+        case .stories: return StudioTheme.bookBlue
+        case .games: return StudioTheme.patternMint
+        case .trace: return StudioTheme.galleryRose
         }
     }
 
@@ -62,6 +77,9 @@ enum StudioRoom: String, CaseIterable, Identifiable {
         case .math: return StudioTheme.mathAmberSoft
         case .patterns: return StudioTheme.patternMintSoft
         case .gallery: return StudioTheme.galleryRoseSoft
+        case .stories: return StudioTheme.bookBlueSoft
+        case .games: return StudioTheme.patternMintSoft
+        case .trace: return StudioTheme.galleryRoseSoft
         }
     }
 }
@@ -106,6 +124,9 @@ struct HomeView: View {
         case .math: MathView()
         case .patterns: PatternView()
         case .gallery: GalleryView()
+        case .stories: StoryView()
+        case .games: BrainGamesView()
+        case .trace: TraceView()
         }
     }
 
@@ -218,6 +239,9 @@ struct HomeView: View {
                          accent: room.accent)
         case .gallery:
             progressText("\(appState.savedArtworks.count) paintings · \(appState.savedSentences.count) sentences saved",
+                         accent: room.accent)
+        case .stories:
+            progressText("\(StoryLibrary.stories.count) stories to read and hear",
                          accent: room.accent)
         default:
             EmptyView()

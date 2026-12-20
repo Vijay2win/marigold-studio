@@ -198,6 +198,150 @@ enum WordStudioLibrary {
                 SentenceSlot(id: "what", label: "Action / Ending", accentHex: "2A9D8F", options: ["shining brightly.", "twinkling overhead.", "floating peacefully.", "saying good night."])
             ],
             sampleSentence: "Tonight I see a silver moon shining brightly."
+        ),
+        SentenceScene(
+            id: "morning",
+            title: "Good Morning",
+            emoji: "🌅",
+            promptQuestion: "How does your morning start?",
+            slots: [
+                SentenceSlot(id: "who", label: "Starter", accentHex: "7C5CBF", options: ["In the morning, I", "When I wake up, I", "Every day, I", "After breakfast, I"]),
+                SentenceSlot(id: "action", label: "Action", accentHex: "E86A5E", options: ["brush my teeth and", "eat breakfast and", "get dressed and", "smile and"]),
+                SentenceSlot(id: "what", label: "Ending", accentHex: "2A9D8F", options: ["get ready for school.", "say good morning.", "pack my backpack.", "water the plants."])
+            ],
+            sampleSentence: "In the morning, I brush my teeth and get ready for school."
+        ),
+        SentenceScene(
+            id: "birthday",
+            title: "Birthday Party",
+            emoji: "🎂",
+            promptQuestion: "What happens at a birthday party?",
+            slots: [
+                SentenceSlot(id: "who", label: "Starter", accentHex: "7C5CBF", options: ["At the party, we", "For my birthday, I", "Today we", "My friends and I"]),
+                SentenceSlot(id: "action", label: "Action", accentHex: "E86A5E", options: ["eat yummy", "sing and eat", "share", "blow out candles on"]),
+                SentenceSlot(id: "what", label: "Ending", accentHex: "2A9D8F", options: ["chocolate cake.", "colorful balloons.", "sweet cupcakes.", "a big birthday cake."])
+            ],
+            sampleSentence: "At the party, we eat yummy chocolate cake."
+        ),
+        SentenceScene(
+            id: "zoo",
+            title: "At the Zoo",
+            emoji: "🦁",
+            promptQuestion: "What animals do you see at the zoo?",
+            slots: [
+                SentenceSlot(id: "who", label: "Starter", accentHex: "7C5CBF", options: ["At the zoo, I saw", "Today I watched", "Look, there is", "I like watching"]),
+                SentenceSlot(id: "action", label: "Animal", accentHex: "E86A5E", options: ["a tall giraffe", "a sleepy lion", "a playful monkey", "a big elephant"]),
+                SentenceSlot(id: "what", label: "Ending", accentHex: "2A9D8F", options: ["eating green leaves.", "resting in the shade.", "swinging on a branch.", "splashing in water."])
+            ],
+            sampleSentence: "At the zoo, I saw a tall giraffe eating green leaves."
+        ),
+        SentenceScene(
+            id: "library",
+            title: "Library Time",
+            emoji: "📚",
+            promptQuestion: "What do you do at the library?",
+            slots: [
+                SentenceSlot(id: "who", label: "Starter", accentHex: "7C5CBF", options: ["At the library, I", "In the quiet library, I", "Today I", "Every week, I"]),
+                SentenceSlot(id: "action", label: "Action", accentHex: "E86A5E", options: ["choose", "read", "borrow", "look for"]),
+                SentenceSlot(id: "what", label: "Ending", accentHex: "2A9D8F", options: ["a story about animals.", "a book with bright pictures.", "two new chapter books.", "a funny comic book."])
+            ],
+            sampleSentence: "At the library, I choose a story about animals."
+        ),
+        SentenceScene(
+            id: "cooking",
+            title: "Cooking Together",
+            emoji: "👩‍🍳",
+            promptQuestion: "What are you cooking today?",
+            slots: [
+                SentenceSlot(id: "who", label: "Starter", accentHex: "7C5CBF", options: ["In the kitchen, we", "Today we", "My family and I", "Together we"]),
+                SentenceSlot(id: "action", label: "Action", accentHex: "E86A5E", options: ["mix and bake", "stir", "make", "decorate"]),
+                SentenceSlot(id: "what", label: "Ending", accentHex: "2A9D8F", options: ["warm banana bread.", "a pot of vegetable soup.", "soft round rotis.", "cupcakes with sprinkles."])
+            ],
+            sampleSentence: "In the kitchen, we mix and bake warm banana bread."
+        ),
+        SentenceScene(
+            id: "garden",
+            title: "In the Garden",
+            emoji: "🌻",
+            promptQuestion: "What do you do in the garden?",
+            slots: [
+                SentenceSlot(id: "who", label: "Starter", accentHex: "7C5CBF", options: ["In the garden, I", "Outside, I", "Today I", "Every morning, I"]),
+                SentenceSlot(id: "action", label: "Action", accentHex: "E86A5E", options: ["water", "plant", "watch", "pick"]),
+                SentenceSlot(id: "what", label: "Ending", accentHex: "2A9D8F", options: ["the tall sunflowers.", "tiny tomato seeds.", "busy bees on flowers.", "fresh mint leaves."])
+            ],
+            sampleSentence: "In the garden, I water the tall sunflowers."
+        ),
+        SentenceScene(
+            id: "swimming",
+            title: "Swimming Pool",
+            emoji: "🏊",
+            promptQuestion: "What is fun at the swimming pool?",
+            slots: [
+                SentenceSlot(id: "who", label: "Starter", accentHex: "7C5CBF", options: ["At the pool, I", "In the water, I", "Today I", "With my friends, I"]),
+                SentenceSlot(id: "action", label: "Action", accentHex: "E86A5E", options: ["swim and", "splash and", "float and", "kick and"]),
+                SentenceSlot(id: "what", label: "Ending", accentHex: "2A9D8F", options: ["play with a beach ball.", "laugh in the sunshine.", "watch the blue water.", "practice my strokes."])
+            ],
+            sampleSentence: "At the pool, I swim and play with a beach ball."
+        ),
+        SentenceScene(
+            id: "shopping",
+            title: "At the Store",
+            emoji: "🛒",
+            promptQuestion: "What do we need from the store?",
+            slots: [
+                SentenceSlot(id: "who", label: "Starter", accentHex: "7C5CBF", options: ["At the store, we need", "Please can we buy", "Today we are buying", "I put in the cart"]),
+                SentenceSlot(id: "action", label: "Describing", accentHex: "E86A5E", options: ["some fresh", "a box of", "sweet ripe", "crunchy"]),
+                SentenceSlot(id: "what", label: "Ending", accentHex: "2A9D8F", options: ["strawberries and milk.", "colored pencils.", "mangoes.", "apple slices."])
+            ],
+            sampleSentence: "At the store, we need some fresh strawberries and milk."
+        ),
+        SentenceScene(
+            id: "celebration",
+            title: "Festival Lights",
+            emoji: "🪔",
+            promptQuestion: "How do we celebrate a festival?",
+            slots: [
+                SentenceSlot(id: "who", label: "Starter", accentHex: "7C5CBF", options: ["On the festival day, we", "Tonight we", "My family and I", "Together we"]),
+                SentenceSlot(id: "action", label: "Action", accentHex: "E86A5E", options: ["light", "decorate the house with", "share sweets and", "wear new clothes and"]),
+                SentenceSlot(id: "what", label: "Ending", accentHex: "2A9D8F", options: ["small clay lamps.", "bright colorful lights.", "smile with everyone.", "visit our friends."])
+            ],
+            sampleSentence: "On the festival day, we light small clay lamps."
+        ),
+        SentenceScene(
+            id: "winter",
+            title: "Winter Day",
+            emoji: "❄️",
+            promptQuestion: "What do you wear on a cold day?",
+            slots: [
+                SentenceSlot(id: "who", label: "Starter", accentHex: "7C5CBF", options: ["On a cold day, I wear", "In winter, I put on", "Today I am wearing", "Outside, I wear"]),
+                SentenceSlot(id: "action", label: "Clothing", accentHex: "E86A5E", options: ["a warm purple jacket", "a soft wool scarf", "cozy mittens", "a fuzzy hat"]),
+                SentenceSlot(id: "what", label: "Ending", accentHex: "2A9D8F", options: ["and drink hot milk.", "and watch the snow.", "and play outside.", "and stay warm."])
+            ],
+            sampleSentence: "On a cold day, I wear a warm purple jacket and drink hot milk."
+        ),
+        SentenceScene(
+            id: "helping",
+            title: "Helping at Home",
+            emoji: "🏠",
+            promptQuestion: "How do you help at home?",
+            slots: [
+                SentenceSlot(id: "who", label: "Starter", accentHex: "7C5CBF", options: ["At home, I help by", "Today I helped by", "Every day, I", "I like helping by"]),
+                SentenceSlot(id: "action", label: "Action", accentHex: "E86A5E", options: ["watering", "tidying", "feeding", "setting"]),
+                SentenceSlot(id: "what", label: "Ending", accentHex: "2A9D8F", options: ["the green plants.", "my art table.", "the hungry birds.", "the dinner table."])
+            ],
+            sampleSentence: "At home, I help by watering the green plants."
+        ),
+        SentenceScene(
+            id: "dream",
+            title: "My Dream",
+            emoji: "🌠",
+            promptQuestion: "What do you dream of doing?",
+            slots: [
+                SentenceSlot(id: "who", label: "Starter", accentHex: "7C5CBF", options: ["One day, I want to", "When I grow up, I will", "I dream of", "I hope to"]),
+                SentenceSlot(id: "action", label: "Action", accentHex: "E86A5E", options: ["paint", "visit", "learn", "build"]),
+                SentenceSlot(id: "what", label: "Ending", accentHex: "2A9D8F", options: ["a giant colorful mural.", "the mountains and ocean.", "to play the piano.", "a cozy treehouse."])
+            ],
+            sampleSentence: "One day, I want to paint a giant colorful mural."
         )
     ]
 
@@ -309,6 +453,114 @@ enum WordStudioLibrary {
                 PracticeWord(id: "cinnamon", word: "CINNAMON", emoji: "🍞", sentence: "The kitchen smelled like warm cinnamon."),
                 PracticeWord(id: "popcorn", word: "POPCORN", emoji: "🍿", sentence: "We shared a bowl of popcorn during the movie.")
             ]
+        ),
+        WordCategory(
+            id: "schoolwords",
+            title: "School Words",
+            emoji: "🎒",
+            accentHex: "4A7EC7",
+            words: [
+                PracticeWord(id: "teacher", word: "TEACHER", emoji: "🧑‍🏫", sentence: "My teacher reads us a story every day."),
+                PracticeWord(id: "pencil", word: "PENCIL", emoji: "✏️", sentence: "I sharpen my pencil before art class."),
+                PracticeWord(id: "backpack", word: "BACKPACK", emoji: "🎒", sentence: "My backpack has a rainbow zipper."),
+                PracticeWord(id: "library", word: "LIBRARY", emoji: "📚", sentence: "The library is quiet and cozy."),
+                PracticeWord(id: "homework", word: "HOMEWORK", emoji: "📝", sentence: "I finished my homework before dinner."),
+                PracticeWord(id: "recess", word: "RECESS", emoji: "🛝", sentence: "We play tag together at recess."),
+                PracticeWord(id: "science", word: "SCIENCE", emoji: "🔬", sentence: "Science class is full of surprises."),
+                PracticeWord(id: "history", word: "HISTORY", emoji: "🏛️", sentence: "We learned history about ancient Egypt."),
+                PracticeWord(id: "geography", word: "GEOGRAPHY", emoji: "🗺️", sentence: "Geography teaches us about maps and places."),
+                PracticeWord(id: "classroom", word: "CLASSROOM", emoji: "🏫", sentence: "Our classroom has a sunny window.")
+            ]
+        ),
+        WordCategory(
+            id: "weather",
+            title: "Weather",
+            emoji: "🌦️",
+            accentHex: "2A9D8F",
+            words: [
+                PracticeWord(id: "sunshine", word: "SUNSHINE", emoji: "☀️", sentence: "Warm sunshine makes the garden glow."),
+                PracticeWord(id: "thunder", word: "THUNDER", emoji: "⛈️", sentence: "Loud thunder rumbled over the hills."),
+                PracticeWord(id: "lightning", word: "LIGHTNING", emoji: "⚡", sentence: "Bright lightning flashed in the dark sky."),
+                PracticeWord(id: "snowflake", word: "SNOWFLAKE", emoji: "❄️", sentence: "Each snowflake has its own pretty pattern."),
+                PracticeWord(id: "umbrella", word: "UMBRELLA", emoji: "☂️", sentence: "I opened my umbrella in the rain."),
+                PracticeWord(id: "rainbow", word: "RAINBOW", emoji: "🌈", sentence: "A rainbow arched over the wet street."),
+                PracticeWord(id: "breeze", word: "BREEZE", emoji: "🍃", sentence: "A cool breeze moved the curtains."),
+                PracticeWord(id: "foggy", word: "FOGGY", emoji: "🌫️", sentence: "The foggy morning hid the tall trees."),
+                PracticeWord(id: "shower", word: "SHOWER", emoji: "🌧️", sentence: "A quick shower watered the flowers."),
+                PracticeWord(id: "season", word: "SEASON", emoji: "🍂", sentence: "Autumn is my favorite season.")
+            ]
+        ),
+        WordCategory(
+            id: "oceanwords",
+            title: "Ocean Words",
+            emoji: "🐠",
+            accentHex: "2A9D8F",
+            words: [
+                PracticeWord(id: "octopus", word: "OCTOPUS", emoji: "🐙", sentence: "The octopus has eight wiggly arms."),
+                PracticeWord(id: "seahorse", word: "SEAHORSE", emoji: "🌊", sentence: "A tiny seahorse hid in the seaweed."),
+                PracticeWord(id: "jellyfish", word: "JELLYFISH", emoji: "🪼", sentence: "The jellyfish glowed like a lamp."),
+                PracticeWord(id: "starfish", word: "STARFISH", emoji: "⭐", sentence: "A starfish rested on the wet sand."),
+                PracticeWord(id: "seashell", word: "SEASHELL", emoji: "🐚", sentence: "I found a pink seashell at the beach."),
+                PracticeWord(id: "lighthouse", word: "LIGHTHOUSE", emoji: "🗼", sentence: "The lighthouse guides ships at night."),
+                PracticeWord(id: "sailboat", word: "SAILBOAT", emoji: "⛵", sentence: "The sailboat glided across the bay."),
+                PracticeWord(id: "anchor", word: "ANCHOR", emoji: "⚓", sentence: "The heavy anchor held the boat still."),
+                PracticeWord(id: "treasure", word: "TREASURE", emoji: "💎", sentence: "Pirates buried treasure under the palm tree."),
+                PracticeWord(id: "island", word: "ISLAND", emoji: "🏝️", sentence: "We swam near a small green island.")
+            ]
+        ),
+        WordCategory(
+            id: "spacewords",
+            title: "Space Words",
+            emoji: "🚀",
+            accentHex: "7C5CBF",
+            words: [
+                PracticeWord(id: "rocket", word: "ROCKET", emoji: "🚀", sentence: "The rocket blasted into the sky."),
+                PracticeWord(id: "planet", word: "PLANET", emoji: "🪐", sentence: "Saturn is a planet with big rings."),
+                PracticeWord(id: "astronaut", word: "ASTRONAUT", emoji: "🧑‍🚀", sentence: "The astronaut floated inside the station."),
+                PracticeWord(id: "telescope", word: "TELESCOPE", emoji: "🔭", sentence: "We looked at the moon through a telescope."),
+                PracticeWord(id: "galaxy", word: "GALAXY", emoji: "🌌", sentence: "Our galaxy has billions of stars."),
+                PracticeWord(id: "comet", word: "COMET", emoji: "☄️", sentence: "A comet streaked across the night."),
+                PracticeWord(id: "orbit", word: "ORBIT", emoji: "🛰️", sentence: "The satellite stays in orbit around Earth."),
+                PracticeWord(id: "eclipse", word: "ECLIPSE", emoji: "🌑", sentence: "During an eclipse the moon covers the sun."),
+                PracticeWord(id: "gravity", word: "GRAVITY", emoji: "🍎", sentence: "Gravity pulls everything down to Earth."),
+                PracticeWord(id: "universe", word: "UNIVERSE", emoji: "✨", sentence: "The universe is bigger than we can imagine.")
+            ]
+        ),
+        WordCategory(
+            id: "feelingswords",
+            title: "Feelings",
+            emoji: "💛",
+            accentHex: "D45E8A",
+            words: [
+                PracticeWord(id: "happy", word: "HAPPY", emoji: "😊", sentence: "I feel happy when I paint."),
+                PracticeWord(id: "brave", word: "BRAVE", emoji: "🦁", sentence: "She was brave at the dentist."),
+                PracticeWord(id: "proud", word: "PROUD", emoji: "🌟", sentence: "I am proud of my crossword."),
+                PracticeWord(id: "calm", word: "CALM", emoji: "🕊️", sentence: "Slow breathing helps me feel calm."),
+                PracticeWord(id: "excited", word: "EXCITED", emoji: "🤩", sentence: "We are excited about the field trip."),
+                PracticeWord(id: "grateful", word: "GRATEFUL", emoji: "🙏", sentence: "I am grateful for my family."),
+                PracticeWord(id: "curious", word: "CURIOUS", emoji: "🔍", sentence: "A curious mind asks many questions."),
+                PracticeWord(id: "patient", word: "PATIENT", emoji: "🐢", sentence: "Be patient while the paint dries."),
+                PracticeWord(id: "confident", word: "CONFIDENT", emoji: "💪", sentence: "I feel confident reading out loud."),
+                PracticeWord(id: "peaceful", word: "PEACEFUL", emoji: "🌸", sentence: "The garden feels peaceful in the morning.")
+            ]
+        ),
+        WordCategory(
+            id: "travelwords",
+            title: "Travel Words",
+            emoji: "🧳",
+            accentHex: "E09132",
+            words: [
+                PracticeWord(id: "airplane", word: "AIRPLANE", emoji: "✈️", sentence: "The airplane flew above the clouds."),
+                PracticeWord(id: "suitcase", word: "SUITCASE", emoji: "🧳", sentence: "I packed my suitcase with soft clothes."),
+                PracticeWord(id: "passport", word: "PASSPORT", emoji: "🛂", sentence: "Keep your passport in a safe place."),
+                PracticeWord(id: "journey", word: "JOURNEY", emoji: "🧭", sentence: "Our journey took us over tall mountains."),
+                PracticeWord(id: "camera", word: "CAMERA", emoji: "📷", sentence: "I took a photo with my camera."),
+                PracticeWord(id: "ticket", word: "TICKET", emoji: "🎫", sentence: "Show your ticket at the gate."),
+                PracticeWord(id: "hotel", word: "HOTEL", emoji: "🏨", sentence: "Our hotel had a pool and a garden."),
+                PracticeWord(id: "beach", word: "BEACH", emoji: "🏖️", sentence: "We built castles on the beach."),
+                PracticeWord(id: "mountain", word: "MOUNTAIN", emoji: "🏔️", sentence: "Snow covered the top of the mountain."),
+                PracticeWord(id: "adventure", word: "ADVENTURE", emoji: "🗺️", sentence: "Every trip is a new adventure.")
+            ]
         )
     ]
 
@@ -318,10 +570,16 @@ enum WordStudioLibrary {
         "My favorite ",
         "I painted ",
         "Look at my ",
-        "I want to "
+        "I want to ",
+        "I feel ",
+        "Look at the ",
+        "We are going to ",
+        "My friend and I ",
+        "I can ",
+        "Thank you for "
     ]
 
     static let stampEmojis: [String] = [
-        "🎨", "🌈", "🦋", "🌸", "⭐", "💜", "🍓", "🐱", "🌊", "🎵", "📚", "😊"
+        "🎨", "🌈", "🦋", "🌸", "⭐", "💜", "🍓", "🐱", "🌊", "🎵", "📚", "😊", "🌻", "🐬", "🚀", "🍰", "🌙", "❤️"
     ]
 }

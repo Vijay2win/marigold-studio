@@ -105,7 +105,10 @@ struct MathView: View {
                 }
 
                 Text(problem.prompt)
-                    .font(.system(size: 64, weight: .bold, design: .rounded))
+                    .font(.system(size: problem.prompt.count > 40 ? 36 : 64,
+                                  weight: .bold, design: .rounded))
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.6)
                     .foregroundStyle(StudioTheme.inkPrimary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 10)
@@ -449,6 +452,31 @@ struct MathVisualAidView: View {
                         .background(RoundedRectangle(cornerRadius: 14).fill(StudioTheme.hintGoldSoft))
                 }
             }
+        case .clockFace(let hour, let minute):
+            VStack(spacing: 12) {
+                Text("Short hand = hour (\(hour)). Long hand = minutes (\(minute)).")
+                    .font(.system(.headline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(StudioTheme.inkPrimary)
+                ClockFaceView(hour: hour, minute: minute)
+                    .frame(width: 230, height: 230)
+            }
+            .frame(maxWidth: .infinity)
+        case .shapeSides(let name, let sides, let count):
+            VStack(spacing: 12) {
+                Text(count == 1
+                     ? "Count the sides of the \(name):"
+                     : "Each \(name) has \(sides) sides. There are \(count) of them:")
+                    .font(.system(.headline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(StudioTheme.inkPrimary)
+                HStack(spacing: 18) {
+                    ForEach(0..<count, id: \.self) { _ in
+                        PolygonShape(sides: sides)
+                            .stroke(StudioTheme.mathAmber, lineWidth: 4)
+                            .frame(width: 92, height: 92)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity)
         }
     }
 
@@ -499,5 +527,74 @@ struct MathVisualAidView: View {
                 .foregroundStyle(StudioTheme.inkPrimary)
                 .frame(width: 70)
         }
+    }
+}
+
+
+/// A friendly analog clock face for Telling Time picture help.
+struct ClockFaceView: View {
+    let hour: Int
+    let minute: Int
+
+    var body: some View {
+        GeometryReader { geo in
+            let center = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
+            let radius = min(geo.size.width, geo.size.height) / 2
+            ZStack {
+                Circle()
+                    .fill(Color.white)
+                Circle()
+                    .strokeBorder(StudioTheme.mathAmber, lineWidth: 5)
+                ForEach(1...12, id: \.self) { number in
+                    let angle = Double(number) / 12 * 2 * .pi - .pi / 2
+                    Text("\(number)")
+                        .font(.system(size: radius * 0.19, weight: .bold, design: .rounded))
+                        .foregroundStyle(StudioTheme.inkPrimary)
+                        .position(x: center.x + cos(angle) * radius * 0.8,
+                                  y: center.y + sin(angle) * radius * 0.8)
+                }
+                // Minute hand (long)
+                hand(angle: Double(minute) / 60 * 2 * .pi - .pi / 2,
+                     length: radius * 0.68, width: 5,
+                     color: StudioTheme.crosswordTeal, center: center)
+                // Hour hand (short)
+                hand(angle: (Double(hour % 12) + Double(minute) / 60) / 12 * 2 * .pi - .pi / 2,
+                     length: radius * 0.46, width: 8,
+                     color: StudioTheme.artCoral, center: center)
+                Circle()
+                    .fill(StudioTheme.inkPrimary)
+                    .frame(width: 14, height: 14)
+                    .position(center)
+            }
+        }
+    }
+
+    private func hand(angle: Double, length: CGFloat, width: CGFloat,
+                      color: Color, center: CGPoint) -> some View {
+        Path { path in
+            path.move(to: center)
+            path.addLine(to: CGPoint(x: center.x + cos(angle) * length,
+                                     y: center.y + sin(angle) * length))
+        }
+        .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round))
+    }
+}
+
+/// Regular polygon outline used by Shapes picture help.
+struct PolygonShape: Shape {
+    let sides: Int
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let radius = min(rect.width, rect.height) / 2
+        for i in 0..<sides {
+            let angle = Double(i) / Double(sides) * 2 * .pi - .pi / 2
+            let point = CGPoint(x: center.x + cos(angle) * radius,
+                                y: center.y + sin(angle) * radius)
+            if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+        }
+        path.closeSubpath()
+        return path
     }
 }
