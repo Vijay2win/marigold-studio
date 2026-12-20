@@ -73,7 +73,7 @@ struct StoryView: View {
                     }
                 }
             }
-            .padding(28)
+            .padding(16)
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
         }
@@ -150,7 +150,7 @@ struct StoryView: View {
 
                 questionCard(story)
             }
-            .padding(28)
+            .padding(16)
             .frame(maxWidth: 1000)
             .frame(maxWidth: .infinity)
         }

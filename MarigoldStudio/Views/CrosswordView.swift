@@ -56,7 +56,7 @@ struct CrosswordView: View {
                     }
                 }
             }
-            .padding(28)
+            .padding(16)
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
         }
@@ -115,7 +115,7 @@ struct CrosswordPlayView: View {
                     }
                 }
             }
-            .padding(28)
+            .padding(16)
         }
         .onAppear {
             if selectedClueID == nil, let first = puzzle.clues.first {

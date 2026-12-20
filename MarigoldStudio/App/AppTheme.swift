@@ -73,7 +73,7 @@ extension Color {
 
 struct StudioCardModifier: ViewModifier {
     var accent: Color = StudioTheme.borderSoft
-    var cornerRadius: CGFloat = 24
+    var cornerRadius: CGFloat = 28
     var background: Color = StudioTheme.cardSurface
     var lineWidth: CGFloat = 1.5
 
@@ -87,7 +87,15 @@ struct StudioCardModifier: ViewModifier {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(accent.opacity(0.28), lineWidth: lineWidth)
             )
-            .shadow(color: StudioTheme.inkPrimary.opacity(0.06), radius: 12, x: 0, y: 5)
+            .shadow(color: accent.opacity(0.14), radius: 16, x: 0, y: 7)
+    }
+}
+
+extension Color {
+    /// Playful two-stop gradient from this color to a lighter tint.
+    var studioGradient: LinearGradient {
+        LinearGradient(colors: [self, opacity(0.72)],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
 
@@ -121,7 +129,8 @@ struct StudioPillButtonStyle: ButtonStyle {
             .padding(.vertical, verticalPadding)
             .background(
                 Capsule(style: .continuous)
-                    .fill(background.opacity(configuration.isPressed ? 0.82 : 1.0))
+                    .fill(background.studioGradient)
+                    .opacity(configuration.isPressed ? 0.82 : 1.0)
             )
             .scaleEffect(configuration.isPressed ? 0.96 : 1.0)
             .animation(.easeOut(duration: 0.14), value: configuration.isPressed)

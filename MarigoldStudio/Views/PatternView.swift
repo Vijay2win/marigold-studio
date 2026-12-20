@@ -38,7 +38,7 @@ struct PatternView: View {
                     sidePanel
                 }
             }
-            .padding(28)
+            .padding(16)
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
         }

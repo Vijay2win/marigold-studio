@@ -119,7 +119,7 @@ struct TraceView: View {
 
             letterStrip
         }
-        .padding(28)
+        .padding(16)
         .studioPage()
         .navigationTitle("Trace & Write")
         .navigationBarTitleDisplayMode(.inline)

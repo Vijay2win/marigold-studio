@@ -91,8 +91,10 @@ and progress persists.
 
 - All data stays on the device (Documents folder): progress, stars,
   saved sentences, and painting PNGs. No accounts, no network.
-- Voice uses the system speech synthesizer; the home screen has
-  **Slow voice** and **Sound on/off** toggles, and both settings are
+- Voice uses the system speech synthesizer and automatically picks
+  the most natural installed English voice (Premium Ava/Zoe when
+  downloaded; see SETUP.md). Sound, slow voice, and voice status live
+  behind the single **Settings** gear on the home screen and are
   remembered between launches. Tapping a speaker button while it is
   talking stops it.
 - First launch shows a one-time welcome card; every room has a big

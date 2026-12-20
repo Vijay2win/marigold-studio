@@ -32,7 +32,7 @@ struct MathView: View {
                     problemCard(problem)
                 }
             }
-            .padding(28)
+            .padding(16)
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
         }

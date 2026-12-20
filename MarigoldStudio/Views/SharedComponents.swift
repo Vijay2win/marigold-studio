@@ -50,28 +50,31 @@ struct RoomHeader: View {
     let subtitle: String
     let accent: Color
 
+    /// Slim one-line header so rooms keep their screen for content.
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 12) {
             Text(emoji)
-                .font(.system(size: 44))
-                .frame(width: 76, height: 76)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(accent.opacity(0.14)))
-            VStack(alignment: .leading, spacing: 4) {
+                .font(.system(size: 30))
+                .frame(width: 52, height: 52)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(accent.opacity(0.16)))
+            VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                    .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                    .font(.system(.title2, design: .rounded).weight(.bold))
                     .foregroundStyle(StudioTheme.inkPrimary)
                 Text(subtitle)
-                    .font(.system(.title3, design: .rounded))
+                    .font(.system(.subheadline, design: .rounded))
                     .foregroundStyle(StudioTheme.inkSecondary)
+                    .lineLimit(1)
             }
             Spacer()
             Button {
                 speech.speak("\(title). \(subtitle)")
             } label: {
                 Image(systemName: "speaker.wave.2.fill")
-                    .font(.system(size: 22, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(accent)
-                    .frame(width: 52, height: 52)
+                    .frame(width: 46, height: 46)
                     .background(Circle().fill(accent.opacity(0.14)))
             }
             .buttonStyle(.plain)
@@ -156,7 +159,9 @@ struct ChoiceChip: View {
             .frame(minHeight: 48)
             .background(
                 Capsule(style: .continuous)
-                    .fill(isSelected ? accent : accent.opacity(0.12))
+                    .fill(isSelected
+                          ? AnyShapeStyle(accent.studioGradient)
+                          : AnyShapeStyle(accent.opacity(0.12)))
             )
             .overlay(
                 Capsule(style: .continuous)

@@ -89,7 +89,7 @@ struct HomeView: View {
     @EnvironmentObject private var speech: SpeechService
     @State private var path: [StudioRoom] = []
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
-    @State private var showVoiceHelp = false
+    @State private var showSettings = false
 
     private var todaysIdea: String {
         let day = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
@@ -99,14 +99,14 @@ struct HomeView: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 16) {
                     header
                     ideaCard
                     roomGrid
                     footerNote
                 }
-                .padding(32)
-                .frame(maxWidth: 1100)
+                .padding(20)
+                .frame(maxWidth: 1180)
                 .frame(maxWidth: .infinity)
             }
             .studioPage()
@@ -138,55 +138,37 @@ struct HomeView: View {
         }
     }
 
+    /// One compact row: greeting, stars, and a single Settings button.
+    /// Slow voice, sound, and voice choice live inside Settings.
     private var header: some View {
-        HStack(alignment: .top, spacing: 20) {
-            VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text("Hello, Shanvi! 🌼")
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
-                    .foregroundStyle(StudioTheme.inkPrimary)
-                Text("What would you like to do today? Pick a room.")
-                    .font(.system(.title2, design: .rounded))
+                    .font(.system(size: 36, weight: .bold, design: .rounded))
+                    .foregroundStyle(StudioTheme.tracePlum.studioGradient)
+                Text("What would you like to do today? Pick a room. · \(nextMilestoneText)")
+                    .font(.system(.headline, design: .rounded))
                     .foregroundStyle(StudioTheme.inkSecondary)
+                    .lineLimit(1)
             }
             Spacer()
-            VStack(alignment: .trailing, spacing: 12) {
-                StarBadge(stars: appState.stars)
-                Text(nextMilestoneText)
-                    .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                    .foregroundStyle(StudioTheme.inkSecondary)
-                HStack(spacing: 10) {
-                    Button {
-                        speech.isSlowMode.toggle()
-                    } label: {
-                        Label(speech.isSlowMode ? "Slow voice on" : "Slow voice",
-                              systemImage: "tortoise.fill")
-                    }
-                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
-
-                    Button {
-                        speech.isMuted.toggle()
-                    } label: {
-                        Label(speech.isMuted ? "Sound off" : "Sound on",
-                              systemImage: speech.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    }
-                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
-                }
-                if speech.hasNaturalVoice {
-                    Text("Voice: \(speech.voiceName) \(speech.voiceQuality >= 3 ? "(Premium)" : "(Enhanced)")")
-                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                        .foregroundStyle(StudioTheme.inkSecondary)
-                } else {
-                    Button {
-                        showVoiceHelp = true
-                    } label: {
-                        Label("Get a nicer voice", systemImage: "waveform")
-                    }
-                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.tracePlum))
-                }
+            StarBadge(stars: appState.stars)
+            Button {
+                showSettings = true
+            } label: {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 52, height: 52)
+                    .background(Circle().fill(StudioTheme.tracePlum.studioGradient))
+                    .shadow(color: StudioTheme.tracePlum.opacity(0.35),
+                            radius: 10, x: 0, y: 5)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Settings")
         }
-        .sheet(isPresented: $showVoiceHelp) {
-            VoiceHelpView()
+        .sheet(isPresented: $showSettings) {
+            SettingsView()
         }
         .onAppear { speech.refreshVoice() }
     }
@@ -202,7 +184,7 @@ struct HomeView: View {
     private var ideaCard: some View {
         HStack(spacing: 18) {
             Text("💡")
-                .font(.system(size: 40))
+                .font(.system(size: 30))
             VStack(alignment: .leading, spacing: 4) {
                 Text("Today's idea")
                     .font(.system(.headline, design: .rounded).weight(.bold))
@@ -220,14 +202,15 @@ struct HomeView: View {
             }
                 .buttonStyle(StudioPillButtonStyle(background: StudioTheme.artCoral))
         }
-        .padding(22)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
         .studioCard(accent: StudioTheme.hintGold, background: StudioTheme.hintGoldSoft)
     }
 
     private var roomGrid: some View {
         LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: 300), spacing: 22)],
-            spacing: 22
+            columns: [GridItem(.adaptive(minimum: 280), spacing: 16)],
+            spacing: 16
         ) {
             ForEach(StudioRoom.allCases) { room in
                 Button {
@@ -242,12 +225,16 @@ struct HomeView: View {
     }
 
     private func roomCard(_ room: StudioRoom) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(room.emoji)
-                    .font(.system(size: 52))
-                    .frame(width: 88, height: 88)
-                    .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(room.softBackground))
+                    .font(.system(size: 40))
+                    .frame(width: 68, height: 68)
+                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(LinearGradient(colors: [room.softBackground,
+                                                      room.accent.opacity(0.28)],
+                                             startPoint: .topLeading,
+                                             endPoint: .bottomTrailing)))
                 Spacer()
                 Image(systemName: "chevron.right.circle.fill")
                     .font(.system(size: 30))
@@ -262,8 +249,8 @@ struct HomeView: View {
                 .multilineTextAlignment(.leading)
             progressLine(for: room)
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, minHeight: 252, alignment: .topLeading)
+        .padding(18)
+        .frame(maxWidth: .infinity, minHeight: 208, alignment: .topLeading)
         .studioCard(accent: room.accent)
     }
 
@@ -378,5 +365,102 @@ struct VoiceHelpView: View {
                 .foregroundStyle(StudioTheme.inkPrimary)
             Spacer()
         }
+    }
+}
+
+
+/// All grown-up controls in one place: sound, slow voice, reading
+/// voice, and replaying the welcome card.
+struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var speech: SpeechService
+    @EnvironmentObject private var appState: AppState
+    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
+    @State private var showVoiceHelp = false
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    settingRow(emoji: "🔊", title: "Sound",
+                               subtitle: speech.isMuted ? "Voices are off" : "Voices read aloud") {
+                        Toggle("", isOn: Binding(
+                            get: { !speech.isMuted },
+                            set: { speech.isMuted = !$0 }))
+                            .labelsHidden()
+                            .tint(StudioTheme.successGreen)
+                    }
+                    settingRow(emoji: "🐢", title: "Slow voice",
+                               subtitle: "Reads words and sentences slowly") {
+                        Toggle("", isOn: $speech.isSlowMode)
+                            .labelsHidden()
+                            .tint(StudioTheme.bookBlue)
+                    }
+                    settingRow(emoji: "🎙️", title: "Reading voice",
+                               subtitle: speech.hasNaturalVoice
+                                   ? "\(speech.voiceName) \(speech.voiceQuality >= 3 ? "(Premium)" : "(Enhanced)")"
+                                   : "Built-in voice (robotic)") {
+                        if speech.hasNaturalVoice {
+                            Button("Hear it") {
+                                speech.speak("Hello! I will read your stories and sentences out loud.")
+                            }
+                            .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
+                        } else {
+                            Button("Get a nicer voice") { showVoiceHelp = true }
+                                .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.tracePlum))
+                        }
+                    }
+                    settingRow(emoji: "⭐", title: "Stars",
+                               subtitle: "\(appState.stars) stars earned so far") {
+                        Button("Hear welcome again") {
+                            hasSeenWelcome = false
+                            dismiss()
+                        }
+                        .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.hintGold))
+                    }
+                    Text("Everything is saved on this iPad only. No timers, no losing — just play, repeat, and enjoy. 💜")
+                        .font(.system(.subheadline, design: .rounded))
+                        .foregroundStyle(StudioTheme.inkSecondary)
+                }
+                .padding(24)
+            }
+            .studioPage()
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                        .font(.system(.headline, design: .rounded).weight(.bold))
+                }
+            }
+            .sheet(isPresented: $showVoiceHelp) {
+                VoiceHelpView()
+            }
+            .onAppear { speech.refreshVoice() }
+        }
+    }
+
+    private func settingRow<Control: View>(emoji: String, title: String,
+                                           subtitle: String,
+                                           @ViewBuilder control: () -> Control) -> some View {
+        HStack(spacing: 16) {
+            Text(emoji)
+                .font(.system(size: 30))
+                .frame(width: 56, height: 56)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(StudioTheme.tracePlumSoft))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(.title3, design: .rounded).weight(.bold))
+                    .foregroundStyle(StudioTheme.inkPrimary)
+                Text(subtitle)
+                    .font(.system(.subheadline, design: .rounded))
+                    .foregroundStyle(StudioTheme.inkSecondary)
+            }
+            Spacer()
+            control()
+        }
+        .padding(16)
+        .studioCard(accent: StudioTheme.tracePlum)
     }
 }

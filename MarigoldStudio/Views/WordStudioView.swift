@@ -44,7 +44,7 @@ struct WordStudioView: View {
                     FreeWritingView()
                 }
             }
-            .padding(28)
+            .padding(16)
             .frame(maxWidth: 1100)
             .frame(maxWidth: .infinity)
         }
@@ -346,7 +346,7 @@ struct TypingPracticeView: View {
                     .font(.system(.headline, design: .rounded).weight(.semibold))
                     .foregroundStyle(StudioTheme.inkSecondary)
             }
-            .padding(28)
+            .padding(16)
             .frame(maxWidth: .infinity)
             .studioCard(accent: Color(hex: category.accentHex))
         }
