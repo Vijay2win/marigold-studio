@@ -60,10 +60,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
-        # sherpa-onnx binary package: its two xcframeworks both emit
-        # include/module.modulemap in simulator builds ("Multiple
-        # commands produce"). Device-only builds avoid the conflict.
-            SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MACCATALYST: NO
 
   MarigoldStudioTests:
     type: bundle.unit-test
