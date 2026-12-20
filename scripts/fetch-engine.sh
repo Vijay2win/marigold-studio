@@ -6,7 +6,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 DEST="Vendor/SherpaOnnx/Frameworks"
-if [ -d "$DEST/sherpa-onnx.xcframework" ] && [ -d "$DEST/onnxruntime.xcframework" ]; then
+if [ -d "$DEST/sherpa-onnx.xcframework" ] && [ -d "$DEST/onnxruntime.xcframework" ] \
+   && [ -d "$DEST/onnxruntime.xcframework/ios-arm64/Headers" ]; then
   echo "Speech engine already present."
   exit 0
 fi
@@ -23,6 +24,8 @@ unzip -q "$TMP/ort.zip" -d "$TMP/ort"
 rm -rf "$DEST/sherpa-onnx.xcframework" "$DEST/onnxruntime.xcframework"
 cp -R "$TMP/sherpa/sherpa-onnx.xcframework" "$DEST/"
 cp -R "$TMP/ort/onnxruntime/onnxruntime.xcframework" "$DEST/"
-# Strip onnxruntime headers (never imported; modulemap collides).
-find "$DEST/onnxruntime.xcframework" -type d -name Headers -exec rm -rf {} + 2>/dev/null || true
+# Remove only onnxruntime's module.modulemap (never imported; it
+# collides with sherpa-onnx's). Headers dirs must stay: the
+# xcframework Info.plist declares HeadersPath for each slice.
+find "$DEST/onnxruntime.xcframework" -name module.modulemap -delete
 echo "Speech engine ready."
