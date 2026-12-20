@@ -51,6 +51,7 @@ struct WordStudioView: View {
         .studioPage()
         .navigationTitle("Word Studio")
         .navigationBarTitleDisplayMode(.inline)
+        .studioHomeButton()
     }
 }
 

@@ -456,6 +456,13 @@ struct ArtStudioView: View {
         .studioPage()
         .navigationTitle("Art Studio")
         .navigationBarTitleDisplayMode(.inline)
+        .studioHomeButton()
+        .onAppear {
+            if let pending = appState.pendingArtIdeaIndex {
+                ideaIndex = pending
+                appState.pendingArtIdeaIndex = nil
+            }
+        }
         .sheet(isPresented: $showSaveSheet) {
             SaveArtworkSheet(template: template) { title, caption in
                 saveArtwork(title: title, caption: caption)

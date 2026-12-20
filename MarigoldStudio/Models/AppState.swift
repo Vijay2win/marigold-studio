@@ -10,6 +10,10 @@ final class AppState: ObservableObject {
     @Published private(set) var savedSentences: [SavedSentence]
     @Published private(set) var savedArtworks: [SavedArtwork]
 
+    /// Set by the home screen's "Paint it" button so Art Studio opens
+    /// on today's idea instead of a random one. Not persisted.
+    @Published var pendingArtIdeaIndex: Int? = nil
+
     let persistence: PersistenceService
 
     init(persistence: PersistenceService = PersistenceService()) {

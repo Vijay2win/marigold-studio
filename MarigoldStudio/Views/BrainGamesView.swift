@@ -17,11 +17,11 @@ struct BrainGamesView: View {
             VStack(alignment: .leading, spacing: 24) {
                 RoomHeader(emoji: "🧠", title: "Brain Games",
                            subtitle: "Matching and sorting games. Take all the time you need.",
-                           accent: StudioTheme.patternMint)
+                           accent: StudioTheme.brainIndigo)
                 HStack(spacing: 12) {
                     ForEach(Mode.allCases) { item in
                         ChoiceChip(text: item.rawValue, emoji: item.emoji,
-                                   accent: StudioTheme.patternMint,
+                                   accent: StudioTheme.brainIndigo,
                                    isSelected: mode == item) {
                             mode = item
                         }
@@ -42,6 +42,7 @@ struct BrainGamesView: View {
         .studioPage()
         .navigationTitle("Brain Games")
         .navigationBarTitleDisplayMode(.inline)
+        .studioHomeButton()
     }
 }
 
@@ -98,7 +99,7 @@ struct MemoryMatchView: View {
             HStack(spacing: 12) {
                 ForEach(Self.themes) { item in
                     ChoiceChip(text: item.title, emoji: item.emoji,
-                               accent: StudioTheme.patternMint,
+                               accent: StudioTheme.brainIndigo,
                                isSelected: theme.id == item.id) {
                         theme = item
                         newGame()
@@ -107,13 +108,13 @@ struct MemoryMatchView: View {
                 Spacer()
                 Text("\(matchedPairs) of \(theme.pairs.count) pairs found")
                     .font(.system(.headline, design: .rounded).weight(.semibold))
-                    .foregroundStyle(StudioTheme.patternMint)
+                    .foregroundStyle(StudioTheme.brainIndigo)
                 Button {
                     newGame()
                 } label: {
                     Label("Shuffle", systemImage: "shuffle")
                 }
-                .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.patternMint))
+                .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.brainIndigo))
             }
 
             Text("Tap two cards. Find the matching pictures!")
@@ -129,11 +130,11 @@ struct MemoryMatchView: View {
                             RoundedRectangle(cornerRadius: 22, style: .continuous)
                                 .fill(card.isMatched
                                       ? StudioTheme.successGreenSoft
-                                      : (card.isFaceUp ? Color.white : StudioTheme.patternMint))
+                                      : (card.isFaceUp ? Color.white : StudioTheme.brainIndigo))
                             RoundedRectangle(cornerRadius: 22, style: .continuous)
                                 .strokeBorder(card.isMatched
                                               ? StudioTheme.successGreen
-                                              : StudioTheme.patternMint.opacity(0.4),
+                                              : StudioTheme.brainIndigo.opacity(0.4),
                                               lineWidth: card.isMatched ? 3 : 1.5)
                             if card.isFaceUp || card.isMatched {
                                 VStack(spacing: 6) {
@@ -154,7 +155,7 @@ struct MemoryMatchView: View {
             }
         }
         .padding(24)
-        .studioCard(accent: StudioTheme.patternMint)
+        .studioCard(accent: StudioTheme.brainIndigo)
         .onAppear {
             if cards.isEmpty { newGame() }
         }
@@ -275,7 +276,7 @@ struct SortingGameView: View {
             HStack(spacing: 12) {
                 ForEach(Self.sets) { item in
                     ChoiceChip(text: item.title, emoji: item.emoji,
-                               accent: StudioTheme.patternMint,
+                               accent: StudioTheme.brainIndigo,
                                isSelected: set.id == item.id) {
                         set = item
                         newGame()
@@ -284,7 +285,7 @@ struct SortingGameView: View {
                 Spacer()
                 Text("\(sortedCount) of \(set.items.count) sorted")
                     .font(.system(.headline, design: .rounded).weight(.semibold))
-                    .foregroundStyle(StudioTheme.patternMint)
+                    .foregroundStyle(StudioTheme.brainIndigo)
             }
 
             if let current {
@@ -296,11 +297,11 @@ struct SortingGameView: View {
                         .font(.system(size: 96))
                         .padding(24)
                         .background(RoundedRectangle(cornerRadius: 28)
-                            .fill(wrongFlash ? StudioTheme.artCoralSoft : StudioTheme.patternMintSoft))
+                            .fill(wrongFlash ? StudioTheme.artCoralSoft : StudioTheme.brainIndigoSoft))
                     Text(current.word)
                         .font(.system(size: 40, weight: .bold, design: .rounded))
                         .foregroundStyle(StudioTheme.inkPrimary)
-                    SpeakButton(text: current.word, tint: StudioTheme.patternMint,
+                    SpeakButton(text: current.word, tint: StudioTheme.brainIndigo,
                                 label: "Hear the Word")
                 }
                 .frame(maxWidth: .infinity)
@@ -325,7 +326,7 @@ struct SortingGameView: View {
                             .background(RoundedRectangle(cornerRadius: 24)
                                 .fill(Color.white))
                             .overlay(RoundedRectangle(cornerRadius: 24)
-                                .strokeBorder(StudioTheme.patternMint.opacity(0.45), lineWidth: 2))
+                                .strokeBorder(StudioTheme.brainIndigo.opacity(0.45), lineWidth: 2))
                         }
                         .buttonStyle(.plain)
                     }
@@ -341,12 +342,12 @@ struct SortingGameView: View {
                 } label: {
                     Label("Play Again", systemImage: "arrow.counterclockwise")
                 }
-                .buttonStyle(StudioPillButtonStyle(background: StudioTheme.patternMint))
+                .buttonStyle(StudioPillButtonStyle(background: StudioTheme.brainIndigo))
                 .frame(maxWidth: .infinity)
             }
         }
         .padding(24)
-        .studioCard(accent: StudioTheme.patternMint)
+        .studioCard(accent: StudioTheme.brainIndigo)
         .onAppear {
             if queue.isEmpty && sorted.isEmpty { newGame() }
         }

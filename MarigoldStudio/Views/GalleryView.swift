@@ -49,6 +49,7 @@ struct GalleryView: View {
         .studioPage()
         .navigationTitle("My Gallery & Book")
         .navigationBarTitleDisplayMode(.inline)
+        .studioHomeButton()
         .sheet(item: $selectedArtwork) { artwork in
             ArtworkDetailView(artwork: artwork)
                 .environmentObject(appState)

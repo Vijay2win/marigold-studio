@@ -2,11 +2,11 @@ import SwiftUI
 
 enum StudioRoom: String, CaseIterable, Identifiable {
     case art
-    case crossword
     case words
+    case crossword
+    case stories
     case math
     case patterns
-    case stories
     case games
     case trace
     case gallery
@@ -64,8 +64,8 @@ enum StudioRoom: String, CaseIterable, Identifiable {
         case .patterns: return StudioTheme.patternMint
         case .gallery: return StudioTheme.galleryRose
         case .stories: return StudioTheme.bookBlue
-        case .games: return StudioTheme.patternMint
-        case .trace: return StudioTheme.galleryRose
+        case .games: return StudioTheme.brainIndigo
+        case .trace: return StudioTheme.tracePlum
         }
     }
 
@@ -78,8 +78,8 @@ enum StudioRoom: String, CaseIterable, Identifiable {
         case .patterns: return StudioTheme.patternMintSoft
         case .gallery: return StudioTheme.galleryRoseSoft
         case .stories: return StudioTheme.bookBlueSoft
-        case .games: return StudioTheme.patternMintSoft
-        case .trace: return StudioTheme.galleryRoseSoft
+        case .games: return StudioTheme.brainIndigoSoft
+        case .trace: return StudioTheme.tracePlumSoft
         }
     }
 }
@@ -88,6 +88,7 @@ struct HomeView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var speech: SpeechService
     @State private var path: [StudioRoom] = []
+    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
 
     private var todaysIdea: String {
         let day = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
@@ -112,6 +113,12 @@ struct HomeView: View {
             .navigationDestination(for: StudioRoom.self) { room in
                 roomView(room)
             }
+            .sheet(isPresented: .constant(!hasSeenWelcome)) {
+                WelcomeView {
+                    hasSeenWelcome = true
+                }
+                .interactiveDismissDisabled()
+            }
         }
     }
 
@@ -133,7 +140,7 @@ struct HomeView: View {
     private var header: some View {
         HStack(alignment: .top, spacing: 20) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Hello, Shanvi! 🌸")
+                Text("Hello, Shanvi! 🌼")
                     .font(.system(size: 44, weight: .bold, design: .rounded))
                     .foregroundStyle(StudioTheme.inkPrimary)
                 Text("What would you like to do today? Pick a room.")
@@ -143,6 +150,9 @@ struct HomeView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 12) {
                 StarBadge(stars: appState.stars)
+                Text(nextMilestoneText)
+                    .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(StudioTheme.inkSecondary)
                 HStack(spacing: 10) {
                     Button {
                         speech.isSlowMode.toggle()
@@ -164,6 +174,14 @@ struct HomeView: View {
         }
     }
 
+    private var nextMilestoneText: String {
+        let milestones = [10, 25, 50, 100, 200, 350, 500, 750, 1000]
+        if let next = milestones.first(where: { $0 > appState.stars }) {
+            return "\(next - appState.stars) stars to \(next)! 🌟"
+        }
+        return "Star superstar! 🌟"
+    }
+
     private var ideaCard: some View {
         HStack(spacing: 18) {
             Text("💡")
@@ -178,7 +196,11 @@ struct HomeView: View {
             }
             Spacer()
             SpeakButton(text: todaysIdea, tint: StudioTheme.hintGold)
-            Button("Paint it") { path.append(.art) }
+            Button("Paint it") {
+                let day = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
+                appState.pendingArtIdeaIndex = day % ArtIdeaLibrary.prompts.count
+                path.append(.art)
+            }
                 .buttonStyle(StudioPillButtonStyle(background: StudioTheme.artCoral))
         }
         .padding(22)
@@ -224,7 +246,7 @@ struct HomeView: View {
             progressLine(for: room)
         }
         .padding(24)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 252, alignment: .topLeading)
         .studioCard(accent: room.accent)
     }
 
@@ -243,8 +265,21 @@ struct HomeView: View {
         case .stories:
             progressText("\(StoryLibrary.stories.count) stories to read and hear",
                          accent: room.accent)
-        default:
-            EmptyView()
+        case .art:
+            progressText("\(ColoringTemplate.allCases.count) pictures to color · \(ArtIdeaLibrary.prompts.count) ideas",
+                         accent: room.accent)
+        case .words:
+            progressText("\(WordStudioLibrary.scenes.count) scenes · \(WordStudioLibrary.categories.flatMap { $0.words }.count) words to type",
+                         accent: room.accent)
+        case .math:
+            progressText("\(MathTopic.allCases.count) topics, endless problems",
+                         accent: room.accent)
+        case .games:
+            progressText("Memory match · sorting game",
+                         accent: room.accent)
+        case .trace:
+            progressText("Letters · numbers · words",
+                         accent: room.accent)
         }
     }
 

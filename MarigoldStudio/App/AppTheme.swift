@@ -21,7 +21,7 @@ enum StudioTheme {
     static let wordLavender = Color(hex: "7C5CBF")
     static let wordLavenderSoft = Color(hex: "EFE9FA")
 
-    static let mathAmber = Color(hex: "E09132")
+    static let mathAmber = Color(hex: "C77414")
     static let mathAmberSoft = Color(hex: "FDF1DF")
 
     static let patternMint = Color(hex: "3B9E78")
@@ -33,10 +33,16 @@ enum StudioTheme {
     static let bookBlue = Color(hex: "4A7EC7")
     static let bookBlueSoft = Color(hex: "E8F0FC")
 
+    static let brainIndigo = Color(hex: "5B5BD6")
+    static let brainIndigoSoft = Color(hex: "E9E9FB")
+
+    static let tracePlum = Color(hex: "A64D79")
+    static let tracePlumSoft = Color(hex: "F7E8F0")
+
     // Semantic feedback
     static let successGreen = Color(hex: "2E9B62")
     static let successGreenSoft = Color(hex: "E2F6EB")
-    static let hintGold = Color(hex: "D99A26")
+    static let hintGold = Color(hex: "A8740F")
     static let hintGoldSoft = Color(hex: "FEF6E1")
     static let borderSoft = Color(hex: "E9E0D5")
 }

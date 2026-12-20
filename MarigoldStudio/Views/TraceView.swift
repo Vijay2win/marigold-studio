@@ -59,12 +59,12 @@ struct TraceView: View {
         VStack(spacing: 18) {
             RoomHeader(emoji: "✍️", title: "Trace & Write",
                        subtitle: "Trace over the big letters with your finger or Apple Pencil",
-                       accent: StudioTheme.galleryRose)
+                       accent: StudioTheme.tracePlum)
 
             HStack(spacing: 12) {
                 ForEach(Mode.allCases) { item in
                     ChoiceChip(text: item.rawValue, emoji: item.emoji,
-                               accent: StudioTheme.galleryRose,
+                               accent: StudioTheme.tracePlum,
                                isSelected: mode == item) {
                         mode = item
                         index = 0
@@ -87,9 +87,9 @@ struct TraceView: View {
                 } label: {
                     Label("Back", systemImage: "chevron.left")
                 }
-                .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.galleryRose))
+                .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.tracePlum))
 
-                SpeakButton(text: spokenCurrent, tint: StudioTheme.galleryRose,
+                SpeakButton(text: spokenCurrent, tint: StudioTheme.tracePlum,
                             label: "Hear It")
 
                 Button {
@@ -122,6 +122,7 @@ struct TraceView: View {
         .studioPage()
         .navigationTitle("Trace & Write")
         .navigationBarTitleDisplayMode(.inline)
+        .studioHomeButton()
         .overlay {
             if let celebration {
                 CelebrationOverlay(title: "Wonderful Tracing! ✍️",
@@ -140,7 +141,7 @@ struct TraceView: View {
             // Guide lines like handwriting paper
             VStack(spacing: 0) {
                 Spacer()
-                Rectangle().fill(StudioTheme.galleryRose.opacity(0.25)).frame(height: 2)
+                Rectangle().fill(StudioTheme.tracePlum.opacity(0.25)).frame(height: 2)
                 Spacer()
                 Rectangle().fill(StudioTheme.bookBlue.opacity(0.35)).frame(height: 2.5)
             }
@@ -148,7 +149,7 @@ struct TraceView: View {
             Text(current)
                 .font(.system(size: current.count > 4 ? 170 : 300,
                               weight: .bold, design: .rounded))
-                .foregroundStyle(StudioTheme.galleryRose.opacity(0.22))
+                .foregroundStyle(StudioTheme.tracePlum.opacity(0.22))
                 .minimumScaleFactor(0.4)
                 .lineLimit(1)
                 .padding(.horizontal, 40)
@@ -160,7 +161,7 @@ struct TraceView: View {
         }
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(StudioTheme.galleryRose.opacity(0.3), lineWidth: 2)
+                .strokeBorder(StudioTheme.tracePlum.opacity(0.3), lineWidth: 2)
         )
         .shadow(color: StudioTheme.inkPrimary.opacity(0.07), radius: 14, x: 0, y: 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -182,8 +183,8 @@ struct TraceView: View {
                             .padding(.horizontal, 16)
                             .padding(.vertical, 10)
                             .background(Capsule().fill(itemIndex == index % items.count
-                                                       ? StudioTheme.galleryRose
-                                                       : StudioTheme.galleryRoseSoft))
+                                                       ? StudioTheme.tracePlum
+                                                       : StudioTheme.tracePlumSoft))
                     }
                     .buttonStyle(.plain)
                 }

@@ -10,12 +10,17 @@ struct SpeakButton: View {
 
     var body: some View {
         Button {
-            speech.speak(text)
+            if speech.isSpeaking {
+                speech.stop()
+            } else {
+                speech.speak(text)
+            }
         } label: {
-            Label(label, systemImage: speech.isSpeaking ? "speaker.wave.3.fill" : "speaker.wave.2.fill")
+            Label(speech.isSpeaking ? "Stop" : label,
+                  systemImage: speech.isSpeaking ? "stop.circle.fill" : "speaker.wave.2.fill")
         }
         .buttonStyle(StudioSoftButtonStyle(tint: tint))
-        .accessibilityLabel("Listen: \(text)")
+        .accessibilityLabel(speech.isSpeaking ? "Stop speaking" : "Listen: \(text)")
     }
 }
 
@@ -39,6 +44,7 @@ struct StarBadge: View {
 }
 
 struct RoomHeader: View {
+    @EnvironmentObject private var speech: SpeechService
     let emoji: String
     let title: String
     let subtitle: String
@@ -59,6 +65,17 @@ struct RoomHeader: View {
                     .foregroundStyle(StudioTheme.inkSecondary)
             }
             Spacer()
+            Button {
+                speech.speak("\(title). \(subtitle)")
+            } label: {
+                Image(systemName: "speaker.wave.2.fill")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(accent)
+                    .frame(width: 52, height: 52)
+                    .background(Circle().fill(accent.opacity(0.14)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Hear about \(title)")
         }
     }
 }
@@ -72,6 +89,7 @@ struct CelebrationOverlay: View {
     let onDone: () -> Void
 
     @State private var appeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -86,7 +104,7 @@ struct CelebrationOverlay: View {
                             .foregroundStyle(StudioTheme.hintGold)
                             .scaleEffect(appeared ? 1 : 0.2)
                             .opacity(appeared ? 1 : 0)
-                            .animation(.spring(response: 0.5, dampingFraction: 0.55).delay(Double(i) * 0.14), value: appeared)
+                            .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.55).delay(Double(i) * 0.14), value: appeared)
                     }
                 }
                 Text(title)
@@ -135,6 +153,7 @@ struct ChoiceChip: View {
             .foregroundStyle(isSelected ? .white : StudioTheme.inkPrimary)
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
+            .frame(minHeight: 48)
             .background(
                 Capsule(style: .continuous)
                     .fill(isSelected ? accent : accent.opacity(0.12))
@@ -146,6 +165,7 @@ struct ChoiceChip: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+        .sensoryFeedback(.selection, trigger: isSelected)
     }
 }
 
@@ -153,5 +173,93 @@ extension View {
     /// Standard warm studio page background.
     func studioPage() -> some View {
         background(StudioTheme.background.ignoresSafeArea())
+    }
+}
+
+
+/// Big, obvious way back home from any room. The system back chevron
+/// alone is small and easy to miss, so every room gets this pill.
+struct StudioHomeButtonModifier: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content
+            .navigationBarBackButtonHidden(true)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Label("Home", systemImage: "house.fill")
+                            .font(.system(.headline, design: .rounded).weight(.bold))
+                    }
+                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.tracePlum))
+                    .accessibilityLabel("Back to home")
+                }
+            }
+    }
+}
+
+extension View {
+    func studioHomeButton() -> some View {
+        modifier(StudioHomeButtonModifier())
+    }
+}
+
+/// First-launch welcome: what this place is, in three calm points.
+/// Shown once; the grown-up note explains sound and saving.
+struct WelcomeView: View {
+    @EnvironmentObject private var speech: SpeechService
+    let onStart: () -> Void
+
+    var body: some View {
+        VStack(spacing: 26) {
+            Text("🌼")
+                .font(.system(size: 84))
+            Text("Welcome to Marigold Studio!")
+                .font(.system(size: 40, weight: .bold, design: .rounded))
+                .foregroundStyle(StudioTheme.inkPrimary)
+                .multilineTextAlignment(.center)
+
+            VStack(alignment: .leading, spacing: 18) {
+                welcomeRow(emoji: "🎨", text: "Pick any room: paint, read, play, and learn.")
+                welcomeRow(emoji: "🔊", text: "Tap a speaker button to hear words read aloud.")
+                welcomeRow(emoji: "⭐", text: "Earn stars. There are no timers and no losing.")
+            }
+            .padding(24)
+            .studioCard(accent: StudioTheme.tracePlum)
+
+            Button {
+                speech.speak("Welcome to Marigold Studio! Pick any room to paint, read, play, and learn.")
+            } label: {
+                Label("Hear This", systemImage: "speaker.wave.2.fill")
+            }
+            .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
+
+            Button("Start Playing") {
+                onStart()
+            }
+            .buttonStyle(StudioPillButtonStyle(background: StudioTheme.successGreen,
+                                               horizontalPadding: 36,
+                                               verticalPadding: 16))
+
+            Text("For grown-ups: everything is saved on this iPad only. Sound and slow-voice controls are on the home screen.")
+                .font(.system(.footnote, design: .rounded))
+                .foregroundStyle(StudioTheme.inkSecondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(36)
+        .frame(maxWidth: 620)
+        .studioPage()
+    }
+
+    private func welcomeRow(emoji: String, text: String) -> some View {
+        HStack(spacing: 16) {
+            Text(emoji).font(.system(size: 36))
+            Text(text)
+                .font(.system(.title3, design: .rounded).weight(.semibold))
+                .foregroundStyle(StudioTheme.inkPrimary)
+            Spacer()
+        }
     }
 }

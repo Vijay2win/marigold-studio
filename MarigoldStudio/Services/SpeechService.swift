@@ -4,12 +4,17 @@ import SwiftUI
 
 @MainActor
 final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
-    @Published var isMuted: Bool = false {
+    @Published var isMuted: Bool = UserDefaults.standard.bool(forKey: "speech.isMuted") {
         didSet {
+            UserDefaults.standard.set(isMuted, forKey: "speech.isMuted")
             if isMuted { stop() }
         }
     }
-    @Published var isSlowMode: Bool = false
+    @Published var isSlowMode: Bool = UserDefaults.standard.bool(forKey: "speech.isSlowMode") {
+        didSet {
+            UserDefaults.standard.set(isSlowMode, forKey: "speech.isSlowMode")
+        }
+    }
     @Published private(set) var isSpeaking: Bool = false
 
     private let synthesizer = AVSpeechSynthesizer()

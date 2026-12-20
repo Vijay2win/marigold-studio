@@ -45,6 +45,7 @@ struct PatternView: View {
         .studioPage()
         .navigationTitle("Pattern Play")
         .navigationBarTitleDisplayMode(.inline)
+        .studioHomeButton()
         .onAppear {
             if grid.isEmpty { resetGrid() }
         }

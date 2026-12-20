@@ -39,6 +39,7 @@ struct MathView: View {
         .studioPage()
         .navigationTitle("Math Meadow")
         .navigationBarTitleDisplayMode(.inline)
+        .studioHomeButton()
         .onAppear {
             if problem == nil { newProblem() }
         }

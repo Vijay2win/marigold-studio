@@ -24,6 +24,7 @@ struct StoryView: View {
         .studioPage()
         .navigationTitle("Story Corner")
         .navigationBarTitleDisplayMode(.inline)
+        .studioHomeButton()
         .overlay {
             if let celebration {
                 CelebrationOverlay(title: "Great reading! 📖🎉",

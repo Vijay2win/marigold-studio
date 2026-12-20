@@ -17,6 +17,7 @@ struct CrosswordView: View {
         .studioPage()
         .navigationTitle("Crossword Corner")
         .navigationBarTitleDisplayMode(.inline)
+        .studioHomeButton()
     }
 
     private var puzzlePicker: some View {

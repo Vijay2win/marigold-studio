@@ -108,6 +108,8 @@ There may be no Xcode in your environment. At minimum:
    simulator, and run the unit tests (⌘U). Say plainly in your summary
    whether a real compile happened or only the checks above.
 4. Update the README room/content counts when content volume changes.
+5. Icon changes go through `design/generate_icon.py` (bold single
+   shape, no text, check legibility at 60px), never a hand-edited PNG.
 
 ## Commits
 
