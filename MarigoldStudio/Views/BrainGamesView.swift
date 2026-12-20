@@ -15,8 +15,8 @@ struct BrainGamesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                RoomHeader(emoji: "🧠", title: "Brain Games",
-                           subtitle: "Matching and sorting games. Take all the time you need.",
+                RoomHeader(emoji: "🧠", title: "Games",
+                           subtitle: "Match and sort",
                            accent: StudioTheme.brainIndigo)
                 HStack(spacing: 12) {
                     ForEach(Mode.allCases) { item in
@@ -40,7 +40,7 @@ struct BrainGamesView: View {
             .frame(maxWidth: .infinity)
         }
         .studioPage()
-        .navigationTitle("Brain Games")
+        .navigationTitle("Games")
         .navigationBarTitleDisplayMode(.inline)
         .studioHomeButton()
     }

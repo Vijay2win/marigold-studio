@@ -16,31 +16,31 @@ enum StudioRoom: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .art: return "Art Studio"
-        case .crossword: return "Crossword Corner"
-        case .words: return "Word Studio"
+        case .art: return "Paint"
+        case .crossword: return "Crossword"
+        case .words: return "Words"
         case .dictation: return "Listen & Type"
-        case .math: return "Math Meadow"
-        case .patterns: return "Pattern Play"
-        case .gallery: return "My Gallery & Book"
-        case .stories: return "Story Corner"
-        case .games: return "Brain Games"
-        case .trace: return "Trace & Write"
+        case .math: return "Math"
+        case .patterns: return "Patterns"
+        case .gallery: return "My Pictures"
+        case .stories: return "Stories"
+        case .games: return "Games"
+        case .trace: return "Trace"
         }
     }
 
     var subtitle: String {
         switch self {
-        case .art: return "Paint, color, and save your pictures"
-        case .crossword: return "Find the words, with friendly hints"
-        case .words: return "Build sentences and type words"
-        case .dictation: return "Hear a sentence, type it on the keyboard"
-        case .math: return "Numbers with step-by-step help"
-        case .patterns: return "Color repeating patterns, square by square"
-        case .gallery: return "Your paintings and sentences, all saved"
-        case .stories: return "Read-along stories, tap and listen"
-        case .games: return "Memory matching and sorting games"
-        case .trace: return "Trace letters, numbers, and words"
+        case .art: return "Paint and color"
+        case .crossword: return "Find the words"
+        case .words: return "Build sentences"
+        case .dictation: return "Listen and type"
+        case .math: return "Numbers and help"
+        case .patterns: return "Color the squares"
+        case .gallery: return "Your saved work"
+        case .stories: return "Read and listen"
+        case .games: return "Match and sort"
+        case .trace: return "Trace the words"
         }
     }
 
@@ -97,19 +97,14 @@ struct HomeView: View {
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
     @State private var showSettings = false
 
-    private var todaysIdea: String {
-        let day = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
-        return ArtIdeaLibrary.prompt(at: day)
-    }
+
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header
-                    ideaCard
                     roomGrid
-                    footerNote
                 }
                 .padding(20)
                 .frame(maxWidth: 1180)
@@ -153,7 +148,7 @@ struct HomeView: View {
                 Text("Hello, Shanvi! 🌼")
                     .font(.system(size: 36, weight: .bold, design: .rounded))
                     .foregroundStyle(StudioTheme.tracePlum.studioGradient)
-                Text("What would you like to do today? Pick a room. · \(nextMilestoneText)")
+                Text("Pick one and play!")
                     .font(.system(.headline, design: .rounded))
                     .foregroundStyle(StudioTheme.inkSecondary)
                     .lineLimit(1)
@@ -180,43 +175,13 @@ struct HomeView: View {
         .onAppear { speech.refreshVoice() }
     }
 
-    private var nextMilestoneText: String {
-        let milestones = [10, 25, 50, 100, 200, 350, 500, 750, 1000]
-        if let next = milestones.first(where: { $0 > appState.stars }) {
-            return "\(next - appState.stars) stars to \(next)! 🌟"
-        }
-        return "Star superstar! 🌟"
-    }
 
-    private var ideaCard: some View {
-        HStack(spacing: 18) {
-            Text("💡")
-                .font(.system(size: 30))
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Today's idea")
-                    .font(.system(.headline, design: .rounded).weight(.bold))
-                    .foregroundStyle(StudioTheme.hintGold)
-                Text(todaysIdea)
-                    .font(.system(.title3, design: .rounded))
-                    .foregroundStyle(StudioTheme.inkPrimary)
-            }
-            Spacer()
-            SpeakButton(text: todaysIdea, tint: StudioTheme.hintGold)
-            Button("Paint it") {
-                let day = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
-                appState.pendingArtIdeaIndex = day % ArtIdeaLibrary.prompts.count
-                path.append(.art)
-            }
-                .buttonStyle(StudioPillButtonStyle(background: StudioTheme.artCoral))
-        }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .studioCard(accent: StudioTheme.hintGold, background: StudioTheme.hintGoldSoft)
-    }
+
+
 
     private var roomGrid: some View {
         LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: 280), spacing: 16)],
+            columns: [GridItem(.adaptive(minimum: 300), spacing: 18)],
             spacing: 16
         ) {
             ForEach(StudioRoom.allCases) { room in
@@ -235,84 +200,33 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(room.emoji)
-                    .font(.system(size: 40))
-                    .frame(width: 68, height: 68)
+                    .font(.system(size: 56))
+                    .frame(width: 88, height: 88)
                     .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
                         .fill(LinearGradient(colors: [room.softBackground,
                                                       room.accent.opacity(0.28)],
                                              startPoint: .topLeading,
                                              endPoint: .bottomTrailing)))
                 Spacer()
-                Image(systemName: "chevron.right.circle.fill")
-                    .font(.system(size: 30))
-                    .foregroundStyle(room.accent.opacity(0.55))
             }
             Text(room.title)
-                .font(.system(.title, design: .rounded).weight(.bold))
+                .font(.system(size: 34, design: .rounded).weight(.bold))
                 .foregroundStyle(StudioTheme.inkPrimary)
             Text(room.subtitle)
                 .font(.system(.title3, design: .rounded))
                 .foregroundStyle(StudioTheme.inkSecondary)
                 .multilineTextAlignment(.leading)
-            progressLine(for: room)
         }
         .padding(18)
-        .frame(maxWidth: .infinity, minHeight: 208, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 190, alignment: .topLeading)
         .studioCard(accent: room.accent)
     }
 
-    @ViewBuilder
-    private func progressLine(for room: StudioRoom) -> some View {
-        switch room {
-        case .crossword:
-            progressText("\(appState.completedCrosswords.count) of \(CrosswordLibrary.puzzles.count) puzzles finished",
-                         accent: room.accent)
-        case .patterns:
-            progressText("\(appState.completedPatterns.count) of \(PixelArtLibrary.templates.count) patterns finished",
-                         accent: room.accent)
-        case .gallery:
-            progressText("\(appState.savedArtworks.count) paintings · \(appState.savedSentences.count) sentences saved",
-                         accent: room.accent)
-        case .stories:
-            progressText("\(StoryLibrary.stories.count) stories to read and hear",
-                         accent: room.accent)
-        case .art:
-            progressText("\(ColoringCatalog.pages.count) pictures to color · \(ArtIdeaLibrary.prompts.count) ideas",
-                         accent: room.accent)
-        case .words:
-            progressText("\(WordStudioLibrary.scenes.count) scenes · \(WordStudioLibrary.categories.flatMap { $0.words }.count) words to type",
-                         accent: room.accent)
-        case .math:
-            progressText("\(MathTopic.allCases.count) topics, endless problems",
-                         accent: room.accent)
-        case .games:
-            progressText("Memory match · sorting game",
-                         accent: room.accent)
-        case .trace:
-            progressText("Letters · numbers · words",
-                         accent: room.accent)
-        case .dictation:
-            progressText("5 levels · levels up by itself 🚀",
-                         accent: room.accent)
-        }
-    }
 
-    private func progressText(_ text: String, accent: Color) -> some View {
-        Text(text)
-            .font(.system(.subheadline, design: .rounded).weight(.semibold))
-            .foregroundStyle(accent)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(Capsule().fill(accent.opacity(0.12)))
-    }
 
-    private var footerNote: some View {
-        Text("Everything you make is saved on this iPad. No timers, no losing — just play, repeat, and enjoy. 💜")
-            .font(.system(.subheadline, design: .rounded))
-            .foregroundStyle(StudioTheme.inkSecondary)
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.top, 4)
-    }
+
+
+
 }
 
 #Preview {

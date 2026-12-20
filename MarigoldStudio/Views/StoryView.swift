@@ -22,7 +22,7 @@ struct StoryView: View {
             }
         }
         .studioPage()
-        .navigationTitle("Story Corner")
+        .navigationTitle("Stories")
         .navigationBarTitleDisplayMode(.inline)
         .studioHomeButton()
         .overlay {
@@ -39,8 +39,8 @@ struct StoryView: View {
     private var storyPicker: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                RoomHeader(emoji: "📖", title: "Story Corner",
-                           subtitle: "Pick a story. Tap each sentence to hear it, then try reading it yourself.",
+                RoomHeader(emoji: "📖", title: "Stories",
+                           subtitle: "Read and listen",
                            accent: StudioTheme.bookBlue)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 20)], spacing: 20) {
                     ForEach(StoryLibrary.stories) { story in

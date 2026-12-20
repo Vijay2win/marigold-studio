@@ -15,7 +15,7 @@ struct CrosswordView: View {
             }
         }
         .studioPage()
-        .navigationTitle("Crossword Corner")
+        .navigationTitle("Crossword")
         .navigationBarTitleDisplayMode(.inline)
         .studioHomeButton()
     }
@@ -23,8 +23,8 @@ struct CrosswordView: View {
     private var puzzlePicker: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                RoomHeader(emoji: "🧩", title: "Crossword Corner",
-                           subtitle: "Pick a puzzle. Hints and a word bank will help you find every word.",
+                RoomHeader(emoji: "🧩", title: "Crossword",
+                           subtitle: "Find the words",
                            accent: StudioTheme.crosswordTeal)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 20)], spacing: 20) {
                     ForEach(CrosswordLibrary.puzzles) { puzzle in

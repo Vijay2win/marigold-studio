@@ -547,7 +547,7 @@ struct ArtStudioView: View {
         .padding(.horizontal, ArtLayout.pagePadding)
         .padding(.vertical, 8)
         .studioPage()
-        .navigationTitle("Art Studio")
+        .navigationTitle("Paint")
         .navigationBarTitleDisplayMode(.inline)
         .studioHomeButton()
         .onAppear {

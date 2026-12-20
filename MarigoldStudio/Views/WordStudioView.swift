@@ -20,8 +20,8 @@ struct WordStudioView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                RoomHeader(emoji: "💬", title: "Word Studio",
-                           subtitle: "Tap words to build sentences, then listen and say them out loud",
+                RoomHeader(emoji: "💬", title: "Words",
+                           subtitle: "Build sentences",
                            accent: StudioTheme.wordLavender)
 
                 HStack(spacing: 12) {
@@ -49,7 +49,7 @@ struct WordStudioView: View {
             .frame(maxWidth: .infinity)
         }
         .studioPage()
-        .navigationTitle("Word Studio")
+        .navigationTitle("Words")
         .navigationBarTitleDisplayMode(.inline)
         .studioHomeButton()
     }

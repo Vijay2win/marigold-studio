@@ -19,8 +19,8 @@ struct GalleryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                RoomHeader(emoji: "🖼️", title: "My Gallery & Book",
-                           subtitle: "Everything you made, saved on this iPad",
+                RoomHeader(emoji: "🖼️", title: "My Pictures",
+                           subtitle: "Your saved work",
                            accent: StudioTheme.galleryRose)
 
                 HStack(spacing: 12) {
@@ -47,7 +47,7 @@ struct GalleryView: View {
             .frame(maxWidth: .infinity)
         }
         .studioPage()
-        .navigationTitle("My Gallery & Book")
+        .navigationTitle("My Pictures")
         .navigationBarTitleDisplayMode(.inline)
         .studioHomeButton()
         .sheet(item: $selectedArtwork) { artwork in

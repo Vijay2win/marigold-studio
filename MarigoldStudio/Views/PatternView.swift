@@ -29,8 +29,8 @@ struct PatternView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                RoomHeader(emoji: "🌈", title: "Pattern Play",
-                           subtitle: "Color each square by its number. Slow and steady, square by square.",
+                RoomHeader(emoji: "🌈", title: "Patterns",
+                           subtitle: "Color the squares",
                            accent: StudioTheme.patternMint)
                 templatePicker
                 HStack(alignment: .top, spacing: 24) {
@@ -43,7 +43,7 @@ struct PatternView: View {
             .frame(maxWidth: .infinity)
         }
         .studioPage()
-        .navigationTitle("Pattern Play")
+        .navigationTitle("Patterns")
         .navigationBarTitleDisplayMode(.inline)
         .studioHomeButton()
         .onAppear {

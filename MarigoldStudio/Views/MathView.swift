@@ -50,8 +50,8 @@ struct MathView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                RoomHeader(emoji: "🔢", title: "Math Meadow",
-                           subtitle: "Take your time. Hints and pictures will help you, step by step.",
+                RoomHeader(emoji: "🔢", title: "Math",
+                           subtitle: "Numbers and help",
                            accent: StudioTheme.mathAmber)
                 topicPicker
                 gardenProgress
@@ -65,7 +65,7 @@ struct MathView: View {
             .frame(maxWidth: .infinity)
         }
         .studioPage()
-        .navigationTitle("Math Meadow")
+        .navigationTitle("Math")
         .navigationBarTitleDisplayMode(.inline)
         .studioHomeButton()
         .onAppear {

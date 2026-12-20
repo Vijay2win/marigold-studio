@@ -136,8 +136,8 @@ struct TraceView: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            RoomHeader(emoji: "✍️", title: "Trace & Write",
-                       subtitle: "Trace letters, words, and cursive sentences",
+            RoomHeader(emoji: "✍️", title: "Trace",
+                       subtitle: "Trace the words",
                        accent: StudioTheme.tracePlum)
 
             HStack(spacing: 12) {
@@ -198,7 +198,7 @@ struct TraceView: View {
         }
         .padding(16)
         .studioPage()
-        .navigationTitle("Trace & Write")
+        .navigationTitle("Trace")
         .navigationBarTitleDisplayMode(.inline)
         .studioHomeButton()
         .overlay(alignment: .top) {
