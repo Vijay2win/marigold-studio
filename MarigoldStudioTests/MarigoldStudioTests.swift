@@ -322,7 +322,7 @@ final class MarigoldStudioTests: XCTestCase {
                        + "You can type five point five zero.")
         XCTAssertEqual(normalize("The clock shows 7 05. "
                                  + "How many minutes past 7 is it?"),
-The clock shows seven oh five. 
+                       "The clock shows seven oh five. "
                        + "How many minutes past seven is it?")
         XCTAssertEqual(normalize("Find the next number: 3, 6, 9, 12."),
                        "Find the next number: three, six, nine, twelve.")
