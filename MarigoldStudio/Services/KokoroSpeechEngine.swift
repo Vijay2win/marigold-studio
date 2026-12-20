@@ -107,7 +107,7 @@ final class KokoroSpeechEngine {
         for provider in ["cpu"] {
             let modelConfig = sherpaOnnxOfflineTtsModelConfig(
                 kokoro: kokoro,
-                numThreads: max(4, ProcessInfo.processInfo.activeProcessorCount),
+                numThreads: 2,
                 debug: 0, provider: provider)
             var config = sherpaOnnxOfflineTtsConfig(model: modelConfig)
             let engine = SherpaOnnxOfflineTtsWrapper(config: &config)
