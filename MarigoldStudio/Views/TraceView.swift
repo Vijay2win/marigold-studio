@@ -214,7 +214,7 @@ struct TraceView: View {
                 canvasView: $canvasView,
                 tool: PKInkingTool(.marker, color: UIColor(StudioTheme.wordLavender), width: 16)
             )
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)

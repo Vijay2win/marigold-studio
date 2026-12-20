@@ -13,11 +13,27 @@ struct PaintingCanvas: UIViewRepresentable {
         canvasView.backgroundColor = .clear
         canvasView.isOpaque = false
         canvasView.tool = tool
+        // Clip in UIKit, not with SwiftUI clipShape: masking a
+        // PKCanvasView triggers PencilKit conversion errors.
+        canvasView.layer.cornerRadius = 24
+        canvasView.layer.masksToBounds = true
         return canvasView
     }
 
     func updateUIView(_ uiView: PKCanvasView, context: Context) {
         uiView.tool = tool
+        if uiView.bounds.size != .zero {
+            uiView.contentSize = uiView.bounds.size
+        }
+    }
+
+    /// Without this, SwiftUI can propose a zero-height frame on first
+    /// layout and PencilKit logs rect conversion errors.
+    func sizeThatFits(_ proposal: ProposedViewSize,
+                      uiView: PKCanvasView,
+                      context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 600,
+               height: proposal.height ?? 450)
     }
 }
 
@@ -593,7 +609,7 @@ struct ArtStudioView: View {
             SceneOutlineView(page: page)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             PaintingCanvas(canvasView: $canvasView, tool: currentTool)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
