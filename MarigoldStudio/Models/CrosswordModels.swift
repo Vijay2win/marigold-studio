@@ -92,7 +92,9 @@ struct CrosswordPuzzle: Identifiable, Equatable {
 }
 
 enum CrosswordLibrary {
-    static let puzzles: [CrosswordPuzzle] = [
+    static let puzzles: [CrosswordPuzzle] = basePuzzles + generatedPuzzles
+
+    static let basePuzzles: [CrosswordPuzzle] = [
         // 1. Art Studio (7x8)
         CrosswordPuzzle(
             id: "art_studio",

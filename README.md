@@ -23,7 +23,7 @@ tap away, and everything created is saved on the device.
   save it, clear it, or keep coloring. Plus 36 rotating painting
   ideas that can be heard read aloud. Saving asks for a title and one sentence
   about the picture, with sentence starters provided.
-- **🧩 Crossword Corner** — 20 themed puzzles (art, animals, nature,
+- **🧩 Crossword Corner** — 40 themed puzzles (art, animals, nature,
   kitchen, school, space, ocean, music, home, seasons, garden, sports,
   body, travel, farm, sea life, feelings, and more), 6 words each.
   Every clue has an emoji, a spoken clue, an easy hint, and a **word

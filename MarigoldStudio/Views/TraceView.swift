@@ -212,7 +212,8 @@ struct TraceView: View {
                 .padding(.horizontal, 48)
             PaintingCanvas(
                 canvasView: $canvasView,
-                tool: PKInkingTool(.marker, color: UIColor(StudioTheme.wordLavender), width: 16)
+                tool: PKInkingTool(.marker, color: UIColor(StudioTheme.wordLavender), width: 16),
+                zoomable: false
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }

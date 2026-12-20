@@ -7,6 +7,10 @@ import UIKit
 struct PaintingCanvas: UIViewRepresentable {
     @Binding var canvasView: PKCanvasView
     let tool: any PKTool
+    /// Outline/guide image placed inside the canvas content, so it
+    /// zooms and pans together with the paint.
+    var backgroundImage: UIImage? = nil
+    var zoomable: Bool = true
 
     func makeUIView(context: Context) -> PKCanvasView {
         canvasView.drawingPolicy = .anyInput
@@ -17,13 +21,33 @@ struct PaintingCanvas: UIViewRepresentable {
         // PKCanvasView triggers PencilKit conversion errors.
         canvasView.layer.cornerRadius = 24
         canvasView.layer.masksToBounds = true
+        if zoomable {
+            canvasView.minimumZoomScale = 1
+            canvasView.maximumZoomScale = 4
+            canvasView.bouncesZoom = true
+            canvasView.showsHorizontalScrollIndicator = false
+            canvasView.showsVerticalScrollIndicator = false
+        }
+        let imageView = UIImageView()
+        imageView.tag = 977
+        imageView.contentMode = .scaleAspectFit
+        imageView.isUserInteractionEnabled = false
+        canvasView.insertSubview(imageView, at: 0)
         return canvasView
     }
 
     func updateUIView(_ uiView: PKCanvasView, context: Context) {
         uiView.tool = tool
-        if uiView.bounds.size != .zero {
+        if uiView.bounds.size != .zero, uiView.zoomScale == 1 {
             uiView.contentSize = uiView.bounds.size
+        }
+        if let imageView = uiView.viewWithTag(977) as? UIImageView {
+            if imageView.image !== backgroundImage {
+                imageView.image = backgroundImage
+            }
+            let size = uiView.contentSize == .zero
+                ? uiView.bounds.size : uiView.contentSize
+            imageView.frame = CGRect(origin: .zero, size: size)
         }
     }
 
@@ -431,6 +455,8 @@ struct ArtStudioView: View {
     @State private var pendingPage: ColoringPage? = nil
     @State private var showPicker = false
     @State private var saveThenSwitch = false
+    @State private var outlineImage: UIImage? = nil
+    @State private var zoomScale: CGFloat = 1
     @State private var selectedColor: Color = Color(hex: "E86A5E")
     @State private var brushWidth: CGFloat = 14
     @State private var toolKind: ToolKind = .marker
@@ -574,6 +600,26 @@ struct ArtStudioView: View {
 
             Spacer(minLength: 4)
 
+            iconButton("minus.magnifyingglass", label: "Zoom out",
+                       tint: StudioTheme.artCoral) {
+                setZoom(zoomScale - 0.5)
+            }
+            Button {
+                setZoom(1)
+            } label: {
+                Text("\(Int(zoomScale * 100))%")
+                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .foregroundStyle(StudioTheme.artCoral)
+                    .frame(minWidth: 52)
+                    .frame(height: ArtLayout.iconButtonSize)
+                    .background(Capsule().fill(StudioTheme.artCoral.opacity(0.13)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Zoom level. Tap to reset zoom")
+            iconButton("plus.magnifyingglass", label: "Zoom in",
+                       tint: StudioTheme.artCoral) {
+                setZoom(zoomScale + 0.5)
+            }
             iconButton("speaker.wave.2.fill", label: "Hear the idea",
                        tint: StudioTheme.hintGold) {
                 speech.speak(ArtIdeaLibrary.prompt(at: ideaIndex))
@@ -606,9 +652,8 @@ struct ArtStudioView: View {
         ZStack {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(Color.white)
-            SceneOutlineView(page: page)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            PaintingCanvas(canvasView: $canvasView, tool: currentTool)
+            PaintingCanvas(canvasView: $canvasView, tool: currentTool,
+                           backgroundImage: outlineImage)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .overlay(
@@ -620,8 +665,18 @@ struct ArtStudioView: View {
         .background(
             GeometryReader { geo in
                 Color.clear
-                    .onAppear { canvasSize = geo.size }
-                    .onChange(of: geo.size) { _, newValue in canvasSize = newValue }
+                    .onAppear {
+                        canvasSize = geo.size
+                        renderOutline()
+                    }
+                    .onChange(of: geo.size) { _, newValue in
+                        canvasSize = newValue
+                        renderOutline()
+                    }
+                    .onChange(of: page.id) { _, _ in
+                        renderOutline()
+                        setZoom(1)
+                    }
             }
         )
     }
@@ -773,6 +828,26 @@ struct ArtStudioView: View {
             saveThenSwitch = false
             switchToPending(clear: true)
         }
+    }
+
+    private func setZoom(_ scale: CGFloat) {
+        let clamped = min(4, max(1, scale))
+        zoomScale = clamped
+        canvasView.setZoomScale(clamped, animated: true)
+        if clamped == 1 {
+            canvasView.setContentOffset(.zero, animated: true)
+        }
+    }
+
+    /// Render the outline into the canvas so pinch zoom and pan move
+    /// outline and paint together, perfectly aligned.
+    private func renderOutline() {
+        guard canvasSize.width > 10, canvasSize.height > 10 else { return }
+        let renderer = ImageRenderer(
+            content: SceneOutlineView(page: page)
+                .frame(width: canvasSize.width, height: canvasSize.height))
+        renderer.scale = 2
+        outlineImage = renderer.uiImage
     }
 
     /// Switching pictures never silently destroys work: if the canvas

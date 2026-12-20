@@ -7,7 +7,7 @@ final class MarigoldStudioTests: XCTestCase {
     // crossing letters agree, and the word bank always contains the answer
     // (that is her main "help me find the word" path).
     func testCrosswordPuzzlesAreConsistent() {
-        XCTAssertEqual(CrosswordLibrary.puzzles.count, 20)
+        XCTAssertEqual(CrosswordLibrary.puzzles.count, 40)
         for puzzle in CrosswordLibrary.puzzles {
             var grid: [String: Character] = [:]
             for clue in puzzle.clues {
