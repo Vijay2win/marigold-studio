@@ -22,6 +22,10 @@ final class KokoroSpeechEngine {
     /// instructions, and repeated words replay instantly.
     private var cache: [String: Data] = [:]
     private var cacheOrder: [String] = []
+    /// Signaled when the current chunk finishes playing, or
+    /// early when speech is interrupted, so an interrupted chunk
+    /// never blocks the next utterance for its full duration.
+    private var playbackWait: DispatchSemaphore?
 
     /// Load the model in the background at app start so the first
     /// tap does not pay the multi-second model load.
@@ -135,6 +139,7 @@ final class KokoroSpeechEngine {
         guard isAvailable else { return false }
         let token = nextGeneration()
         player?.stop()
+        signalPlaybackWait()
         let spoken = Self.normalizedForSpeech(text)
         queue.async { [weak self] in
             guard let self else { return }
@@ -153,7 +158,10 @@ final class KokoroSpeechEngine {
                 return
             }
             var anyPlayed = false
-            for (index, chunk) in chunks.enumerated() {
+            // Playback of the previous chunk, still in flight
+            // while the next chunk generates below.
+            var pendingPlayback: DispatchSemaphore?
+            for chunk in chunks {
                 guard self.isCurrent(token) else { return }
                 let cacheKey = chunk + (slower ? "|slow" : "|normal")
                 var wav = self.cache[cacheKey]
@@ -192,18 +200,24 @@ final class KokoroSpeechEngine {
                 }
                 guard let data = wav else { continue }
                 anyPlayed = true
-                let isLast = index == chunks.count - 1
-                // Play this chunk; wait for it to finish before the
-                // next, but generation of the next chunk happens
-                // after playback starts (see playAndWait).
-                self.playAndWait(data, token: token)
-                if isLast {
-                    DispatchQueue.main.async {
-                        if self.isCurrent(token) { onFinish(true) }
-                    }
+                // This chunk was generated while the previous one
+                // was playing; only now wait for that playback to
+                // end, then start this chunk and loop around to
+                // generate the next one during its playback.
+                if let pendingPlayback {
+                    self.waitForPlayback(pendingPlayback)
                 }
+                guard self.isCurrent(token) else { return }
+                pendingPlayback = self.startPlayback(data, token: token)
             }
-            if !anyPlayed {
+            if let pendingPlayback {
+                self.waitForPlayback(pendingPlayback)
+            }
+            if anyPlayed {
+                DispatchQueue.main.async {
+                    if self.isCurrent(token) { onFinish(true) }
+                }
+            } else {
                 self.status = "generation returned no audio"
                 NSLog("Kokoro: %@", self.status)
                 DispatchQueue.main.async {
@@ -229,49 +243,66 @@ final class KokoroSpeechEngine {
         return chunks.isEmpty ? [text] : chunks
     }
 
-    /// Play a chunk and block the generation queue until it ends,
-    /// so chunks play back to back without overlap.
-    private func playAndWait(_ wav: Data, token: Int) {
+    /// Start playing a chunk and return immediately, with a
+    /// semaphore signaled when playback ends (or is interrupted).
+    /// The caller generates the next chunk while this one plays,
+    /// then waits on the semaphore before starting the next.
+    private func startPlayback(_ wav: Data,
+                               token: Int) -> DispatchSemaphore? {
         let done = DispatchSemaphore(value: 0)
-        DispatchQueue.main.async { [weak self] in
-            guard let self, self.isCurrent(token) else {
-                done.signal()
-                return
-            }
-            do {
-                self.player = try AVAudioPlayer(data: wav)
-                self.player?.play()
-                let duration = self.player?.duration ?? 0
-                DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
-                    done.signal()
-                }
-            } catch {
-                done.signal()
-            }
-        }
-        _ = done.wait(timeout: .now() + 120)
-    }
-
-    private func play(_ wav: Data, token: Int,
-                      onFinish: @escaping (Bool) -> Void) {
-        DispatchQueue.main.async { [weak self] in
+        // Publish the wait before playback starts so an
+        // interrupt landing mid-start still wakes it.
+        lock.lock()
+        playbackWait = done
+        lock.unlock()
+        var started = false
+        // Synchronous so the player exists before generation of
+        // the next chunk begins; this runs on the generation
+        // queue, never the main thread.
+        DispatchQueue.main.sync { [weak self] in
             guard let self, self.isCurrent(token) else { return }
             do {
                 self.player = try AVAudioPlayer(data: wav)
                 self.player?.play()
                 let duration = self.player?.duration ?? 0
-                DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.1) {
-                    if self.isCurrent(token) { onFinish(true) }
+                started = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
+                    done.signal()
                 }
             } catch {
-                onFinish(false)
+                started = false
             }
         }
+        guard started else {
+            lock.lock()
+            if playbackWait === done { playbackWait = nil }
+            lock.unlock()
+            return nil
+        }
+        return done
+    }
+
+    private func waitForPlayback(_ done: DispatchSemaphore) {
+        _ = done.wait(timeout: .now() + 120)
+        lock.lock()
+        if playbackWait === done { playbackWait = nil }
+        lock.unlock()
+    }
+
+    /// Wake a chunk wait early when speech is interrupted, so
+    /// the newest utterance is not queued behind the full
+    /// remaining duration of speech nobody will hear.
+    private func signalPlaybackWait() {
+        lock.lock()
+        let done = playbackWait
+        lock.unlock()
+        done?.signal()
     }
 
     func stop() {
         _ = nextGeneration()
         player?.stop()
+        signalPlaybackWait()
     }
 
     // MARK: - Text normalization for the lexicon frontend
