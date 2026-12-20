@@ -30,13 +30,18 @@ tap away, and everything created is saved on the device.
   bank** to choose from, plus "show a letter" and a kind check that
   highlights only the letters to re-look at. Big on-screen keyboard;
   tap a cell to switch Across/Down.
-- **💬 Word Studio** — three activities:
+- **💬 Word Studio** — four activities:
   - *Build a Sentence*: 24 scenes. Tap one choice per row
     (Who / Action / What) to build a full sentence, listen to it,
     listen slowly, say it out loud, and save it to the book.
   - *Type the Word*: 120 words in 12 categories. Letter tiles turn
     green as each correct letter is typed; hear the word, or hear it
     used in a sentence.
+  - *Listen & Type*: dictation. The app speaks a sentence, the
+    learner types it from hearing. Thousands of generated sentences
+    across five complexity levels, word-by-word feedback, typo help
+    with word splitting (but-ter-fly), spoken congratulations, then
+    the next sentence automatically.
   - *My Writing*: free writing with sentence starters and emoji
     stamps, read back aloud at normal or slow speed, saved to the book.
 - **🔢 Math Meadow** — 9 topics (add/subtract, multiply, divide,

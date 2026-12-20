@@ -4,12 +4,14 @@ struct WordStudioView: View {
     enum Mode: String, CaseIterable, Identifiable {
         case sentences = "Build a Sentence"
         case typing = "Type the Word"
+        case dictation = "Listen & Type"
         case writing = "My Writing"
         var id: String { rawValue }
         var emoji: String {
             switch self {
             case .sentences: return "💬"
             case .typing: return "⌨️"
+            case .dictation: return "🎧"
             case .writing: return "✏️"
             }
         }
@@ -40,6 +42,8 @@ struct WordStudioView: View {
                     SentenceBuilderView()
                 case .typing:
                     TypingPracticeView()
+                case .dictation:
+                    DictationView()
                 case .writing:
                     FreeWritingView()
                 }

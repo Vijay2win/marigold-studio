@@ -234,6 +234,35 @@ final class MarigoldStudioTests: XCTestCase {
         XCTAssertEqual(Set(generated.map { $0.seed }).count, generated.count)
     }
 
+    func testDictationLibrary() {
+        XCTAssertGreaterThan(DictationLibrary.totalCount, 100000)
+        for level in 1...5 {
+            var seen: Set<String> = []
+            for index in 0..<400 {
+                let sentence = DictationLibrary.sentence(level: level, index: index)
+                XCTAssertTrue(sentence.hasSuffix("."), sentence)
+                seen.insert(sentence)
+            }
+            XCTAssertGreaterThan(seen.count, 300, "level \(level) repeats too much")
+        }
+        // Complexity grows with level.
+        let l1 = DictationLibrary.sentence(level: 1, index: 3)
+        let l5 = DictationLibrary.sentence(level: 5, index: 3)
+        XCTAssertLessThan(l1.split(separator: " ").count,
+                          l5.split(separator: " ").count)
+    }
+
+    func testWordSplitterAndTypos() {
+        XCTAssertEqual(WordSplitter.splitDisplay("butterfly"), "but-ter-fly")
+        XCTAssertEqual(WordSplitter.splitDisplay("garden"), "gar-den")
+        XCTAssertEqual(WordSplitter.split("cat"), ["cat"])
+        XCTAssertTrue(TypoChecker.isClose("buterfly", to: "butterfly"))
+        XCTAssertTrue(TypoChecker.isClose("gardn", to: "garden"))
+        XCTAssertFalse(TypoChecker.isClose("zebra", to: "garden"))
+        XCTAssertTrue(TypoChecker.help(typed: "gardn", target: "garden")
+            .contains("gar-den"))
+    }
+
     func testMathPraises() {
         XCTAssertGreaterThanOrEqual(MathView.mathPraises.count, 12)
         XCTAssertEqual(Set(MathView.mathPraises).count, MathView.mathPraises.count)
