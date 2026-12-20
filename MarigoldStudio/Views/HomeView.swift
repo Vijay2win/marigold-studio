@@ -321,10 +321,12 @@ struct SettingsView: View {
                             .tint(StudioTheme.bookBlue)
                     }
                     settingRow(emoji: "🎙️", title: "Reading voice",
-                               subtitle: speech.hasNaturalVoice
-                                   ? "\(speech.voiceName) \(speech.voiceQuality >= 3 ? "(Premium)" : "(Enhanced)")"
-                                   : "Built-in voice (robotic)") {
-                        if speech.hasNaturalVoice {
+                               subtitle: speech.hasKokoroVoice
+                                   ? "Kokoro neural voice (packaged in the app)"
+                                   : (speech.hasNaturalVoice
+                                      ? "\(speech.voiceName) \(speech.voiceQuality >= 3 ? "(Premium)" : "(Enhanced)")"
+                                      : "Built-in voice (robotic)")) {
+                        if speech.hasKokoroVoice || speech.hasNaturalVoice {
                             Button("Hear it") {
                                 speech.speak("Hello! I will read your stories and sentences out loud.")
                             }

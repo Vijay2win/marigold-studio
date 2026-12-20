@@ -15,6 +15,11 @@ settings:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
 
+packages:
+  SherpaOnnx:
+    url: https://github.com/willwade/sherpa-onnx-spm
+    from: 1.13.8
+
 targets:
   MarigoldStudio:
     type: application
@@ -24,6 +29,14 @@ targets:
         - MarigoldStudioTests
     sources:
       - path: MarigoldStudio
+        excludes:
+          - "Kokoro/**"
+      - path: MarigoldStudio/Kokoro
+        type: folder
+        optional: true
+    dependencies:
+      - package: SherpaOnnx
+        product: SherpaOnnx
     info:
       path: MarigoldStudio/Info.plist
       properties:

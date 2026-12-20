@@ -29,6 +29,9 @@ if ! git pull --ff-only; then
   exit 1
 fi
 
+# 2b. Make sure the packaged Kokoro voice model is present.
+./scripts/fetch-voice.sh || echo "!! Voice download failed; app will use the Apple voice."
+
 # 3. Regenerate the project so new files are included.
 if ! command -v xcodegen >/dev/null 2>&1; then
   echo "!! XcodeGen not found. Install it with: brew install xcodegen"

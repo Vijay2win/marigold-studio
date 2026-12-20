@@ -62,6 +62,9 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     var hasNaturalVoice: Bool { voiceQuality >= 2 }
 
     private let synthesizer = AVSpeechSynthesizer()
+    private let kokoro = KokoroSpeechEngine()
+    /// True when the packaged Kokoro neural voice is in the bundle.
+    var hasKokoroVoice: Bool { kokoro.isAvailable }
     private var didConfigureAudioSession = false
     private var cachedVoice: AVSpeechSynthesisVoice?
     private var cachedVoiceCount: Int = -1
@@ -77,6 +80,19 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         guard !isMuted, !trimmed.isEmpty else { return }
 
         configureAudioSessionIfNeeded()
+
+        // Packaged Kokoro neural voice first; Apple voice fallback.
+        if kokoro.speak(trimmed, slower: isSlowMode || slower,
+                        onFinish: { [weak self] in self?.isSpeaking = false }) {
+            if synthesizer.isSpeaking {
+                synthesizer.stopSpeaking(at: .immediate)
+            }
+            isSpeaking = true
+            voiceName = "Kokoro"
+            voiceQuality = 4
+            return
+        }
+
         refreshVoice()  // picks up a voice downloaded since last launch
 
         if synthesizer.isSpeaking {
@@ -96,6 +112,7 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     }
 
     func stop() {
+        kokoro.stop()
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
