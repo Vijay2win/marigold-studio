@@ -61,10 +61,13 @@ final class KokoroSpeechEngine {
             return nil
         }
         NSLog("Kokoro: loading model %@", paths.model)
+        let dataDir = Bundle.main.path(forResource: "espeak-ng-data",
+                                       ofType: nil, inDirectory: "Kokoro") ?? ""
         let kokoro = sherpaOnnxOfflineTtsKokoroModelConfig(
             model: paths.model,
             voices: paths.voices,
             tokens: paths.tokens,
+            dataDir: dataDir,
             lexicon: paths.lexicon)
         let modelConfig = sherpaOnnxOfflineTtsModelConfig(
             kokoro: kokoro, numThreads: 4, debug: 0)

@@ -8,7 +8,8 @@ cd "$(dirname "$0")/.."
 
 DEST="MarigoldStudio/Kokoro"
 if [ -f "$DEST/model.int8.onnx" ] && [ -f "$DEST/voices.bin" ] \
-   && [ -f "$DEST/tokens.txt" ] && [ -f "$DEST/lexicon-en-us.txt" ]; then
+   && [ -f "$DEST/tokens.txt" ] && [ -f "$DEST/lexicon-en-us.txt" ] \
+   && [ -d "$DEST/espeak-ng-data" ]; then
   echo "Kokoro voice already present in $DEST."
   exit 0
 fi
@@ -24,11 +25,14 @@ tar xjf "$TMP/kokoro.tar.bz2" -C "$TMP" \
   kokoro-int8-en-v0_19/model.int8.onnx \
   kokoro-int8-en-v0_19/voices.bin \
   kokoro-int8-en-v0_19/tokens.txt \
-  kokoro-int8-en-v0_19/LICENSE
+  kokoro-int8-en-v0_19/LICENSE \
+  kokoro-int8-en-v0_19/espeak-ng-data
 cp "$TMP/kokoro-int8-en-v0_19/model.int8.onnx" "$DEST/"
 cp "$TMP/kokoro-int8-en-v0_19/voices.bin" "$DEST/"
 cp "$TMP/kokoro-int8-en-v0_19/tokens.txt" "$DEST/"
 cp "$TMP/kokoro-int8-en-v0_19/LICENSE" "$DEST/KOKORO-LICENSE.txt"
+rm -rf "$DEST/espeak-ng-data"
+cp -R "$TMP/kokoro-int8-en-v0_19/espeak-ng-data" "$DEST/"
 
 echo "Downloading pronunciation lexicon..."
 curl -fSL -o "$DEST/lexicon-en-us.txt" \
