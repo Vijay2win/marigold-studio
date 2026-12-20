@@ -78,9 +78,17 @@ private struct Scene {
                                           lineCap: .round, lineJoin: .round))
     }
 
-    private mutating func circle(_ x: Double, _ y: Double, _ r: Double) {
+    /// Fill a closed shape white first so background lines never cut
+    /// through foreground objects. This is what makes scenes read.
+    private mutating func fillWhite(_ path: Path) {
+        context.fill(path, with: .color(.white))
+    }
+
+    private mutating func circle(_ x: Double, _ y: Double, _ r: Double,
+                                 fill: Bool = false) {
         let rect = CGRect(x: w * x - w * r, y: h * y - w * r,
                           width: w * r * 2, height: w * r * 2)
+        if fill { fillWhite(Path(ellipseIn: rect)) }
         stroke(Path(ellipseIn: rect))
     }
 
@@ -121,10 +129,20 @@ private struct Scene {
     }
 
     private mutating func cloud(x: Double, y: Double, s: Double) {
-        curve([(x - s, y + s * 0.35), (x - s * 1.05, y - s * 0.1),
-               (x - s * 0.55, y - s * 0.45), (x - s * 0.1, y - s * 0.75),
-               (x + s * 0.45, y - s * 0.55), (x + s * 0.95, y - s * 0.15),
-               (x + s, y + s * 0.35), (x - s, y + s * 0.35)], close: true)
+        var p = Path()
+        p.move(to: pt(x - s, y + s * 0.4))
+        p.addArc(center: pt(x - s * 0.55, y + s * 0.1), radius: w * s * 0.42,
+                 startAngle: .degrees(160), endAngle: .degrees(300),
+                 clockwise: false)
+        p.addArc(center: pt(x - s * 0.05, y - s * 0.15), radius: w * s * 0.52,
+                 startAngle: .degrees(210), endAngle: .degrees(330),
+                 clockwise: false)
+        p.addArc(center: pt(x + s * 0.55, y + s * 0.08), radius: w * s * 0.4,
+                 startAngle: .degrees(240), endAngle: .degrees(25),
+                 clockwise: false)
+        p.addLine(to: pt(x - s, y + s * 0.4))
+        fillWhite(p)
+        stroke(p)
     }
 
     private mutating func bird(x: Double, y: Double, s: Double) {
@@ -153,20 +171,15 @@ private struct Scene {
 
     private mutating func tree(x: Double, base: Double, height: Double) {
         // trunk
-        curve([(x - 0.016, base), (x - 0.012, base - height * 0.38),
-               (x + 0.012, base - height * 0.38), (x + 0.016, base)])
-        // one puffy canopy blob
+        curve([(x - 0.02, base), (x - 0.014, base - height * 0.4),
+               (x + 0.014, base - height * 0.4), (x + 0.02, base)])
+        // one big round canopy, filled white over the background
         let cy = base - height * 0.68
         let r = height * 0.34
-        curve([(x - r, cy + r * 0.5), (x - r * 1.05, cy - r * 0.15),
-               (x - r * 0.55, cy - r * 0.75), (x, cy - r),
-               (x + r * 0.6, cy - r * 0.7), (x + r * 1.05, cy - r * 0.1),
-               (x + r, cy + r * 0.5), (x + r * 0.4, cy + r * 0.72),
-               (x - r * 0.4, cy + r * 0.72), (x - r, cy + r * 0.5)],
-              close: true)
-        circle(x - r * 0.4, cy - r * 0.2, 0.012)
-        circle(x + r * 0.35, cy + r * 0.1, 0.012)
-        circle(x + r * 0.05, cy - r * 0.5, 0.012)
+        circle(x, cy, r, fill: true)
+        circle(x - r * 0.4, cy - r * 0.15, 0.012)
+        circle(x + r * 0.35, cy + r * 0.12, 0.012)
+        circle(x + r * 0.02, cy - r * 0.45, 0.012)
     }
 
     private mutating func pine(x: Double, base: Double, height: Double) {
@@ -190,19 +203,26 @@ private struct Scene {
             in: CGRect(x: w * (x - half), y: h * (base - 0.17 * s),
                        width: w * half * 2, height: h * 0.17 * s),
             cornerSize: CGSize(width: 10, height: 10))
+        fillWhite(walls)
         stroke(walls)
-        // curved roof
-        curve([(x - half * 1.3, base - 0.17 * s),
-               (x - half * 0.6, base - 0.30 * s),
-               (x, base - 0.335 * s),
-               (x + half * 0.6, base - 0.30 * s),
-               (x + half * 1.3, base - 0.17 * s)])
-        // chimney + one smoke puff
-        curve([(x + half * 0.5, base - 0.27 * s),
-               (x + half * 0.5, base - 0.36 * s),
-               (x + half * 0.78, base - 0.36 * s),
-               (x + half * 0.78, base - 0.25 * s)])
-        circle(x + half * 0.72, base - 0.42 * s, 0.02 * s)
+        // chimney first, so the roof overlaps its base
+        var chimney = Path()
+        chimney.addRect(CGRect(x: w * (x + half * 0.42),
+                               y: h * (base - 0.34 * s),
+                               width: w * half * 0.34, height: h * 0.13 * s))
+        fillWhite(chimney)
+        stroke(chimney)
+        circle(x + half * 0.59, base - 0.385 * s, 0.018 * s)
+        // curved roof as a closed filled shape sitting on the walls
+        var roof = Path()
+        roof.move(to: pt(x - half * 1.28, base - 0.165 * s))
+        roof.addQuadCurve(to: pt(x, base - 0.325 * s),
+                          control: pt(x - half * 0.55, base - 0.29 * s))
+        roof.addQuadCurve(to: pt(x + half * 1.28, base - 0.165 * s),
+                          control: pt(x + half * 0.55, base - 0.29 * s))
+        roof.closeSubpath()
+        fillWhite(roof)
+        stroke(roof)
         // arched door
         curve([(x - 0.026 * s, base), (x - 0.026 * s, base - 0.085 * s),
                (x, base - 0.115 * s), (x + 0.026 * s, base - 0.085 * s),
@@ -270,7 +290,6 @@ private struct Scene {
         // one big flower bed arch
         curve([(0.36, 0.92), (0.37, 0.6), (0.5, 0.46), (0.63, 0.6),
                (0.64, 0.92)])
-        flower(x: 0.5, base: 0.52, s: 1.1)
         butterfly(x: 0.68, y: 0.36, s: 0.045)
         fewFlowers(base: 0.9, count: 8)
     }
@@ -287,10 +306,25 @@ private struct Scene {
               close: true)
         curve([(0.415, 0.36), (0.415, 0.55), (0.32, 0.55), (0.415, 0.36)],
               close: true)
-        // lighthouse, simple and round-topped
-        curve([(0.82, 0.68), (0.845, 0.38), (0.905, 0.38), (0.93, 0.68)])
-        curve([(0.835, 0.53), (0.915, 0.53)])
-        circle(0.875, 0.32, 0.032)
+        // lighthouse: tapered tower, stripes, lamp room, rock base
+        var tower = Path()
+        tower.move(to: pt(0.805, 0.68))
+        tower.addLine(to: pt(0.84, 0.4))
+        tower.addLine(to: pt(0.91, 0.4))
+        tower.addLine(to: pt(0.945, 0.68))
+        tower.closeSubpath()
+        fillWhite(tower)
+        stroke(tower)
+        curve([(0.828, 0.56), (0.922, 0.56)])
+        curve([(0.838, 0.47), (0.912, 0.47)])
+        var lamp = Path()
+        lamp.addRoundedRect(in: CGRect(x: w * 0.845, y: h * 0.325,
+                                       width: w * 0.06, height: h * 0.075),
+                            cornerSize: CGSize(width: 8, height: 8))
+        fillWhite(lamp)
+        stroke(lamp)
+        curve([(0.83, 0.33), (0.875, 0.27), (0.92, 0.33)])
+        curve([(0.77, 0.72), (0.83, 0.66), (0.92, 0.66), (0.98, 0.72)])
         // three gentle wave bands
         for row in 0..<3 {
             let y = 0.74 + Double(row) * 0.09
@@ -305,11 +339,15 @@ private struct Scene {
         hillBand(top: 0.62, lift: 0.05)
         tree(x: 0.12, base: 0.88, height: 0.42)
         // elephant: one smooth body, big ear, curving trunk
+        var bodyFill = Path()
+        bodyFill.addEllipse(in: CGRect(x: w * 0.355, y: h * 0.38,
+                                       width: w * 0.365, height: h * 0.385))
+        fillWhite(bodyFill)
         curve([(0.36, 0.52), (0.42, 0.4), (0.58, 0.37), (0.68, 0.44),
                (0.72, 0.56), (0.7, 0.72), (0.62, 0.76), (0.44, 0.76),
                (0.36, 0.68), (0.36, 0.52)], close: true)
-        circle(0.7, 0.52, 0.085)
-        curve([(0.66, 0.46), (0.6, 0.52), (0.62, 0.64), (0.68, 0.66)])
+        circle(0.7, 0.52, 0.085, fill: true)
+        circle(0.665, 0.54, 0.042)
         curve([(0.775, 0.56), (0.81, 0.68), (0.79, 0.8), (0.74, 0.82)])
         circle(0.715, 0.49, 0.009)
         for lx in [0.42, 0.58] {
@@ -351,8 +389,14 @@ private struct Scene {
         circle(0.15, 0.2, 0.016)
         circle(0.2, 0.26, 0.012)
         // rocket, smooth and simple
-        curve([(0.44, 0.14), (0.52, 0.3), (0.52, 0.54), (0.36, 0.54),
-               (0.36, 0.3), (0.44, 0.14)], close: true)
+        var rocketBody = Path()
+        rocketBody.move(to: pt(0.44, 0.14))
+        rocketBody.addQuadCurve(to: pt(0.52, 0.54), control: pt(0.53, 0.32))
+        rocketBody.addLine(to: pt(0.36, 0.54))
+        rocketBody.addQuadCurve(to: pt(0.44, 0.14), control: pt(0.35, 0.32))
+        rocketBody.closeSubpath()
+        fillWhite(rocketBody)
+        stroke(rocketBody)
         circle(0.44, 0.36, 0.038)
         curve([(0.37, 0.46), (0.29, 0.62), (0.37, 0.58)])
         curve([(0.51, 0.46), (0.59, 0.62), (0.51, 0.58)])
@@ -364,14 +408,14 @@ private struct Scene {
         let cx = 0.5, cy = 0.5
         circle(cx, cy, 0.045)
         for ring in 0..<3 {
-            let r = 0.1 + Double(ring) * 0.095
+            let r = 0.085 + Double(ring) * 0.075
             circle(cx, cy, r)
             let petals = 8
             for i in 0..<petals {
                 let a = Double(i) * 2 * .pi / Double(petals)
                     + Double(ring) * .pi / 8
-                circle(cx + cos(a) * (r + 0.045),
-                       cy + sin(a) * (r + 0.045) * Double(w / h), 0.04)
+                circle(cx + cos(a) * (r + 0.038),
+                       cy + sin(a) * (r + 0.038) * Double(w / h), 0.033)
             }
         }
     }
