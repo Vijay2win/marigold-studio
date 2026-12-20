@@ -195,6 +195,27 @@ final class MarigoldStudioTests: XCTestCase {
         }
     }
 
+    func testVoiceRankerPicksPremium() {
+        func candidate(_ name: String, _ quality: Int,
+                       language: String = "en-US") -> VoiceRanker.Candidate {
+            VoiceRanker.Candidate(
+                identifier: "com.apple.voice.\(name.lowercased())",
+                name: name, language: language, quality: quality)
+        }
+        // Premium beats enhanced beats compact default.
+        let voices = [candidate("Samantha", 1), candidate("Samantha", 2),
+                      candidate("Zoe", 3), candidate("Ava", 3)]
+        XCTAssertEqual(VoiceRanker.best(from: voices)?.name, "Ava")
+        // Without premium, enhanced wins; en-US beats other English.
+        XCTAssertEqual(VoiceRanker.best(from: [candidate("Samantha", 1),
+                                               candidate("Daniel", 2, language: "en-GB"),
+                                               candidate("Samantha", 2)])?.language,
+                       "en-US")
+        // Non-English never wins; empty is nil.
+        XCTAssertNil(VoiceRanker.best(from: [candidate("Kyoko", 3, language: "ja-JP")]))
+        XCTAssertNil(VoiceRanker.best(from: []))
+    }
+
     @MainActor
     func testAppStatePersistsProgress() throws {
         let dir = FileManager.default.temporaryDirectory

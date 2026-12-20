@@ -2,6 +2,43 @@ import AVFoundation
 import Foundation
 import SwiftUI
 
+/// Ranks installed English voices so the app always speaks with the
+/// most natural one available: Premium first, then Enhanced, then the
+/// compact default. Siri's own voices are not exposed to apps, so a
+/// downloaded Premium voice (Ava, Zoe) is the best an app can use.
+/// Pure value logic, unit-tested in MarigoldStudioTests.
+enum VoiceRanker {
+    struct Candidate: Equatable {
+        let identifier: String
+        let name: String
+        let language: String
+        /// AVSpeechSynthesisVoiceQuality raw value: 1 default, 2 enhanced, 3 premium.
+        let quality: Int
+    }
+
+    /// Warm, clear readers first when quality and locale tie.
+    static let preferredNames = ["Ava", "Zoe", "Samantha", "Allison",
+                                 "Susan", "Evan", "Nathan", "Tom"]
+
+    static func best(from candidates: [Candidate]) -> Candidate? {
+        candidates
+            .filter { $0.language.hasPrefix("en") }
+            .sorted { score($0) > score($1) }
+            .first
+    }
+
+    static func score(_ candidate: Candidate) -> Int {
+        var score = candidate.quality * 1000
+        if candidate.language == "en-US" { score += 100 }
+        if let index = preferredNames.firstIndex(of: candidate.name) {
+            score += (preferredNames.count - index) * 10
+        }
+        // Novelty/legacy voices (Fred, Zarvox, ...) rank last.
+        if candidate.identifier.contains("super-compact") { score -= 50 }
+        return score
+    }
+}
+
 @MainActor
 final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @Published var isMuted: Bool = UserDefaults.standard.bool(forKey: "speech.isMuted") {
@@ -16,13 +53,23 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         }
     }
     @Published private(set) var isSpeaking: Bool = false
+    /// Name/quality of the voice currently in use, for the home screen.
+    @Published private(set) var voiceName: String = ""
+    @Published private(set) var voiceQuality: Int = 1
+
+    /// True when a Premium/Enhanced voice is installed. When false the
+    /// home screen offers download instructions for a natural voice.
+    var hasNaturalVoice: Bool { voiceQuality >= 2 }
 
     private let synthesizer = AVSpeechSynthesizer()
     private var didConfigureAudioSession = false
+    private var cachedVoice: AVSpeechSynthesisVoice?
+    private var cachedVoiceCount: Int = -1
 
     override init() {
         super.init()
         synthesizer.delegate = self
+        refreshVoice()
     }
 
     func speak(_ text: String, slower: Bool = false) {
@@ -30,16 +77,19 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         guard !isMuted, !trimmed.isEmpty else { return }
 
         configureAudioSessionIfNeeded()
+        refreshVoice()  // picks up a voice downloaded since last launch
 
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
 
         let utterance = AVSpeechUtterance(string: trimmed)
-        utterance.voice = preferredVoice()
-        utterance.rate = (isSlowMode || slower) ? 0.40 : 0.48
-        utterance.pitchMultiplier = 1.04
+        utterance.voice = cachedVoice
+        utterance.rate = (isSlowMode || slower) ? 0.38 : 0.47
+        utterance.pitchMultiplier = 1.0
         utterance.postUtteranceDelay = 0.08
+        // Respect VoiceOver/Spoken Content settings when they are on.
+        utterance.prefersAssistiveTechnologySettings = true
 
         isSpeaking = true
         synthesizer.speak(utterance)
@@ -52,8 +102,29 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         isSpeaking = false
     }
 
-    private func preferredVoice() -> AVSpeechSynthesisVoice? {
-        AVSpeechSynthesisVoice(language: "en-US")
+    /// Re-scan installed voices only when the count changed (a new
+    /// voice was downloaded in Settings), then cache the best one.
+    func refreshVoice() {
+        let voices = AVSpeechSynthesisVoice.speechVoices()
+        guard voices.count != cachedVoiceCount else { return }
+        cachedVoiceCount = voices.count
+
+        let candidates = voices.map {
+            VoiceRanker.Candidate(identifier: $0.identifier,
+                                  name: $0.name,
+                                  language: $0.language,
+                                  quality: $0.quality.rawValue)
+        }
+        if let best = VoiceRanker.best(from: candidates),
+           let voice = voices.first(where: { $0.identifier == best.identifier }) {
+            cachedVoice = voice
+            voiceName = voice.name
+            voiceQuality = voice.quality.rawValue
+        } else {
+            cachedVoice = AVSpeechSynthesisVoice(language: "en-US")
+            voiceName = cachedVoice?.name ?? ""
+            voiceQuality = cachedVoice?.quality.rawValue ?? 1
+        }
     }
 
     private func configureAudioSessionIfNeeded() {

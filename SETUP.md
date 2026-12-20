@@ -109,6 +109,26 @@ After the first cable deploy, later runs can go over Wi-Fi: Xcode →
 Window → Devices and Simulators → select the iPad → **Connect via
 network**.
 
+## Get a natural reading voice (recommended, one time)
+
+The app automatically uses the best English voice installed on the
+iPad. The built-in compact voice sounds robotic; Apple's free
+**Premium** voices sound like a person reading. Apps cannot download
+voices, so do this once in iPad Settings:
+
+1. **Settings → Accessibility → Spoken Content** (older iPadOS:
+   Read & Speak) → **Voices → English**.
+2. Download **Ava (Premium)** or **Zoe (Premium)** (100–400 MB, use
+   Wi-Fi). Samantha (Enhanced) is the fallback if Premium is absent.
+3. Open Marigold Studio. It detects the new voice by itself; the home
+   screen shows "Voice: Ava (Premium)". If only the compact voice is
+   installed, the home screen shows a "Get a nicer voice" button with
+   these steps.
+
+Note: Siri's own voices are reserved for Apple's apps and cannot be
+used by third-party apps; Premium Ava/Zoe are the most natural voices
+an app can use.
+
 ## The 7-day rule (free account)
 
 Apps signed with a free Personal Team expire after **7 days** and stop

@@ -89,6 +89,7 @@ struct HomeView: View {
     @EnvironmentObject private var speech: SpeechService
     @State private var path: [StudioRoom] = []
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
+    @State private var showVoiceHelp = false
 
     private var todaysIdea: String {
         let day = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
@@ -170,8 +171,24 @@ struct HomeView: View {
                     }
                     .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
                 }
+                if speech.hasNaturalVoice {
+                    Text("Voice: \(speech.voiceName) \(speech.voiceQuality >= 3 ? "(Premium)" : "(Enhanced)")")
+                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        .foregroundStyle(StudioTheme.inkSecondary)
+                } else {
+                    Button {
+                        showVoiceHelp = true
+                    } label: {
+                        Label("Get a nicer voice", systemImage: "waveform")
+                    }
+                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.tracePlum))
+                }
             }
         }
+        .sheet(isPresented: $showVoiceHelp) {
+            VoiceHelpView()
+        }
+        .onAppear { speech.refreshVoice() }
     }
 
     private var nextMilestoneText: String {
@@ -305,4 +322,61 @@ struct HomeView: View {
     HomeView()
         .environmentObject(AppState())
         .environmentObject(SpeechService())
+}
+
+
+/// How to download a natural Premium voice. Apps cannot download
+/// voices themselves; this is a one-time iPad Settings step.
+struct VoiceHelpView: View {
+    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var speech: SpeechService
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Text("🎙️ A nicer reading voice")
+                .font(.system(.title, design: .rounded).weight(.bold))
+                .foregroundStyle(StudioTheme.inkPrimary)
+            Text("The built-in voice sounds robotic. Apple offers free Premium voices that sound like a real person reading. Download one once and this app will use it automatically.")
+                .font(.system(.title3, design: .rounded))
+                .foregroundStyle(StudioTheme.inkSecondary)
+
+            VStack(alignment: .leading, spacing: 14) {
+                step(1, "Open the iPad Settings app")
+                step(2, "Tap Accessibility, then Spoken Content (or Read & Speak)")
+                step(3, "Tap Voices, then English")
+                step(4, "Download Ava (Premium) or Zoe (Premium) — about 100-400 MB, use Wi-Fi")
+                step(5, "Come back here. The app finds the new voice by itself")
+            }
+            .padding(20)
+            .studioCard(accent: StudioTheme.tracePlum)
+
+            HStack {
+                Button("Hear the current voice") {
+                    speech.speak("Hello! I will read your stories and sentences out loud.")
+                }
+                .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
+                Spacer()
+                Button("Done") { dismiss() }
+                    .buttonStyle(StudioPillButtonStyle(background: StudioTheme.successGreen))
+            }
+        }
+        .padding(32)
+        .frame(maxWidth: 640)
+        .studioPage()
+        .onAppear { speech.refreshVoice() }
+    }
+
+    private func step(_ number: Int, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Text("\(number)")
+                .font(.system(.headline, design: .rounded).weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(StudioTheme.tracePlum))
+            Text(text)
+                .font(.system(.title3, design: .rounded))
+                .foregroundStyle(StudioTheme.inkPrimary)
+            Spacer()
+        }
+    }
 }
