@@ -8,7 +8,11 @@ struct DictationView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var speech: SpeechService
 
-    @State private var level = 1
+    /// Starts mid-level (Confident) and climbs automatically as
+    /// she finishes sentences: every 5 finished, one level up.
+    @State private var level = 3
+    @State private var finishedAtLevel = 0
+    static let sentencesPerLevelUp = 5
     @State private var index = 0
     @State private var typed = ""
     @State private var finishedCount = 0
@@ -147,7 +151,7 @@ struct DictationView: View {
                     .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.artCoral))
                 }
 
-                Text("Sentences finished this time: \(finishedCount) ⭐   Level \(level): \(DictationLibrary.levelTitles[level - 1])")
+                Text("Finished: \(finishedCount) ⭐   Level \(level) \(DictationLibrary.levelTitles[level - 1])   \(level < 5 ? "· \(Self.sentencesPerLevelUp - finishedAtLevel) more to level up! 🚀" : "· Top level! 👑")")
                     .font(.system(.headline, design: .rounded).weight(.semibold))
                     .foregroundStyle(StudioTheme.inkSecondary)
             }
@@ -187,6 +191,7 @@ struct DictationView: View {
                            accent: StudioTheme.wordLavender,
                            isSelected: level == item) {
                     level = item
+                    finishedAtLevel = 0
                     index = 0
                     resetSentence()
                     speech.speak(sentence)
@@ -246,15 +251,26 @@ struct DictationView: View {
     private func finishSentence() {
         completedCurrent = true
         finishedCount += 1
+        finishedAtLevel += 1
         appState.addStars(2)
         let message = Self.praises[praiseIndex % Self.praises.count]
         praiseIndex += 1
         praise = "🎉 " + message
         helpText = nil
         speech.speak(message + " The sentence was: " + sentence)
+        let levelingUp = finishedAtLevel >= Self.sentencesPerLevelUp && level < 5
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(3))
             praise = nil
+            if levelingUp {
+                level += 1
+                finishedAtLevel = 0
+                index = 0
+                speech.speak("LEVEL UP! You are now level \(level), \(DictationLibrary.levelTitles[level - 1])! The sentences get trickier. You can do it, Shanvi!")
+                praise = "🚀 LEVEL UP! Level \(level): \(DictationLibrary.levelTitles[level - 1])!"
+                try? await Task.sleep(for: .seconds(2.5))
+                praise = nil
+            }
             nextSentence()
         }
     }
