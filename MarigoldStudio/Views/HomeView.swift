@@ -92,7 +92,7 @@ struct HomeView: View {
 
     private var todaysIdea: String {
         let day = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
-        return ArtIdeaLibrary.prompts[day % ArtIdeaLibrary.prompts.count]
+        return ArtIdeaLibrary.prompt(at: day)
     }
 
     var body: some View {

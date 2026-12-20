@@ -106,6 +106,12 @@ enum ColoringTemplate: String, CaseIterable, Identifiable {
 }
 
 enum ArtIdeaLibrary {
+    /// Wrap-safe prompt lookup for any index (negative or past the end).
+    static func prompt(at index: Int) -> String {
+        let count = prompts.count
+        return prompts[((index % count) + count) % count]
+    }
+
     static let prompts: [String] = [
         "Paint a magical garden with your favorite colors.",
         "Paint a cozy rainy day window with soft blue raindrops.",

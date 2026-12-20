@@ -387,6 +387,25 @@ struct WavePath: Shape {
 
 // MARK: - Art Studio
 
+/// Chrome around the canvas is kept to two slim bars so painting
+/// gets nearly the whole screen. Tested in MarigoldStudioTests.
+enum ArtLayout {
+    static let topBarHeight: CGFloat = 48
+    static let toolbarHeight: CGFloat = 60
+    static let iconButtonSize: CGFloat = 46
+    static let pagePadding: CGFloat = 12
+    static let spacing: CGFloat = 8
+
+    /// Fraction of screen height left for the canvas, given the
+    /// navigation bar height the system adds above the content.
+    static func canvasHeightFraction(screenHeight: CGFloat,
+                                     navigationBarHeight: CGFloat = 56) -> CGFloat {
+        let chrome = navigationBarHeight + topBarHeight + toolbarHeight
+            + spacing * 2 + 16
+        return max(0, (screenHeight - chrome) / screenHeight)
+    }
+}
+
 struct ArtStudioView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var speech: SpeechService
@@ -401,6 +420,7 @@ struct ArtStudioView: View {
     @State private var showClearConfirm = false
     @State private var celebration: String? = nil
     @State private var canvasSize: CGSize = .zero
+    @State private var showBrushSize = false
 
     enum ToolKind: String, CaseIterable, Identifiable {
         case marker, pencil, crayon, eraser
@@ -444,16 +464,13 @@ struct ArtStudioView: View {
     }
 
     var body: some View {
-        VStack(spacing: 16) {
-            RoomHeader(emoji: "🎨", title: "Art Studio",
-                       subtitle: "Paint with your finger or Apple Pencil",
-                       accent: StudioTheme.artCoral)
-            ideaBar
-            templatePicker
+        VStack(spacing: ArtLayout.spacing) {
+            topBar
             canvasArea
             toolbar
         }
-        .padding(28)
+        .padding(.horizontal, ArtLayout.pagePadding)
+        .padding(.vertical, 8)
         .studioPage()
         .navigationTitle("Art Studio")
         .navigationBarTitleDisplayMode(.inline)
@@ -489,40 +506,66 @@ struct ArtStudioView: View {
         }
     }
 
-    private var ideaBar: some View {
-        HStack(spacing: 14) {
-            Text("💡").font(.title)
-            Text(ArtIdeaLibrary.prompts[ideaIndex % ArtIdeaLibrary.prompts.count])
-                .font(.system(.title3, design: .rounded))
-                .foregroundStyle(StudioTheme.inkPrimary)
-            Spacer()
-            SpeakButton(text: ArtIdeaLibrary.prompts[ideaIndex % ArtIdeaLibrary.prompts.count],
-                        tint: StudioTheme.hintGold)
-            Button {
-                ideaIndex += 1
-            } label: {
-                Label("New idea", systemImage: "arrow.triangle.2.circlepath")
-            }
-            .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.artCoral))
-        }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .studioCard(accent: StudioTheme.hintGold, background: StudioTheme.hintGoldSoft)
-    }
-
-    private var templatePicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
+    /// One slim line: picture menu, today's idea, hear it, new idea.
+    /// Everything else on screen belongs to the canvas.
+    private var topBar: some View {
+        HStack(spacing: 12) {
+            Menu {
                 ForEach(ColoringTemplate.allCases) { item in
-                    ChoiceChip(text: item.title, emoji: item.emoji,
-                               accent: StudioTheme.artCoral,
-                               isSelected: template == item) {
+                    Button {
                         template = item
+                    } label: {
+                        if template == item {
+                            Label(item.title, systemImage: "checkmark")
+                        } else {
+                            Text("\(item.emoji)  \(item.title)")
+                        }
                     }
                 }
+            } label: {
+                Label(template.title, systemImage: "photo.on.rectangle.angled")
+                    .font(.system(.headline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(StudioTheme.artCoral)
+                    .padding(.horizontal, 14)
+                    .frame(height: ArtLayout.topBarHeight)
+                    .background(Capsule().fill(StudioTheme.artCoralSoft))
             }
-            .padding(.vertical, 2)
+            .accessibilityLabel("Choose a picture to color. Current: \(template.title)")
+
+            Text("💡 \(ArtIdeaLibrary.prompt(at: ideaIndex))")
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(StudioTheme.inkPrimary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+
+            Spacer(minLength: 4)
+
+            iconButton("speaker.wave.2.fill", label: "Hear the idea",
+                       tint: StudioTheme.hintGold) {
+                speech.speak(ArtIdeaLibrary.prompt(at: ideaIndex))
+            }
+            iconButton("arrow.triangle.2.circlepath", label: "New idea",
+                       tint: StudioTheme.artCoral) {
+                ideaIndex += 1
+            }
         }
+        .frame(height: ArtLayout.topBarHeight)
+    }
+
+    private func iconButton(_ systemImage: String, label: String,
+                            tint: Color, isSelected: Bool = false,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(isSelected ? .white : tint)
+                .frame(width: ArtLayout.iconButtonSize,
+                       height: ArtLayout.iconButtonSize)
+                .background(Circle().fill(isSelected ? tint : tint.opacity(0.13)))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 
     private var canvasArea: some View {
@@ -549,10 +592,11 @@ struct ArtStudioView: View {
         )
     }
 
+    /// Single icon line: colors, color picker, tools, brush size,
+    /// undo/redo/clear/save. Scrolls sideways only on narrow screens.
     private var toolbar: some View {
-        VStack(spacing: 14) {
-          ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
                 ForEach(palette, id: \.self) { color in
                     Button {
                         selectedColor = color
@@ -560,7 +604,7 @@ struct ArtStudioView: View {
                     } label: {
                         Circle()
                             .fill(color)
-                            .frame(width: 44, height: 44)
+                            .frame(width: 38, height: 38)
                             .overlay(
                                 Circle().strokeBorder(
                                     selectedColor == color && toolKind != .eraser
@@ -568,56 +612,102 @@ struct ArtStudioView: View {
                                     lineWidth: selectedColor == color && toolKind != .eraser ? 3.5 : 1.5
                                 )
                             )
+                            .frame(width: ArtLayout.iconButtonSize,
+                                   height: ArtLayout.iconButtonSize)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Paint color")
+                    .accessibilityAddTraits(
+                        selectedColor == color && toolKind != .eraser ? [.isSelected] : [])
                 }
+
                 ColorPicker("", selection: $selectedColor, supportsOpacity: false)
                     .labelsHidden()
-                    .frame(width: 48)
+                    .frame(width: ArtLayout.iconButtonSize,
+                           height: ArtLayout.iconButtonSize)
                     .accessibilityLabel("Pick any color")
-                Spacer()
+
+                divider
+
                 ForEach(ToolKind.allCases) { kind in
-                    ChoiceChip(text: kind.label, accent: StudioTheme.artCoral,
+                    iconButton(kind.icon, label: kind.label,
+                               tint: StudioTheme.artCoral,
                                isSelected: toolKind == kind) {
                         toolKind = kind
+                        speech.speak(kind.label)
                     }
                 }
-            }
-          }
-          ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 18) {
-                Image(systemName: "circle.fill")
-                    .font(.system(size: 10))
-                    .foregroundStyle(StudioTheme.inkSecondary)
-                Slider(value: $brushWidth, in: 4...40)
-                    .tint(StudioTheme.artCoral)
-                    .frame(maxWidth: 320)
-                Image(systemName: "circle.fill")
-                    .font(.system(size: 26))
-                    .foregroundStyle(StudioTheme.inkSecondary)
-                Spacer()
+
                 Button {
+                    showBrushSize.toggle()
+                } label: {
+                    Circle()
+                        .fill(toolKind == .eraser ? StudioTheme.inkSecondary : selectedColor)
+                        .frame(width: min(max(brushWidth, 8), 34),
+                               height: min(max(brushWidth, 8), 34))
+                        .frame(width: ArtLayout.iconButtonSize,
+                               height: ArtLayout.iconButtonSize)
+                        .background(Circle().fill(StudioTheme.artCoral.opacity(0.13)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Brush size")
+                .popover(isPresented: $showBrushSize) {
+                    VStack(spacing: 12) {
+                        Text("Brush size")
+                            .font(.system(.headline, design: .rounded).weight(.bold))
+                        HStack(spacing: 12) {
+                            Image(systemName: "circle.fill")
+                                .font(.system(size: 8))
+                                .foregroundStyle(StudioTheme.inkSecondary)
+                            Slider(value: $brushWidth, in: 4...40)
+                                .tint(StudioTheme.artCoral)
+                                .frame(width: 240)
+                            Image(systemName: "circle.fill")
+                                .font(.system(size: 28))
+                                .foregroundStyle(StudioTheme.inkSecondary)
+                        }
+                    }
+                    .padding(20)
+                    .presentationCompactAdaptation(.popover)
+                }
+
+                divider
+
+                iconButton("arrow.uturn.backward", label: "Undo",
+                           tint: StudioTheme.bookBlue) {
                     canvasView.undoManager?.undo()
-                } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
-                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
-                Button {
+                }
+                iconButton("arrow.uturn.forward", label: "Redo",
+                           tint: StudioTheme.bookBlue) {
                     canvasView.undoManager?.redo()
-                } label: { Label("Redo", systemImage: "arrow.uturn.forward") }
-                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
-                Button {
+                }
+                iconButton("trash", label: "Clear painting",
+                           tint: StudioTheme.artCoral) {
                     showClearConfirm = true
-                } label: { Label("Clear", systemImage: "trash") }
-                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.artCoral))
+                }
+
                 Button {
                     showSaveSheet = true
-                } label: { Label("Save to Gallery", systemImage: "heart.fill") }
-                    .buttonStyle(StudioPillButtonStyle(background: StudioTheme.artCoral))
+                } label: {
+                    Label("Save", systemImage: "heart.fill")
+                        .font(.system(.headline, design: .rounded).weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 18)
+                        .frame(height: ArtLayout.iconButtonSize)
+                        .background(Capsule().fill(StudioTheme.artCoral))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Save to gallery")
             }
-          }
+            .padding(.horizontal, 4)
         }
-        .padding(18)
-        .studioCard(accent: StudioTheme.artCoral)
+        .frame(height: ArtLayout.toolbarHeight)
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .fill(StudioTheme.borderSoft)
+            .frame(width: 1.5, height: 34)
     }
 
     private func saveArtwork(title: String, caption: String) {

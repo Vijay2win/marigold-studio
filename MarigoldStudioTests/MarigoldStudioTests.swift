@@ -121,6 +121,80 @@ final class MarigoldStudioTests: XCTestCase {
         XCTAssertEqual(MathTopic.allCases.count, 9)
     }
 
+    // The canvas must own the screen: two slim bars only, in both
+    // orientations of a typical iPad (1180x820 landscape points).
+    func testArtCanvasGetsMostOfScreen() {
+        XCTAssertGreaterThan(ArtLayout.canvasHeightFraction(screenHeight: 820), 0.75)
+        XCTAssertGreaterThan(ArtLayout.canvasHeightFraction(screenHeight: 1180), 0.82)
+        XCTAssertLessThanOrEqual(ArtLayout.topBarHeight, 52)
+        XCTAssertLessThanOrEqual(ArtLayout.toolbarHeight, 64)
+        XCTAssertGreaterThanOrEqual(ArtLayout.iconButtonSize, 44)
+    }
+
+    func testArtToolsAndPalette() {
+        XCTAssertEqual(ArtStudioView.ToolKind.allCases.count, 4)
+        for kind in ArtStudioView.ToolKind.allCases {
+            XCTAssertFalse(kind.label.isEmpty)
+            XCTAssertFalse(kind.icon.isEmpty)
+        }
+    }
+
+    func testArtIdeaPromptWraps() {
+        let count = ArtIdeaLibrary.prompts.count
+        XCTAssertEqual(ArtIdeaLibrary.prompt(at: 0), ArtIdeaLibrary.prompts[0])
+        XCTAssertEqual(ArtIdeaLibrary.prompt(at: count), ArtIdeaLibrary.prompts[0])
+        XCTAssertEqual(ArtIdeaLibrary.prompt(at: -1), ArtIdeaLibrary.prompts[count - 1])
+        XCTAssertEqual(ArtIdeaLibrary.prompt(at: count * 3 + 2),
+                       ArtIdeaLibrary.prompts[2])
+    }
+
+    func testBrainGamesDataIsValid() {
+        for theme in MemoryMatchView.themes {
+            XCTAssertEqual(theme.pairs.count, 6, theme.id)
+            XCTAssertEqual(Set(theme.pairs.map { $0.1 }).count, 6,
+                           "\(theme.id): duplicate words")
+            XCTAssertEqual(Set(theme.pairs.map { $0.0 }).count, 6,
+                           "\(theme.id): duplicate pictures")
+        }
+        for set in SortingGameView.sets {
+            XCTAssertEqual(set.categories.count, 2, set.id)
+            let names = Set(set.categories.map { $0.0 })
+            for item in set.items {
+                XCTAssertTrue(names.contains(item.2),
+                              "\(set.id): \(item.1) sorts into unknown \(item.2)")
+            }
+            // Both baskets get used, roughly evenly.
+            for name in names {
+                XCTAssertGreaterThanOrEqual(
+                    set.items.filter { $0.2 == name }.count, 3, set.id)
+            }
+        }
+    }
+
+    func testTraceWordsAreClean() {
+        XCTAssertEqual(Set(TraceView.traceWords).count, TraceView.traceWords.count)
+        for word in TraceView.traceWords {
+            XCTAssertEqual(word, word.lowercased())
+            XCTAssertTrue(word.allSatisfy { $0.isLetter }, word)
+            XCTAssertLessThanOrEqual(word.count, 8, word)
+        }
+    }
+
+    func testRoomsAreDistinct() {
+        XCTAssertEqual(StudioRoom.allCases.count, 9)
+        XCTAssertEqual(Set(StudioRoom.allCases.map { $0.title }).count, 9)
+        XCTAssertEqual(Set(StudioRoom.allCases.map { $0.emoji }).count, 9)
+        for room in StudioRoom.allCases {
+            XCTAssertFalse(room.subtitle.isEmpty, room.title)
+        }
+    }
+
+    func testCaptionStartersEndWithSpace() {
+        for starter in ArtIdeaLibrary.captionStarters {
+            XCTAssertTrue(starter.hasSuffix(" "), starter)
+        }
+    }
+
     @MainActor
     func testAppStatePersistsProgress() throws {
         let dir = FileManager.default.temporaryDirectory
