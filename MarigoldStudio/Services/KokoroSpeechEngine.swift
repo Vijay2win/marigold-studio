@@ -126,7 +126,7 @@ final class KokoroSpeechEngine {
             }
             var genConfig = SherpaOnnxGenerationConfigSwift()
             genConfig.sid = Self.speakerId
-            genConfig.speed = slower ? 0.82 : 1.0
+            genConfig.speed = slower ? 0.95 : 1.15
             genConfig.silenceScale = 0.2
             let audio = engine.generateWithConfig(
                 text: spoken, config: genConfig, callback: nil, arg: nil)
