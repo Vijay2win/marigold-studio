@@ -11,6 +11,16 @@ struct PaintingCanvas: UIViewRepresentable {
     /// zooms and pans together with the paint.
     var backgroundImage: UIImage? = nil
     var zoomable: Bool = true
+    var onDrawingChanged: (() -> Void)? = nil
+
+    final class Coordinator: NSObject, PKCanvasViewDelegate {
+        var onDrawingChanged: (() -> Void)?
+        func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
+            onDrawingChanged?()
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> PKCanvasView {
         canvasView.drawingPolicy = .anyInput
@@ -33,11 +43,14 @@ struct PaintingCanvas: UIViewRepresentable {
         imageView.contentMode = .scaleAspectFit
         imageView.isUserInteractionEnabled = false
         canvasView.insertSubview(imageView, at: 0)
+        context.coordinator.onDrawingChanged = onDrawingChanged
+        canvasView.delegate = context.coordinator
         return canvasView
     }
 
     func updateUIView(_ uiView: PKCanvasView, context: Context) {
         uiView.tool = tool
+        context.coordinator.onDrawingChanged = onDrawingChanged
         if uiView.bounds.size != .zero, uiView.zoomScale == 1 {
             uiView.contentSize = uiView.bounds.size
         }

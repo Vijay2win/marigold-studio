@@ -244,6 +244,8 @@ final class MarigoldStudioTests: XCTestCase {
                                         sentence)
         }
         XCTAssertGreaterThanOrEqual(TraceView.traceWords.count, 40)
+        XCTAssertGreaterThanOrEqual(TraceView.praises.count, 12)
+        XCTAssertEqual(Set(TraceView.praises).count, TraceView.praises.count)
     }
 
     @MainActor
