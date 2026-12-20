@@ -443,12 +443,18 @@ private struct Scene {
     }
 
     private mutating func animals() {
-        switch variant % 6 {
+        switch variant % 12 {
         case 1: tigerFace(); return
         case 2: owl(); return
         case 3: sheep(); return
         case 4: fox(); return
         case 5: peacock(); return
+        case 6: cat(); return
+        case 7: unicorn(); return
+        case 8: panda(); return
+        case 9: penguin(); return
+        case 10: turtle(); return
+        case 11: mermaid(); return
         default: break
         }
         sun(x: 0.86, y: 0.16, r: 0.05)
@@ -644,6 +650,233 @@ private struct Scene {
         curve([(0.52, 0.82), (0.52, 0.9)])
         grassTufts(base: 0.92, count: 10)
         fewFlowers(base: 0.91, count: 6)
+    }
+
+    private mutating func cat() {
+        sun(x: 0.88, y: 0.14, r: 0.045)
+        // tail curling up
+        curve([(0.66, 0.78), (0.82, 0.72), (0.84, 0.5), (0.76, 0.42)])
+        curve([(0.62, 0.82), (0.76, 0.76), (0.78, 0.56)])
+        // body + head
+        var body = Path()
+        body.addEllipse(in: CGRect(x: w * 0.34, y: h * 0.52,
+                                   width: w * 0.32, height: h * 0.36))
+        fillWhite(body); stroke(body)
+        curve([(0.37, 0.36), (0.35, 0.18), (0.46, 0.27)], close: true)
+        curve([(0.63, 0.36), (0.65, 0.18), (0.54, 0.27)], close: true)
+        circle(0.5, 0.4, 0.115, fill: true)
+        circle(0.46, 0.39, 0.02); circle(0.54, 0.39, 0.02)
+        circle(0.46, 0.39, 0.008); circle(0.54, 0.39, 0.008)
+        curve([(0.485, 0.45), (0.515, 0.45), (0.5, 0.475), (0.485, 0.45)],
+              close: true)
+        curve([(0.5, 0.475), (0.5, 0.5)])
+        curve([(0.5, 0.5), (0.47, 0.525), (0.445, 0.51)])
+        curve([(0.5, 0.5), (0.53, 0.525), (0.555, 0.51)])
+        for side in [-1.0, 1.0] {
+            for i in 0..<3 {
+                let y = 0.45 + Double(i) * 0.035
+                curve([(0.5 + side * 0.06, y), (0.5 + side * 0.16, y - 0.015)])
+            }
+        }
+        // stripes + paws + collar bell
+        for sx in [0.42, 0.5, 0.58] {
+            curve([(sx, 0.56), (sx, 0.63)])
+        }
+        circle(0.5, 0.545, 0.02)
+        curve([(0.4, 0.88), (0.4, 0.8), (0.47, 0.8), (0.47, 0.88)])
+        curve([(0.53, 0.88), (0.53, 0.8), (0.6, 0.8), (0.6, 0.88)])
+        grassTufts(base: 0.92, count: 8)
+        fewFlowers(base: 0.91, count: 5)
+    }
+
+    private mutating func unicorn() {
+        cloud(x: 0.2, y: 0.14, s: 0.07)
+        // rainbow arcs behind
+        for i in 0..<4 {
+            let r = 0.3 + Double(i) * 0.055
+            var arc = Path()
+            arc.addArc(center: pt(0.5, 0.88), radius: w * r,
+                       startAngle: .degrees(180), endAngle: .degrees(0),
+                       clockwise: false)
+            stroke(arc)
+        }
+        // head profile-ish front, horn, mane waves
+        curve([(0.44, 0.3), (0.5, 0.08), (0.56, 0.3)], close: true)
+        curve([(0.47, 0.22), (0.53, 0.22)])
+        curve([(0.485, 0.15), (0.515, 0.15)])
+        var head = Path()
+        head.addEllipse(in: CGRect(x: w * 0.37, y: h * 0.28,
+                                   width: w * 0.26, height: h * 0.42))
+        fillWhite(head); stroke(head)
+        curve([(0.39, 0.34), (0.34, 0.18), (0.44, 0.27)], close: true)
+        curve([(0.61, 0.34), (0.66, 0.18), (0.56, 0.27)], close: true)
+        // flowing mane both sides
+        for side in [-1.0, 1.0] {
+            curve([(0.5 + side * 0.11, 0.32), (0.5 + side * 0.2, 0.45),
+                   (0.5 + side * 0.14, 0.58), (0.5 + side * 0.21, 0.72),
+                   (0.5 + side * 0.13, 0.84)])
+            curve([(0.5 + side * 0.08, 0.36), (0.5 + side * 0.15, 0.5),
+                   (0.5 + side * 0.1, 0.64), (0.5 + side * 0.16, 0.78)])
+        }
+        circle(0.455, 0.46, 0.022); circle(0.545, 0.46, 0.022)
+        circle(0.455, 0.46, 0.009); circle(0.545, 0.46, 0.009)
+        circle(0.47, 0.62, 0.011); circle(0.53, 0.62, 0.011)
+        curve([(0.46, 0.68), (0.5, 0.71), (0.54, 0.68)])
+        // stars
+        for (sx, sy) in [(0.18, 0.4), (0.82, 0.38), (0.24, 0.66), (0.78, 0.64)] {
+            curve([(sx, sy - 0.035), (sx + 0.012, sy - 0.012),
+                   (sx + 0.035, sy), (sx + 0.012, sy + 0.012),
+                   (sx, sy + 0.035), (sx - 0.012, sy + 0.012),
+                   (sx - 0.035, sy), (sx - 0.012, sy - 0.012),
+                   (sx, sy - 0.035)], close: true)
+        }
+    }
+
+    private mutating func panda() {
+        cloud(x: 0.82, y: 0.13, s: 0.07)
+        // bamboo stalks
+        for bx in [0.12, 0.2, 0.82, 0.9] {
+            curve([(bx, 0.95), (bx, 0.2)])
+            curve([(bx + 0.035, 0.95), (bx + 0.035, 0.2)])
+            for by in [0.35, 0.55, 0.75] {
+                curve([(bx, by), (bx + 0.035, by)])
+            }
+            curve([(bx + 0.017, 0.24), (bx - 0.05, 0.16)])
+            curve([(bx + 0.017, 0.3), (bx + 0.08, 0.22)])
+        }
+        circle(0.36, 0.26, 0.07, fill: true)
+        circle(0.64, 0.26, 0.07, fill: true)
+        circle(0.5, 0.44, 0.17, fill: true)
+        // eye patches
+        var patchL = Path()
+        patchL.addEllipse(in: CGRect(x: w * 0.405, y: h * 0.37,
+                                     width: w * 0.07, height: h * 0.11))
+        stroke(patchL)
+        var patchR = Path()
+        patchR.addEllipse(in: CGRect(x: w * 0.525, y: h * 0.37,
+                                     width: w * 0.07, height: h * 0.11))
+        stroke(patchR)
+        circle(0.44, 0.425, 0.014); circle(0.56, 0.425, 0.014)
+        curve([(0.475, 0.52), (0.525, 0.52), (0.5, 0.56), (0.475, 0.52)],
+              close: true)
+        curve([(0.5, 0.56), (0.5, 0.59)])
+        curve([(0.5, 0.59), (0.465, 0.62), (0.44, 0.6)])
+        curve([(0.5, 0.59), (0.535, 0.62), (0.56, 0.6)])
+        // body + arms holding bamboo
+        var body = Path()
+        body.addEllipse(in: CGRect(x: w * 0.36, y: h * 0.6,
+                                   width: w * 0.28, height: h * 0.32))
+        fillWhite(body); stroke(body)
+        circle(0.5, 0.76, 0.085)
+        curve([(0.38, 0.66), (0.3, 0.78), (0.36, 0.84)])
+        curve([(0.62, 0.66), (0.7, 0.78), (0.64, 0.84)])
+        grassTufts(base: 0.94, count: 8)
+    }
+
+    private mutating func penguin() {
+        circle(0.86, 0.15, 0.05)
+        // snow hills + flakes
+        hillBand(top: 0.8, lift: 0.04)
+        for _ in 0..<12 {
+            let x = rng.range(0.05, 0.95), y = rng.range(0.06, 0.6)
+            curve([(x - 0.018, y), (x + 0.018, y)])
+            curve([(x, y - 0.018), (x, y + 0.018)])
+        }
+        // body, belly, flippers, feet, scarf
+        var body = Path()
+        body.addEllipse(in: CGRect(x: w * 0.36, y: h * 0.18,
+                                   width: w * 0.28, height: h * 0.66))
+        fillWhite(body); stroke(body)
+        var belly = Path()
+        belly.addEllipse(in: CGRect(x: w * 0.415, y: h * 0.4,
+                                    width: w * 0.17, height: h * 0.42))
+        stroke(belly)
+        curve([(0.37, 0.42), (0.28, 0.6), (0.35, 0.68)])
+        curve([(0.63, 0.42), (0.72, 0.6), (0.65, 0.68)])
+        circle(0.46, 0.32, 0.02); circle(0.54, 0.32, 0.02)
+        circle(0.46, 0.32, 0.008); circle(0.54, 0.32, 0.008)
+        curve([(0.47, 0.37), (0.53, 0.37), (0.5, 0.41), (0.47, 0.37)],
+              close: true)
+        curve([(0.4, 0.44), (0.5, 0.47), (0.6, 0.44)])
+        curve([(0.4, 0.48), (0.5, 0.51), (0.6, 0.48)])
+        curve([(0.56, 0.47), (0.58, 0.6), (0.63, 0.6), (0.61, 0.46)])
+        curve([(0.42, 0.86), (0.38, 0.9), (0.47, 0.9), (0.46, 0.86)])
+        curve([(0.54, 0.86), (0.53, 0.9), (0.62, 0.9), (0.58, 0.86)])
+    }
+
+    private mutating func turtle() {
+        sun(x: 0.13, y: 0.15, r: 0.048)
+        // underwater plants + bubbles
+        for px in [0.1, 0.18, 0.86, 0.93] {
+            curve([(px, 0.95), (px - 0.03, 0.78), (px + 0.02, 0.62)])
+            curve([(px + 0.03, 0.95), (px, 0.8), (px + 0.05, 0.66)])
+        }
+        for (bx, by, br) in [(0.78, 0.3, 0.025), (0.84, 0.2, 0.018),
+                             (0.2, 0.32, 0.02), (0.26, 0.22, 0.014)] {
+            circle(bx, by, br)
+        }
+        // shell with pattern
+        var shell = Path()
+        shell.addEllipse(in: CGRect(x: w * 0.28, y: h * 0.34,
+                                    width: w * 0.44, height: h * 0.4))
+        fillWhite(shell); stroke(shell)
+        circle(0.5, 0.54, 0.085)
+        for (cx, cy) in [(0.38, 0.46), (0.62, 0.46), (0.38, 0.63),
+                         (0.62, 0.63), (0.5, 0.4), (0.5, 0.68)] {
+            circle(cx, cy, 0.045)
+        }
+        // head + flippers
+        circle(0.78, 0.48, 0.065, fill: true)
+        circle(0.8, 0.46, 0.011)
+        curve([(0.79, 0.52), (0.82, 0.54), (0.845, 0.51)])
+        curve([(0.36, 0.72), (0.28, 0.84), (0.4, 0.86)])
+        curve([(0.64, 0.72), (0.6, 0.86), (0.72, 0.84)])
+        curve([(0.3, 0.44), (0.2, 0.38), (0.24, 0.52)])
+        // little fish
+        for (fx, fy) in [(0.16, 0.55), (0.86, 0.68)] {
+            curve([(fx - 0.04, fy), (fx, fy - 0.03), (fx + 0.04, fy),
+                   (fx, fy + 0.03), (fx - 0.04, fy)], close: true)
+            circle(fx - 0.018, fy - 0.005, 0.005)
+        }
+    }
+
+    private mutating func mermaid() {
+        // bubbles + seaweed + shells
+        for (bx, by, br) in [(0.2, 0.25, 0.028), (0.27, 0.15, 0.018),
+                             (0.8, 0.3, 0.024), (0.86, 0.18, 0.016)] {
+            circle(bx, by, br)
+        }
+        for px in [0.1, 0.88] {
+            curve([(px, 0.95), (px - 0.03, 0.76), (px + 0.02, 0.58)])
+            curve([(px + 0.035, 0.95), (px, 0.78), (px + 0.05, 0.62)])
+        }
+        // hair waves
+        curve([(0.42, 0.3), (0.34, 0.42), (0.4, 0.54), (0.35, 0.66)])
+        curve([(0.58, 0.3), (0.66, 0.42), (0.6, 0.54), (0.65, 0.66)])
+        circle(0.5, 0.32, 0.085, fill: true)
+        circle(0.472, 0.31, 0.013); circle(0.528, 0.31, 0.013)
+        curve([(0.475, 0.37), (0.5, 0.395), (0.525, 0.37)])
+        // starfish hair clip
+        curve([(0.565, 0.22), (0.577, 0.245), (0.6, 0.245), (0.583, 0.26),
+               (0.59, 0.285), (0.565, 0.27), (0.54, 0.285), (0.547, 0.26),
+               (0.53, 0.245), (0.553, 0.245), (0.565, 0.22)], close: true)
+        // body + arms
+        curve([(0.46, 0.42), (0.45, 0.58), (0.55, 0.58), (0.54, 0.42)])
+        curve([(0.46, 0.46), (0.36, 0.56), (0.33, 0.5)])
+        curve([(0.54, 0.46), (0.64, 0.56), (0.67, 0.5)])
+        // tail with scale scallops + fin
+        curve([(0.45, 0.58), (0.44, 0.74), (0.52, 0.84), (0.62, 0.8)])
+        curve([(0.55, 0.58), (0.58, 0.72), (0.66, 0.78)])
+        for row in 0..<3 {
+            for col in 0..<2 {
+                let x = 0.485 + Double(col) * 0.055 + Double(row) * 0.02
+                let y = 0.63 + Double(row) * 0.07
+                curve([(x - 0.026, y), (x, y + 0.032), (x + 0.026, y)])
+            }
+        }
+        curve([(0.62, 0.8), (0.74, 0.72), (0.72, 0.86), (0.8, 0.9),
+               (0.66, 0.9), (0.62, 0.8)], close: true)
+        fewFlowers(base: 0.94, count: 4)
     }
 
     private mutating func city() {
