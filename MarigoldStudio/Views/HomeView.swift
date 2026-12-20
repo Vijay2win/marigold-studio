@@ -322,7 +322,7 @@ struct SettingsView: View {
                     }
                     settingRow(emoji: "🎙️", title: "Reading voice",
                                subtitle: speech.hasKokoroVoice
-                                   ? "Kokoro neural voice (packaged in the app)"
+                                   ? "Kokoro neural voice (\(speech.kokoroStatus))"
                                    : (speech.hasNaturalVoice
                                       ? "\(speech.voiceName) \(speech.voiceQuality >= 3 ? "(Premium)" : "(Enhanced)")"
                                       : "Built-in voice (robotic)")) {

@@ -68,6 +68,7 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     private var kokoroFailed = false
     /// True when the packaged Kokoro neural voice is in the bundle.
     var hasKokoroVoice: Bool { kokoro.isAvailable }
+    var kokoroStatus: String { kokoro.status }
     private var didConfigureAudioSession = false
     private var cachedVoice: AVSpeechSynthesisVoice?
     private var cachedVoiceCount: Int = -1

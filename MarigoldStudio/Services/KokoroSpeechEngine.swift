@@ -24,6 +24,9 @@ final class KokoroSpeechEngine {
 
     var isAvailable: Bool { Self.modelPaths() != nil }
 
+    /// Human-readable load status for Settings diagnostics.
+    private(set) var status = "not tried yet"
+
     private func nextGeneration() -> Int {
         lock.lock(); defer { lock.unlock() }
         generation += 1
@@ -52,7 +55,12 @@ final class KokoroSpeechEngine {
 
     private func loadIfNeeded() -> SherpaOnnxOfflineTtsWrapper? {
         if let tts { return tts }
-        guard let paths = Self.modelPaths() else { return nil }
+        guard let paths = Self.modelPaths() else {
+            status = "model files not found in bundle"
+            NSLog("Kokoro: %@", status)
+            return nil
+        }
+        NSLog("Kokoro: loading model %@", paths.model)
         let kokoro = sherpaOnnxOfflineTtsKokoroModelConfig(
             model: paths.model,
             voices: paths.voices,
@@ -64,7 +72,13 @@ final class KokoroSpeechEngine {
         let engine = SherpaOnnxOfflineTtsWrapper(config: &config)
         // A nil C handle means the model failed to load; treating
         // that as success would crash on the first generate call.
-        guard engine.tts != nil else { return nil }
+        guard engine.tts != nil else {
+            status = "engine failed to load model"
+            NSLog("Kokoro: %@", status)
+            return nil
+        }
+        status = "loaded"
+        NSLog("Kokoro: loaded")
         tts = engine
         return engine
     }
@@ -99,6 +113,8 @@ final class KokoroSpeechEngine {
             let audio = engine.generateWithConfig(
                 text: spoken, config: genConfig, callback: nil, arg: nil)
             guard audio.audio != nil else {
+                self.status = "generation returned no audio"
+                NSLog("Kokoro: %@", self.status)
                 DispatchQueue.main.async {
                     if self.isCurrent(token) { onFinish(false) }
                 }
