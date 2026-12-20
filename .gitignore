@@ -4,3 +4,4 @@ DerivedData/
 .DS_Store
 MarigoldStudio/Info.plist
 MarigoldStudio/Kokoro/
+Vendor/SherpaOnnx/Frameworks/

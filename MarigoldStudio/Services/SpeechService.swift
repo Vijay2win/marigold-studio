@@ -63,6 +63,9 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
 
     private let synthesizer = AVSpeechSynthesizer()
     private let kokoro = KokoroSpeechEngine()
+    /// Set when Kokoro generation fails once, so later speech goes
+    /// straight to the Apple voice instead of retrying silently.
+    private var kokoroFailed = false
     /// True when the packaged Kokoro neural voice is in the bundle.
     var hasKokoroVoice: Bool { kokoro.isAvailable }
     private var didConfigureAudioSession = false
@@ -81,9 +84,19 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
 
         configureAudioSessionIfNeeded()
 
-        // Packaged Kokoro neural voice first; Apple voice fallback.
-        if kokoro.speak(trimmed, slower: isSlowMode || slower,
-                        onFinish: { [weak self] in self?.isSpeaking = false }) {
+        // Packaged Kokoro neural voice first; Apple voice fallback,
+        // including when Kokoro is packaged but generation fails.
+        if !kokoroFailed,
+           kokoro.speak(trimmed, slower: isSlowMode || slower,
+                        onFinish: { [weak self] success in
+                            guard let self else { return }
+                            if success {
+                                self.isSpeaking = false
+                            } else {
+                                self.kokoroFailed = true
+                                self.speakWithAppleVoice(trimmed, slower: slower)
+                            }
+                        }) {
             if synthesizer.isSpeaking {
                 synthesizer.stopSpeaking(at: .immediate)
             }
@@ -93,6 +106,11 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             return
         }
 
+        speakWithAppleVoice(trimmed, slower: slower)
+    }
+
+    private func speakWithAppleVoice(_ trimmed: String, slower: Bool) {
+        guard !isMuted else { isSpeaking = false; return }
         refreshVoice()  // picks up a voice downloaded since last launch
 
         if synthesizer.isSpeaking {

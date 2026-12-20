@@ -30,6 +30,7 @@ if ! git pull --ff-only; then
 fi
 
 # 2b. Make sure the packaged Kokoro voice model is present.
+./scripts/fetch-engine.sh || echo "!! Engine download failed."
 ./scripts/fetch-voice.sh || echo "!! Voice download failed; app will use the Apple voice."
 
 # 3. Regenerate the project so new files are included.

@@ -300,6 +300,52 @@ final class MarigoldStudioTests: XCTestCase {
         XCTAssertEqual(Set(TraceView.praises).count, TraceView.praises.count)
     }
 
+    func testKokoroNormalizationSpeaksNumbersAndSymbols() {
+        // The Kokoro lexicon has no digit or symbol entries, so
+        // anything numeric must be spelled out or it is skipped.
+        let normalize = KokoroSpeechEngine.normalizedForSpeech
+        XCTAssertEqual(normalize("What is 12 plus 7?"),
+                       "What is twelve plus seven?")
+        XCTAssertEqual(normalize("The answer is 105!"),
+                       "The answer is one hundred five!")
+        XCTAssertEqual(normalize("Level 3 has 4 groups."),
+                       "Level three has four groups.")
+        XCTAssertEqual(normalize("What is 3 over 4 plus 1 over 4?"),
+                       "What is three over four plus one over four?")
+        XCTAssertEqual(normalize("Add the dollars ($5 + $3 = $8) and "
+                                 + "the cents (50¢ + 25¢ = 75¢)."),
+                       "Add the dollars (five dollars plus three dollars "
+                       + "equals eight dollars) and the cents (fifty cents "
+                       + "plus twenty five cents equals seventy five cents).")
+        XCTAssertEqual(normalize("The total is $5.50. You can type 5.50."),
+                       "The total is five dollars and fifty cents. "
+                       + "You can type five point five zero.")
+        XCTAssertEqual(normalize("The clock shows 7 05. "
+                                 + "How many minutes past 7 is it?"),
+The clock shows seven oh five. 
+                       + "How many minutes past seven is it?")
+        XCTAssertEqual(normalize("Find the next number: 3, 6, 9, 12."),
+                       "Find the next number: three, six, nine, twelve.")
+        XCTAssertEqual(normalize("🔥 3 in a row! On fire!"),
+                       "three in a row! On fire!")
+        XCTAssertEqual(normalize("Hippity hooray! You finished it!"),
+                       "hip hooray! You finished it!")
+        // No digits or symbols may survive normalization.
+        for sample in ["What is 48 divided by 6?", "$12.75 and 15%",
+                       "3/4 + 1/4 = 1", "7:30 or 7:00?"] {
+            let spoken = normalize(sample)
+            XCTAssertFalse(spoken.contains(where: { $0.isNumber }), spoken)
+            XCTAssertFalse(spoken.contains("$"), spoken)
+            XCTAssertFalse(spoken.contains("%"), spoken)
+        }
+        XCTAssertEqual(KokoroSpeechEngine.numberWords(0), "zero")
+        XCTAssertEqual(KokoroSpeechEngine.numberWords(21), "twenty one")
+        XCTAssertEqual(KokoroSpeechEngine.numberWords(340),
+                       "three hundred forty")
+        XCTAssertEqual(KokoroSpeechEngine.ordinalWords(1), "first")
+        XCTAssertEqual(KokoroSpeechEngine.ordinalWords(23), "twenty third")
+    }
+
     @MainActor
     func testAppStatePersistsProgress() throws {
         let dir = FileManager.default.temporaryDirectory

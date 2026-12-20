@@ -6,16 +6,34 @@ import Foundation
 /// (fetched by scripts/fetch-voice.sh, not stored in git).
 /// If anything is missing or fails, SpeechService falls back to
 /// the Apple voice, so speech never breaks.
+///
+/// The lexicon frontend silently skips anything it has no entry
+/// for, and it has no entries for digits or symbols. Every string
+/// therefore goes through `normalizedForSpeech` first, which
+/// spells numbers out, turns symbols into words, drops emoji, and
+/// respells the handful of app words missing from the lexicon.
 final class KokoroSpeechEngine {
     private var tts: SherpaOnnxOfflineTtsWrapper?
     private var player: AVAudioPlayer?
     private let queue = DispatchQueue(label: "kokoro.tts", qos: .userInitiated)
+    private let lock = NSLock()
     private var generation = 0
 
     /// Warm female reader (af_heart in Kokoro en-v0_19 voice list).
     static let speakerId = 3
 
     var isAvailable: Bool { Self.modelPaths() != nil }
+
+    private func nextGeneration() -> Int {
+        lock.lock(); defer { lock.unlock() }
+        generation += 1
+        return generation
+    }
+
+    private func isCurrent(_ token: Int) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return token == generation
+    }
 
     private static func modelPaths() -> (model: String, voices: String,
                                          tokens: String, lexicon: String)? {
@@ -44,22 +62,34 @@ final class KokoroSpeechEngine {
             kokoro: kokoro, numThreads: 4, debug: 0)
         var config = sherpaOnnxOfflineTtsConfig(model: modelConfig)
         let engine = SherpaOnnxOfflineTtsWrapper(config: &config)
+        // A nil C handle means the model failed to load; treating
+        // that as success would crash on the first generate call.
+        guard engine.tts != nil else { return nil }
         tts = engine
         return engine
     }
 
     /// Speak with Kokoro. Returns false when the model is not
     /// packaged, so the caller can use the Apple voice instead.
+    /// `onFinish` reports false when generation failed, so the
+    /// caller can still fall back instead of staying silent.
     @discardableResult
     func speak(_ text: String, slower: Bool,
-               onFinish: @escaping () -> Void) -> Bool {
+               onFinish: @escaping (Bool) -> Void) -> Bool {
         guard isAvailable else { return false }
-        generation += 1
-        let token = generation
+        let token = nextGeneration()
         player?.stop()
+        let spoken = Self.normalizedForSpeech(text)
         queue.async { [weak self] in
-            guard let self, let engine = self.loadIfNeeded() else {
-                DispatchQueue.main.async { onFinish() }
+            guard let self else { return }
+            // Superseded while queued behind an earlier sentence:
+            // skip the synthesis entirely so the newest request
+            // is not stuck waiting for speech nobody will hear.
+            guard self.isCurrent(token) else { return }
+            guard let engine = self.loadIfNeeded() else {
+                DispatchQueue.main.async {
+                    if self.isCurrent(token) { onFinish(false) }
+                }
                 return
             }
             var genConfig = SherpaOnnxGenerationConfigSwift()
@@ -67,25 +97,33 @@ final class KokoroSpeechEngine {
             genConfig.speed = slower ? 0.82 : 1.0
             genConfig.silenceScale = 0.2
             let audio = engine.generateWithConfig(
-                text: text, config: genConfig, callback: nil, arg: nil)
+                text: spoken, config: genConfig, callback: nil, arg: nil)
+            guard audio.audio != nil else {
+                DispatchQueue.main.async {
+                    if self.isCurrent(token) { onFinish(false) }
+                }
+                return
+            }
             let samples = audio.samples
             let sampleRate = Int(audio.sampleRate)
             guard !samples.isEmpty, sampleRate > 0 else {
-                DispatchQueue.main.async { onFinish() }
+                DispatchQueue.main.async {
+                    if self.isCurrent(token) { onFinish(false) }
+                }
                 return
             }
             let wav = Self.wavData(samples: samples, sampleRate: sampleRate)
             DispatchQueue.main.async {
-                guard token == self.generation else { return }
+                guard self.isCurrent(token) else { return }
                 do {
                     self.player = try AVAudioPlayer(data: wav)
                     self.player?.play()
                     let duration = self.player?.duration ?? 0
                     DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.1) {
-                        if token == self.generation { onFinish() }
+                        if self.isCurrent(token) { onFinish(true) }
                     }
                 } catch {
-                    onFinish()
+                    onFinish(false)
                 }
             }
         }
@@ -93,8 +131,195 @@ final class KokoroSpeechEngine {
     }
 
     func stop() {
-        generation += 1
+        _ = nextGeneration()
         player?.stop()
+    }
+
+    // MARK: - Text normalization for the lexicon frontend
+
+    /// App words with no lexicon entry, respelled with words that
+    /// do have entries so they are spoken instead of skipped.
+    static let respellings: [(String, String)] = [
+        ("shanvi", "Shan vee"),
+        ("hippity", "hip"),
+        ("treehouse", "tree house"),
+        ("seahorse", "sea horse"),
+        ("pufferfish", "puffer fish"),
+        ("sandcastle", "sand castle"),
+        ("icecream", "ice cream"),
+        ("toadstool", "toad stool"),
+        ("smoothie", "smooth ee"),
+        ("sauropod", "sore oh pod"),
+        ("sauropods", "sore oh pods"),
+        ("clickety", "click et ee"),
+        ("priya", "Pree ya"),
+        ("ella", "Ell uh"),
+    ]
+
+    static func normalizedForSpeech(_ text: String) -> String {
+        var result = text.replacingOccurrences(of: "\u{2019}", with: "'")
+
+        for (word, spoken) in respellings {
+            result = replace(pattern: "\\b\(word)\\b", in: result) { _ in spoken }
+        }
+        // Money: $5, $5.50, $5.5
+        result = replace(pattern: "\\$(\\d+)(?:\\.(\\d{1,2}))?", in: result) { groups in
+            let dollars = Int(groups[1]) ?? 0
+            var spoken = numberWords(dollars) + (dollars == 1 ? " dollar" : " dollars")
+            let centsText = groups[2]
+            if !centsText.isEmpty {
+                let cents = (Int(centsText) ?? 0) * (centsText.count == 1 ? 10 : 1)
+                if cents > 0 {
+                    spoken += " and " + numberWords(cents)
+                        + (cents == 1 ? " cent" : " cents")
+                }
+            }
+            return spoken
+        }
+        // Cents: 50¢
+        result = replace(pattern: "(\\d+)\\s*¢", in: result) { groups in
+            let cents = Int(groups[1]) ?? 0
+            return numberWords(cents) + (cents == 1 ? " cent" : " cents")
+        }
+        // Percent: 15%
+        result = replace(pattern: "(\\d+(?:\\.\\d+)?)\\s*%", in: result) { groups in
+            decimalWords(groups[1]) + " percent"
+        }
+        // Clock time: 7:05, 7:30, 7:00
+        result = replace(pattern: "\\b(\\d{1,2}):(\\d{2})\\b", in: result) { groups in
+            let hour = numberWords(Int(groups[1]) ?? 0)
+            let minute = Int(groups[2]) ?? 0
+            if minute == 0 { return hour + " o'clock" }
+            if minute < 10 { return hour + " oh " + numberWords(minute) }
+            return hour + " " + numberWords(minute)
+        }
+        // Fractions: 3/4
+        result = replace(pattern: "\\b(\\d+)\\s*/\\s*(\\d+)\\b", in: result) { groups in
+            numberWords(Int(groups[1]) ?? 0) + " over "
+                + numberWords(Int(groups[2]) ?? 0)
+        }
+        // Decimals: 5.50
+        result = replace(pattern: "\\b\\d+\\.\\d+\\b", in: result) { groups in
+            decimalWords(groups[0])
+        }
+        // Ordinals: 1st, 2nd, 3rd, 4th
+        result = replace(pattern: "\\b(\\d+)(?:st|nd|rd|th)\\b", in: result) { groups in
+            ordinalWords(Int(groups[1]) ?? 0)
+        }
+        // Plain integers, with optional thousands commas. A
+        // leading zero (clock minutes like 05) is spoken digit by
+        // digit, and a trailing s (count by 5s) stays attached.
+        result = replace(pattern: "\\d[\\d,]*", in: result) { groups in
+            let digits = groups[0].replacingOccurrences(of: ",", with: "")
+            if digits.count > 1, digits.hasPrefix("0") {
+                return digits.map {
+                    $0 == "0" ? "oh" : numberWords(Int(String($0)) ?? 0)
+                }.joined(separator: " ")
+            }
+            return numberWords(Int(digits) ?? 0)
+        }
+        // Symbols that survive in hints and praise lines.
+        let symbols: [(String, String)] = [
+            ("+", " plus "), ("=", " equals "), ("×", " times "),
+            ("÷", " divided by "), ("−", " minus "), ("&", " and "),
+            ("¢", " cents "), ("$", " dollars "), ("%", " percent "),
+            ("*", " star "), ("#", " number "), ("@", " at "),
+        ]
+        for (symbol, spoken) in symbols {
+            result = result.replacingOccurrences(of: symbol, with: spoken)
+        }
+        // Drop emoji and anything else the lexicon cannot say,
+        // keeping letters, basic punctuation, and apostrophes.
+        let kept = result.unicodeScalars.filter { scalar in
+            scalar.isASCII && (CharacterSet.alphanumerics
+                .union(CharacterSet(charactersIn: " .,!?:;()'-\n"))
+                .contains(scalar))
+        }
+        result = String(String.UnicodeScalarView(kept))
+        return result
+            .components(separatedBy: .whitespacesAndNewlines)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+    }
+
+    /// Regex replace where the closure receives the full match at
+    /// index 0 and capture groups after it (missing groups as "").
+    private static func replace(pattern: String, in text: String,
+                                with transform: ([String]) -> String) -> String {
+        guard let regex = try? NSRegularExpression(
+            pattern: pattern, options: [.caseInsensitive]) else { return text }
+        var result = text
+        let matches = regex.matches(
+            in: text, range: NSRange(text.startIndex..., in: text))
+        for match in matches.reversed() {
+            var groups: [String] = []
+            for index in 0..<match.numberOfRanges {
+                let range = match.range(at: index)
+                groups.append(range.location == NSNotFound
+                    ? "" : (text as NSString).substring(with: range))
+            }
+            if let range = Range(match.range, in: result) {
+                result.replaceSubrange(range, with: transform(groups))
+            }
+        }
+        return result
+    }
+
+    static func decimalWords(_ text: String) -> String {
+        let parts = text.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 2 else {
+            return numberWords(Int(text) ?? 0)
+        }
+        let digits = parts[1].map { numberWords(Int(String($0)) ?? 0) }
+        return numberWords(Int(parts[0]) ?? 0) + " point "
+            + digits.joined(separator: " ")
+    }
+
+    static func numberWords(_ value: Int) -> String {
+        if value < 0 { return "minus " + numberWords(-value) }
+        let ones = ["zero", "one", "two", "three", "four", "five", "six",
+                    "seven", "eight", "nine", "ten", "eleven", "twelve",
+                    "thirteen", "fourteen", "fifteen", "sixteen",
+                    "seventeen", "eighteen", "nineteen"]
+        let tens = ["", "", "twenty", "thirty", "forty", "fifty",
+                    "sixty", "seventy", "eighty", "ninety"]
+        if value < 20 { return ones[value] }
+        if value < 100 {
+            let rest = value % 10
+            return tens[value / 10] + (rest > 0 ? " " + ones[rest] : "")
+        }
+        if value < 1000 {
+            let rest = value % 100
+            return ones[value / 100] + " hundred"
+                + (rest > 0 ? " " + numberWords(rest) : "")
+        }
+        if value < 1_000_000 {
+            let rest = value % 1000
+            return numberWords(value / 1000) + " thousand"
+                + (rest > 0 ? " " + numberWords(rest) : "")
+        }
+        let rest = value % 1_000_000
+        return numberWords(value / 1_000_000) + " million"
+            + (rest > 0 ? " " + numberWords(rest) : "")
+    }
+
+    static func ordinalWords(_ value: Int) -> String {
+        let irregular: [String: String] = [
+            "one": "first", "two": "second", "three": "third",
+            "five": "fifth", "eight": "eighth", "nine": "ninth",
+            "twelve": "twelfth",
+        ]
+        var words = numberWords(value).split(separator: " ").map(String.init)
+        guard var last = words.popLast() else { return numberWords(value) }
+        if let word = irregular[last] {
+            return (words + [word]).joined(separator: " ")
+        }
+        if last.hasSuffix("y") {
+            last = String(last.dropLast()) + "ieth"
+        } else {
+            last += "th"
+        }
+        return (words + [last]).joined(separator: " ")
     }
 
     /// Pack float samples into 16-bit PCM WAV data.
