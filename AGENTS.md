@@ -90,10 +90,14 @@ stored on-device.
 - **Stories** (`StoryModels.swift`): 6 short sentences, one
   comprehension question with 3 choices and a correct index. Sentences
   are read aloud individually, so each must stand alone.
-- **Art templates** (`ArtModels.swift` + `TemplateOutlineView` in
-  `ArtStudioView.swift`): a new `ColoringTemplate` case needs title,
-  SF Symbol icon, emoji, and a light outline drawing. Outlines are
-  guide lines only; keep them simple shapes a child can color inside.
+- **Coloring pages** (`ColoringCatalog.swift`): 135 pages. Classics
+  are hand-drawn `ColoringTemplate` outlines; the rest are detailed
+  scenes composed by `SceneOutlineView` from a seed (house, trees,
+  mountains, river, sun, flowers). Add pages by adding titles to a
+  category list; add a new scene kind only with a matching `Scene`
+  drawing function. Do not add downloaded artwork without a clear
+  license; generated outlines avoid the problem entirely. Switching
+  pages with paint on the canvas must always ask save/clear/keep.
 
 ## Validation before committing
 

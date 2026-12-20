@@ -117,6 +117,7 @@ final class MarigoldStudioTests: XCTestCase {
         XCTAssertEqual(WordStudioLibrary.categories.flatMap { $0.words }.count, 120)
         XCTAssertEqual(PixelArtLibrary.templates.count, 20)
         XCTAssertEqual(ColoringTemplate.allCases.count, 15)
+        XCTAssertGreaterThanOrEqual(ColoringCatalog.pages.count, 130)
         XCTAssertEqual(ArtIdeaLibrary.prompts.count, 36)
         XCTAssertEqual(MathTopic.allCases.count, 9)
     }
@@ -214,6 +215,35 @@ final class MarigoldStudioTests: XCTestCase {
         // Non-English never wins; empty is nil.
         XCTAssertNil(VoiceRanker.best(from: [candidate("Kyoko", 3, language: "ja-JP")]))
         XCTAssertNil(VoiceRanker.best(from: []))
+    }
+
+    func testColoringCatalogIsRich() {
+        XCTAssertGreaterThanOrEqual(ColoringCatalog.pages.count, 130)
+        XCTAssertEqual(Set(ColoringCatalog.pages.map { $0.id }).count,
+                       ColoringCatalog.pages.count, "duplicate page ids")
+        for category in ColoringCatalog.categories where category != "All" {
+            XCTAssertGreaterThanOrEqual(
+                ColoringCatalog.pages(in: category).count, 8, category)
+        }
+        // Every generated scene has a distinct seed so pages differ.
+        let generated = ColoringCatalog.pages.filter {
+            if case .classic = $0.kind { return false }
+            return true
+        }
+        XCTAssertGreaterThanOrEqual(generated.count, 115)
+        XCTAssertEqual(Set(generated.map { $0.seed }).count, generated.count)
+    }
+
+    func testTraceSentences() {
+        XCTAssertGreaterThanOrEqual(TraceView.traceSentences.count, 30)
+        XCTAssertEqual(Set(TraceView.traceSentences).count,
+                       TraceView.traceSentences.count)
+        for sentence in TraceView.traceSentences {
+            XCTAssertTrue(sentence.hasSuffix("."), sentence)
+            XCTAssertGreaterThanOrEqual(sentence.split(separator: " ").count, 3,
+                                        sentence)
+        }
+        XCTAssertGreaterThanOrEqual(TraceView.traceWords.count, 40)
     }
 
     @MainActor

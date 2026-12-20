@@ -411,7 +411,10 @@ struct ArtStudioView: View {
     @EnvironmentObject private var speech: SpeechService
 
     @State private var canvasView = PKCanvasView()
-    @State private var template: ColoringTemplate = .blank
+    @State private var page: ColoringPage = ColoringCatalog.pages[0]
+    @State private var pendingPage: ColoringPage? = nil
+    @State private var showPicker = false
+    @State private var saveThenSwitch = false
     @State private var selectedColor: Color = Color(hex: "E86A5E")
     @State private var brushWidth: CGFloat = 14
     @State private var toolKind: ToolKind = .marker
@@ -482,10 +485,34 @@ struct ArtStudioView: View {
             }
         }
         .sheet(isPresented: $showSaveSheet) {
-            SaveArtworkSheet(template: template) { title, caption in
+            SaveArtworkSheet(pageTitle: page.title, pageEmoji: page.emoji) { title, caption in
                 saveArtwork(title: title, caption: caption)
             }
             .environmentObject(speech)
+        }
+        .sheet(isPresented: $showPicker) {
+            ColoringPickerView(current: page) { chosen in
+                requestSwitch(to: chosen)
+            }
+        }
+        .confirmationDialog(
+            "Start a new picture?",
+            isPresented: Binding(get: { pendingPage != nil },
+                                 set: { if !$0 { pendingPage = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Save this painting first") {
+                saveThenSwitch = true
+                showSaveSheet = true
+            }
+            Button("Clear and start new", role: .destructive) {
+                switchToPending(clear: true)
+            }
+            Button("Keep coloring", role: .cancel) {
+                pendingPage = nil
+            }
+        } message: {
+            Text("You have coloring on this page. Save it to your gallery, or clear it and start the new picture.")
         }
         .confirmationDialog("Start a fresh canvas?", isPresented: $showClearConfirm, titleVisibility: .visible) {
             Button("Yes, clear my painting", role: .destructive) {
@@ -510,27 +537,18 @@ struct ArtStudioView: View {
     /// Everything else on screen belongs to the canvas.
     private var topBar: some View {
         HStack(spacing: 12) {
-            Menu {
-                ForEach(ColoringTemplate.allCases) { item in
-                    Button {
-                        template = item
-                    } label: {
-                        if template == item {
-                            Label(item.title, systemImage: "checkmark")
-                        } else {
-                            Text("\(item.emoji)  \(item.title)")
-                        }
-                    }
-                }
+            Button {
+                showPicker = true
             } label: {
-                Label(template.title, systemImage: "photo.on.rectangle.angled")
+                Label(page.title, systemImage: "photo.on.rectangle.angled")
                     .font(.system(.headline, design: .rounded).weight(.semibold))
                     .foregroundStyle(StudioTheme.artCoral)
                     .padding(.horizontal, 14)
                     .frame(height: ArtLayout.topBarHeight)
                     .background(Capsule().fill(StudioTheme.artCoralSoft))
             }
-            .accessibilityLabel("Choose a picture to color. Current: \(template.title)")
+            .buttonStyle(.plain)
+            .accessibilityLabel("Choose a picture to color. Current: \(page.title)")
 
             Text("💡 \(ArtIdeaLibrary.prompt(at: ideaIndex))")
                 .font(.system(.headline, design: .rounded))
@@ -572,7 +590,7 @@ struct ArtStudioView: View {
         ZStack {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(Color.white)
-            TemplateOutlineView(template: template)
+            SceneOutlineView(page: page)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             PaintingCanvas(canvasView: $canvasView, tool: currentTool)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -718,7 +736,7 @@ struct ArtStudioView: View {
         // Composite: white paper + template guide lines + her paint on top.
         let renderer = UIGraphicsImageRenderer(size: size)
         let templateImage = ImageRenderer(
-            content: TemplateOutlineView(template: template)
+            content: SceneOutlineView(page: page)
                 .frame(width: size.width, height: size.height)
         ).uiImage
         let finalImage = renderer.image { _ in
@@ -728,12 +746,37 @@ struct ArtStudioView: View {
             drawingImage.draw(in: CGRect(origin: .zero, size: size))
         }
         if appState.addArtwork(title: title, sentence: caption,
-                               templateName: template.title, image: finalImage) != nil {
+                               templateName: page.title, image: finalImage) != nil {
             appState.addStars(3)
             celebration = caption.isEmpty
                 ? "Your painting is saved in My Gallery & Book."
                 : "“\(caption)” — saved in My Gallery & Book."
             speech.speak("Beautiful work, Shanvi! Your painting is saved.")
+        }
+        if saveThenSwitch {
+            saveThenSwitch = false
+            switchToPending(clear: true)
+        }
+    }
+
+    /// Switching pictures never silently destroys work: if the canvas
+    /// has paint on it, ask save / clear / keep coloring first.
+    private func requestSwitch(to chosen: ColoringPage) {
+        guard chosen.id != page.id else { return }
+        if canvasView.drawing.strokes.isEmpty {
+            page = chosen
+        } else {
+            pendingPage = chosen
+        }
+    }
+
+    private func switchToPending(clear: Bool) {
+        if let pendingPage {
+            page = pendingPage
+        }
+        pendingPage = nil
+        if clear {
+            canvasView.drawing = PKDrawing()
         }
     }
 }
@@ -743,7 +786,8 @@ struct ArtStudioView: View {
 struct SaveArtworkSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var speech: SpeechService
-    let template: ColoringTemplate
+    let pageTitle: String
+    let pageEmoji: String
     let onSave: (String, String) -> Void
 
     @State private var title: String = ""
@@ -753,7 +797,7 @@ struct SaveArtworkSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    Text("\(template.emoji) Name your painting")
+                    Text("\(pageEmoji) Name your painting")
                         .font(.system(.title, design: .rounded).weight(.bold))
                         .foregroundStyle(StudioTheme.inkPrimary)
 
@@ -807,5 +851,76 @@ struct SaveArtworkSheet: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .presentationDetents([.large])
+    }
+}
+
+
+/// Full-page picture chooser: category chips and a thumbnail grid so
+/// she can see and pick what inspires her. 135 pages in all.
+struct ColoringPickerView: View {
+    @Environment(\.dismiss) private var dismiss
+    let current: ColoringPage
+    let onPick: (ColoringPage) -> Void
+    @State private var category = "All"
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 14) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(ColoringCatalog.categories, id: \.self) { item in
+                            ChoiceChip(text: item, accent: StudioTheme.artCoral,
+                                       isSelected: category == item) {
+                                category = item
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                }
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 16)],
+                              spacing: 16) {
+                        ForEach(ColoringCatalog.pages(in: category)) { page in
+                            Button {
+                                onPick(page)
+                                dismiss()
+                            } label: {
+                                VStack(spacing: 8) {
+                                    SceneOutlineView(page: page)
+                                        .frame(height: 170)
+                                        .frame(maxWidth: .infinity)
+                                        .background(RoundedRectangle(cornerRadius: 18)
+                                            .fill(Color.white))
+                                        .overlay(RoundedRectangle(cornerRadius: 18)
+                                            .strokeBorder(page.id == current.id
+                                                          ? StudioTheme.artCoral
+                                                          : StudioTheme.borderSoft,
+                                                          lineWidth: page.id == current.id ? 3.5 : 1.5))
+                                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                                    Text("\(page.emoji) \(page.title)")
+                                        .font(.system(.headline, design: .rounded).weight(.semibold))
+                                        .foregroundStyle(StudioTheme.inkPrimary)
+                                        .lineLimit(1)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(page.title)
+                            .accessibilityAddTraits(page.id == current.id ? [.isSelected] : [])
+                        }
+                    }
+                    .padding(20)
+                }
+            }
+            .padding(.top, 14)
+            .studioPage()
+            .navigationTitle("Pick a Picture 🎨")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Close") { dismiss() }
+                        .font(.system(.headline, design: .rounded).weight(.bold))
+                }
+            }
+        }
     }
 }

@@ -14,11 +14,14 @@ tap away, and everything created is saved on the device.
 
 - **🎨 Art Studio** — Finger or Apple Pencil painting (PencilKit) with
   marker / pencil / crayon / eraser, a color palette plus a full color
-  picker, brush size, and undo/redo. 15 coloring templates (mandala,
-  butterfly, stained glass, ocean waves, mountain sunset, cat, planets,
-  quilt, rainbow, flower garden, fish, house, rocket, ice cream, blank
-  canvas) with light guide lines, plus 36 rotating painting ideas that
-  can be heard read aloud. Saving asks for a title and one sentence
+  picker, brush size, and undo/redo, all in one slim icon toolbar so
+  the canvas owns the screen. **135 coloring pages** in a thumbnail
+  picker with categories (Classics, Landscapes, Gardens, Ocean,
+  Animals, City & Home, Space, Patterns): detailed scenes with houses,
+  trees, mountains, rivers, fences and flowers, plus mandalas and
+  quilts. Switching pictures with paint on the canvas asks first:
+  save it, clear it, or keep coloring. Plus 36 rotating painting
+  ideas that can be heard read aloud. Saving asks for a title and one sentence
   about the picture, with sentence starters provided.
 - **🧩 Crossword Corner** — 20 themed puzzles (art, animals, nature,
   kitchen, school, space, ocean, music, home, seasons, garden, sports,
@@ -53,8 +56,9 @@ tap away, and everything created is saved on the device.
 - **🧠 Brain Games** — Memory Match (4 themes) and a Sorting Game
   (4 sorting sets: food/animal, sky/sea, big/small, warm/cool colors).
   Unlimited tries, everything spoken.
-- **✍️ Trace & Write** — trace uppercase letters, numbers 0–20, and
-  15 words over handwriting guide lines with finger or Apple Pencil.
+- **✍️ Trace & Write** — trace letters, numbers 0–20, 40 words, and
+  36 full sentences, in print or **cursive** (Snell Roundhand guide),
+  over handwriting guide lines with finger or Apple Pencil.
 - **🖼️ My Gallery & Book** — all saved paintings (with the sentence
   written about each, read aloud) and all saved sentences.
   Stars earned across every room show on the home screen.

@@ -12,19 +12,66 @@ struct TraceView: View {
         case letters = "Letters"
         case numbers = "Numbers"
         case words = "Words"
+        case sentences = "Sentences"
         var id: String { rawValue }
         var emoji: String {
             switch self {
             case .letters: return "🔤"
             case .numbers: return "🔢"
             case .words: return "💬"
+            case .sentences: return "📝"
             }
         }
     }
 
     static let traceWords = [
         "cat", "sun", "art", "love", "star", "moon", "book", "fish",
-        "tree", "cake", "rainbow", "flower", "happy", "paint", "family"
+        "tree", "cake", "rainbow", "flower", "happy", "paint", "family",
+        "garden", "butterfly", "ocean", "mountain", "friend", "school",
+        "music", "dance", "smile", "dream", "color", "bright", "gentle",
+        "wonder", "morning", "sunset", "kitten", "puppy", "elephant",
+        "giraffe", "peacock", "marigold", "festival", "journey", "treasure"
+    ]
+
+    /// Full sentences to trace in cursive: everyday language she can
+    /// also say out loud after tracing.
+    static let traceSentences = [
+        "I love to paint.",
+        "The sun is shining today.",
+        "I see a rainbow in the sky.",
+        "My family loves me.",
+        "I am happy and kind.",
+        "The butterfly is beautiful.",
+        "We play in the garden.",
+        "I like to read books.",
+        "The ocean waves are blue.",
+        "I can write my name.",
+        "Today is a wonderful day.",
+        "I love music and dancing.",
+        "The flowers smell sweet.",
+        "We are going on a trip.",
+        "I see stars in the night sky.",
+        "My teacher helps me learn.",
+        "I like to eat mangoes.",
+        "The kitten is soft and small.",
+        "We swim in the pool.",
+        "I draw pictures with colors.",
+        "The mountains are tall.",
+        "I am brave and strong.",
+        "We celebrate with lights.",
+        "I love my school friends.",
+        "The moon glows at night.",
+        "I can do hard things.",
+        "We bake a yummy cake.",
+        "The peacock has bright feathers.",
+        "I write words every day.",
+        "My heart is full of love.",
+        "We watch the sunset together.",
+        "I am proud of my work.",
+        "The garden has marigold flowers.",
+        "I speak with my own voice.",
+        "Every day I learn something new.",
+        "I am a wonderful artist."
     ]
 
     @State private var mode: Mode = .letters
@@ -32,6 +79,7 @@ struct TraceView: View {
     @State private var canvasView = PKCanvasView()
     @State private var tracedCount: Int = 0
     @State private var celebration: String? = nil
+    @State private var isCursive = true
 
     private var items: [String] {
         switch mode {
@@ -41,6 +89,8 @@ struct TraceView: View {
             return (0...20).map { "\($0)" }
         case .words:
             return Self.traceWords
+        case .sentences:
+            return Self.traceSentences
         }
     }
 
@@ -52,14 +102,14 @@ struct TraceView: View {
         switch mode {
         case .letters: return "Letter \(current)"
         case .numbers: return "Number \(current)"
-        case .words: return current
+        case .words, .sentences: return current
         }
     }
 
     var body: some View {
         VStack(spacing: 18) {
             RoomHeader(emoji: "✍️", title: "Trace & Write",
-                       subtitle: "Trace over the big letters with your finger or Apple Pencil",
+                       subtitle: "Trace letters, words, and cursive sentences",
                        accent: StudioTheme.tracePlum)
 
             HStack(spacing: 12) {
@@ -72,8 +122,14 @@ struct TraceView: View {
                         clearCanvas()
                     }
                 }
+                ChoiceChip(text: "Cursive", emoji: "🖋️",
+                           accent: StudioTheme.tracePlum,
+                           isSelected: isCursive) {
+                    isCursive.toggle()
+                    clearCanvas()
+                }
                 Spacer()
-                Text("Traced this time: \(tracedCount) ⭐")
+                Text("Traced: \(tracedCount) ⭐")
                     .font(.system(.headline, design: .rounded).weight(.semibold))
                     .foregroundStyle(StudioTheme.inkSecondary)
             }
@@ -148,12 +204,12 @@ struct TraceView: View {
             }
             .padding(.horizontal, 30)
             Text(current)
-                .font(.system(size: current.count > 4 ? 170 : 300,
-                              weight: .bold, design: .rounded))
-                .foregroundStyle(StudioTheme.tracePlum.opacity(0.22))
-                .minimumScaleFactor(0.4)
-                .lineLimit(1)
-                .padding(.horizontal, 40)
+                .font(guideFont)
+                .foregroundStyle(StudioTheme.tracePlum.opacity(0.25))
+                .minimumScaleFactor(0.35)
+                .multilineTextAlignment(.center)
+                .lineLimit(mode == .sentences ? 3 : 1)
+                .padding(.horizontal, 48)
             PaintingCanvas(
                 canvasView: $canvasView,
                 tool: PKInkingTool(.marker, color: UIColor(StudioTheme.wordLavender), width: 16)
@@ -168,6 +224,20 @@ struct TraceView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    private var guideFont: Font {
+        let size: CGFloat
+        switch mode {
+        case .letters, .numbers: size = 300
+        case .words: size = current.count > 6 ? 150 : 190
+        case .sentences: size = 92
+        }
+        if isCursive {
+            // Snell Roundhand ships with iOS; falls back gracefully.
+            return .custom("SnellRoundhand-Bold", size: size)
+        }
+        return .system(size: size, weight: .bold, design: .rounded)
+    }
+
     private var letterStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
@@ -177,7 +247,7 @@ struct TraceView: View {
                         clearCanvas()
                         speech.speak(mode == .letters ? "Letter \(item)" : item)
                     } label: {
-                        Text(item)
+                        Text(mode == .sentences ? "\(itemIndex + 1)" : item)
                             .font(.system(.title3, design: .rounded).weight(.bold))
                             .foregroundStyle(itemIndex == index % items.count
                                              ? .white : StudioTheme.inkPrimary)

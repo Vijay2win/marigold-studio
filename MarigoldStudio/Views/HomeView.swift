@@ -270,7 +270,7 @@ struct HomeView: View {
             progressText("\(StoryLibrary.stories.count) stories to read and hear",
                          accent: room.accent)
         case .art:
-            progressText("\(ColoringTemplate.allCases.count) pictures to color · \(ArtIdeaLibrary.prompts.count) ideas",
+            progressText("\(ColoringCatalog.pages.count) pictures to color · \(ArtIdeaLibrary.prompts.count) ideas",
                          accent: room.accent)
         case .words:
             progressText("\(WordStudioLibrary.scenes.count) scenes · \(WordStudioLibrary.categories.flatMap { $0.words }.count) words to type",
