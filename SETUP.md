@@ -147,12 +147,16 @@ Ways to avoid the weekly re-run:
 
 ```sh
 cd marigold-studio
-git pull
-xcodegen generate   # only needed if project.yml or file list changed
+./scripts/update.sh
 ```
 
-Then ⌘R in Xcode. The generated `.xcodeproj` is gitignored; never edit
-it by hand — change `project.yml` and regenerate.
+That pulls the latest code, regenerates the project (so newly added
+source files appear in Xcode), and restores the signing team you
+picked in Xcode — plain `xcodegen generate` wipes it, and the next
+build then fails with "requires a development team". Then accept
+Xcode's project-reload prompt if it appears and press ⌘R. The
+generated `.xcodeproj` is gitignored; never edit it by hand — change
+`project.yml` and regenerate.
 
 ## Troubleshooting
 
@@ -164,4 +168,5 @@ it by hand — change `project.yml` and regenerate.
 | "Untrusted Developer" on launch | Trust the certificate (Step 6.3) |
 | App stopped launching after a week | 7-day rule: press ⌘R again |
 | Xcode says iPadOS version too new/old | Update Xcode from the App Store, or update iPadOS |
-| Build errors after pulling | `xcodegen generate` again, then Product → Clean Build Folder (⇧⌘K) |
+| "Cannot find type … in scope" after pulling | New files are not in the generated project yet: run `./scripts/update.sh`, then ⌘R |
+| Build errors after pulling | `./scripts/update.sh` again, then Product → Clean Build Folder (⇧⌘K) |
