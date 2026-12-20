@@ -1,3 +1,4 @@
+import PencilKit
 import SwiftUI
 
 struct MathView: View {
@@ -14,6 +15,31 @@ struct MathView: View {
     @State private var solvedCount: Int = 0
     @State private var feedback: Feedback? = nil
     @State private var celebration: String? = nil
+    @State private var praise: String? = nil
+    @State private var praiseIndex = 0
+    @State private var streak = 0
+    @State private var scratchCanvas = PKCanvasView()
+    @State private var scratchColor: Color = StudioTheme.mathAmber
+    @State private var advanceTask: Task<Void, Never>? = nil
+
+    static let mathPraises = [
+        "WOW! You are a math superstar, Shanvi!",
+        "Yay! Your brain just did a happy dance!",
+        "You can do ANYTHING! Amazing!",
+        "Brilliant thinking, champion!",
+        "Hooray! That answer sparkles!",
+        "You are unstoppable at math!",
+        "Fantastic! Numbers love you!",
+        "Bravo! Super smart solving!",
+        "Wow wow wow! Perfect!",
+        "You cracked it like a detective!",
+        "Magnificent math magic!",
+        "Hip hip hooray! Great work!",
+        "Your thinking is getting stronger and stronger!",
+        "Spectacular! Keep shining!",
+        "You did it all by yourself! So proud!",
+        "Genius alert! Amazing job!"
+    ]
 
     enum Feedback {
         case correct
@@ -28,9 +54,11 @@ struct MathView: View {
                            subtitle: "Take your time. Hints and pictures will help you, step by step.",
                            accent: StudioTheme.mathAmber)
                 topicPicker
+                gardenProgress
                 if let problem {
                     problemCard(problem)
                 }
+                scratchPad
             }
             .padding(16)
             .frame(maxWidth: 1100)
@@ -43,6 +71,25 @@ struct MathView: View {
         .onAppear {
             if problem == nil { newProblem() }
         }
+        .overlay(alignment: .top) {
+            if let praise {
+                Text(praise)
+                    .font(.system(.title2, design: .rounded).weight(.bold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 26)
+                    .padding(.vertical, 14)
+                    .background(Capsule().fill(
+                        LinearGradient(colors: [StudioTheme.mathAmber,
+                                                StudioTheme.artCoral],
+                                       startPoint: .leading,
+                                       endPoint: .trailing)))
+                    .shadow(radius: 12, y: 5)
+                    .padding(.top, 56)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.45, dampingFraction: 0.6), value: praise)
         .overlay {
             if let celebration {
                 CelebrationOverlay(title: "You did it! 🔢🎉",
@@ -83,7 +130,7 @@ struct MathView: View {
                     }
                 }
                 Spacer()
-                Text("Solved this time: \(solvedCount) ⭐")
+                Text("Solved: \(solvedCount) ⭐  Streak: \(streak) 🔥")
                     .font(.system(.headline, design: .rounded).weight(.semibold))
                     .foregroundStyle(StudioTheme.inkSecondary)
             }
@@ -305,6 +352,101 @@ struct MathView: View {
         .buttonStyle(.plain)
     }
 
+    /// A flower grows for every problem solved. Pure delight,
+    /// nothing to lose.
+    private var gardenProgress: some View {
+        HStack(spacing: 8) {
+            Text("🌱")
+            ForEach(0..<10, id: \.self) { i in
+                Text(i < solvedCount % 10 || (solvedCount > 0 && solvedCount % 10 == 0)
+                     ? ["🌷", "🌻", "🌸", "🌼", "🌺"][i % 5] : "·")
+                    .font(.system(size: 30))
+                    .opacity(i < solvedCount % 10 || (solvedCount > 0 && solvedCount % 10 == 0) ? 1 : 0.25)
+            }
+            Spacer()
+            Text(streak >= 3 ? "🔥 \(streak) in a row! On fire!" : "Solve problems to grow your garden!")
+                .font(.system(.headline, design: .rounded).weight(.semibold))
+                .foregroundStyle(StudioTheme.mathAmber)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+        .studioCard(accent: StudioTheme.successGreen)
+    }
+
+    /// Scratch paper for working out: draw, count, cross out.
+    /// Clears itself for each new problem.
+    private var scratchPad: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                Text("✏️ Scratch Paper")
+                    .font(.system(.title3, design: .rounded).weight(.bold))
+                    .foregroundStyle(StudioTheme.mathAmber)
+                Text("Draw, count, and work it out here!")
+                    .font(.system(.headline, design: .rounded))
+                    .foregroundStyle(StudioTheme.inkSecondary)
+                Spacer()
+                ForEach([StudioTheme.mathAmber, StudioTheme.artCoral,
+                         StudioTheme.bookBlue, StudioTheme.successGreen],
+                        id: \.self) { color in
+                    Button {
+                        scratchColor = color
+                    } label: {
+                        Circle().fill(color)
+                            .frame(width: 38, height: 38)
+                            .overlay(Circle().strokeBorder(
+                                scratchColor == color ? StudioTheme.inkPrimary : .clear,
+                                lineWidth: 3))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Scratch pen color")
+                }
+                Button {
+                    scratchCanvas.drawing = PKDrawing()
+                } label: {
+                    Label("Clear", systemImage: "eraser.fill")
+                }
+                .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
+            }
+            ZStack {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(Color.white)
+                // graph paper grid
+                Canvas { context, size in
+                    var path = Path()
+                    let step: CGFloat = 36
+                    var x: CGFloat = step
+                    while x < size.width {
+                        path.move(to: CGPoint(x: x, y: 0))
+                        path.addLine(to: CGPoint(x: x, y: size.height))
+                        x += step
+                    }
+                    var y: CGFloat = step
+                    while y < size.height {
+                        path.move(to: CGPoint(x: 0, y: y))
+                        path.addLine(to: CGPoint(x: size.width, y: y))
+                        y += step
+                    }
+                    context.stroke(path,
+                                   with: .color(StudioTheme.bookBlue.opacity(0.14)),
+                                   lineWidth: 1)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                PaintingCanvas(
+                    canvasView: $scratchCanvas,
+                    tool: PKInkingTool(.pencil, color: UIColor(scratchColor), width: 6),
+                    zoomable: false
+                )
+            }
+            .frame(height: 300)
+            .overlay(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(StudioTheme.mathAmber.opacity(0.35), lineWidth: 2)
+            )
+        }
+        .padding(18)
+        .studioCard(accent: StudioTheme.mathAmber)
+    }
+
     private func append(_ key: String) {
         guard feedback != .correct else { return }
         if key == "-" && !input.isEmpty { return }
@@ -318,9 +460,23 @@ struct MathView: View {
         if problem.isCorrect(input: input) {
             feedback = .correct
             solvedCount += 1
+            streak += 1
             appState.addStars(2)
-            speech.speak("Correct! \(problem.spokenPrompt.replacingOccurrences(of: "what", with: "the answer is")) \(problem.correctAnswerDisplay). Great work!")
-            celebration = "\(problem.prompt.replacingOccurrences(of: "?", with: problem.correctAnswerDisplay)) — correct! Great thinking, Shanvi."
+            let message = Self.mathPraises[praiseIndex % Self.mathPraises.count]
+            praiseIndex += 1
+            praise = "🎉 " + message
+            speech.speak(message + " The answer is " + problem.correctAnswerDisplay + "!")
+            if solvedCount % 5 == 0 {
+                celebration = "You solved \(solvedCount) problems and grew a whole flower garden! \(problem.prompt.replacingOccurrences(of: "?", with: problem.correctAnswerDisplay))"
+            } else {
+                advanceTask?.cancel()
+                advanceTask = Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(2.8))
+                    guard !Task.isCancelled else { return }
+                    praise = nil
+                    newProblem()
+                }
+            }
         } else {
             attempts += 1
             feedback = .tryAgain
@@ -332,6 +488,9 @@ struct MathView: View {
     }
 
     private func newProblem() {
+        advanceTask?.cancel()
+        praise = nil
+        scratchCanvas.drawing = PKDrawing()
         problem = MathGenerator.generate(topic: topic, difficulty: difficulty)
         input = ""
         hintsShown = 0
