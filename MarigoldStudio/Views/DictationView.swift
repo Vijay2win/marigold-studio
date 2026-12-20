@@ -9,7 +9,7 @@ struct DictationView: View {
     @EnvironmentObject private var speech: SpeechService
 
     /// Starts mid-level (Confident) and climbs automatically as
-    /// she finishes sentences: every 5 finished, one level up.
+    /// she finishes sentences: every 3 finished, one level up.
     @State private var level = 3
     @State private var finishedAtLevel = 0
     static let sentencesPerLevelUp = 3
@@ -22,6 +22,9 @@ struct DictationView: View {
     @State private var showSentence = false
     @State private var completedCurrent = false
     @FocusState private var fieldFocused: Bool
+    /// Bumped on any manual navigation so a pending praise
+    /// auto-advance cannot skip past what she chose.
+    @State private var advanceToken = 0
 
     static let praises = [
         "WOW, Shanvi! Perfect listening and typing!",
@@ -61,12 +64,16 @@ struct DictationView: View {
     private var isExact: Bool { typedWords == targetWords }
 
     var body: some View {
+        ScrollView {
         VStack(alignment: .leading, spacing: 20) {
+            RoomHeader(emoji: "🎧", title: "Listen & Type",
+                       subtitle: "I say a sentence, you type it on the keyboard",
+                       accent: StudioTheme.dictationMagenta)
             levelPicker
             VStack(spacing: 20) {
                 Text("🎧 Listen, then type the sentence!")
                     .font(.system(.title2, design: .rounded).weight(.bold))
-                    .foregroundStyle(StudioTheme.wordLavender)
+                    .foregroundStyle(StudioTheme.dictationMagenta)
 
                 HStack(spacing: 12) {
                     Button {
@@ -74,7 +81,7 @@ struct DictationView: View {
                     } label: {
                         Label("Hear the Sentence", systemImage: "speaker.wave.2.fill")
                     }
-                    .buttonStyle(StudioPillButtonStyle(background: StudioTheme.wordLavender))
+                    .buttonStyle(StudioPillButtonStyle(background: StudioTheme.dictationMagenta))
                     Button {
                         speech.speak(sentence, slower: true)
                     } label: {
@@ -145,6 +152,8 @@ struct DictationView: View {
                     }
                     .buttonStyle(StudioPillButtonStyle(background: StudioTheme.successGreen))
                     Button {
+                        advanceToken += 1
+                        praise = nil
                         nextSentence()
                     } label: {
                         Label("Next Sentence", systemImage: "arrow.right.circle.fill")
@@ -158,7 +167,7 @@ struct DictationView: View {
             }
             .padding(20)
             .frame(maxWidth: .infinity)
-            .studioCard(accent: StudioTheme.wordLavender)
+            .studioCard(accent: StudioTheme.dictationMagenta)
         }
         .onAppear {
             speech.speak(sentence)
@@ -177,7 +186,7 @@ struct DictationView: View {
                     .padding(.horizontal, 26)
                     .padding(.vertical, 14)
                     .background(Capsule().fill(
-                        LinearGradient(colors: [StudioTheme.wordLavender,
+                        LinearGradient(colors: [StudioTheme.dictationMagenta,
                                                 StudioTheme.artCoral],
                                        startPoint: .leading,
                                        endPoint: .trailing)))
@@ -187,14 +196,29 @@ struct DictationView: View {
             }
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.6), value: praise)
+        .padding(16)
+        .frame(maxWidth: 1100)
+        .frame(maxWidth: .infinity)
+        }
+        .studioPage()
+        .navigationTitle("Listen & Type")
+        .navigationBarTitleDisplayMode(.inline)
+        .studioHomeButton()
+        .onDisappear {
+            // Leaving the room cancels any pending praise advance.
+            advanceToken += 1
+            praise = nil
+        }
     }
 
     private var levelPicker: some View {
         HStack(spacing: 12) {
             ForEach(1...5, id: \.self) { item in
                 ChoiceChip(text: "\(item) \(DictationLibrary.levelTitles[item - 1])",
-                           accent: StudioTheme.wordLavender,
+                           accent: StudioTheme.dictationMagenta,
                            isSelected: level == item) {
+                    advanceToken += 1
+                    praise = nil
                     level = item
                     finishedAtLevel = 0
                     index = 0
@@ -212,7 +236,7 @@ struct DictationView: View {
     private var wordFeedback: some View {
         FlowChips(words: targetWords.indices.map { i in
             wordChipLabel(i)
-        }, accent: StudioTheme.wordLavender) { _ in }
+        }, accent: StudioTheme.dictationMagenta) { _ in }
     }
 
     private func wordChipLabel(_ i: Int) -> String {
@@ -264,8 +288,10 @@ struct DictationView: View {
         helpText = nil
         speech.speak(message + " The sentence was: " + sentence)
         let levelingUp = finishedAtLevel >= Self.sentencesPerLevelUp && level < 5
+        let token = advanceToken
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(3))
+            guard token == advanceToken else { return }
             praise = nil
             if levelingUp {
                 level += 1
@@ -274,6 +300,7 @@ struct DictationView: View {
                 speech.speak("LEVEL UP! You are now level \(level), \(DictationLibrary.levelTitles[level - 1])! The sentences get trickier. You can do it, Shanvi!")
                 praise = "🚀 LEVEL UP! Level \(level): \(DictationLibrary.levelTitles[level - 1])!"
                 try? await Task.sleep(for: .seconds(2.5))
+                guard token == advanceToken else { return }
                 praise = nil
             }
             nextSentence()

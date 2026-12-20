@@ -39,6 +39,9 @@ enum StudioTheme {
     static let tracePlum = Color(hex: "A64D79")
     static let tracePlumSoft = Color(hex: "F7E8F0")
 
+    static let dictationMagenta = Color(hex: "B83A8C")
+    static let dictationMagentaSoft = Color(hex: "FAE7F3")
+
     // Semantic feedback
     static let successGreen = Color(hex: "2E9B62")
     static let successGreenSoft = Color(hex: "E2F6EB")

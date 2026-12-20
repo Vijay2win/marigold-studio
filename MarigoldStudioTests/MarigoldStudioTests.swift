@@ -182,9 +182,9 @@ final class MarigoldStudioTests: XCTestCase {
     }
 
     func testRoomsAreDistinct() {
-        XCTAssertEqual(StudioRoom.allCases.count, 9)
-        XCTAssertEqual(Set(StudioRoom.allCases.map { $0.title }).count, 9)
-        XCTAssertEqual(Set(StudioRoom.allCases.map { $0.emoji }).count, 9)
+        XCTAssertEqual(StudioRoom.allCases.count, 10)
+        XCTAssertEqual(Set(StudioRoom.allCases.map { $0.title }).count, 10)
+        XCTAssertEqual(Set(StudioRoom.allCases.map { $0.emoji }).count, 10)
         for room in StudioRoom.allCases {
             XCTAssertFalse(room.subtitle.isEmpty, room.title)
         }

@@ -3,6 +3,7 @@ import SwiftUI
 enum StudioRoom: String, CaseIterable, Identifiable {
     case art
     case words
+    case dictation
     case crossword
     case stories
     case math
@@ -18,6 +19,7 @@ enum StudioRoom: String, CaseIterable, Identifiable {
         case .art: return "Art Studio"
         case .crossword: return "Crossword Corner"
         case .words: return "Word Studio"
+        case .dictation: return "Listen & Type"
         case .math: return "Math Meadow"
         case .patterns: return "Pattern Play"
         case .gallery: return "My Gallery & Book"
@@ -32,6 +34,7 @@ enum StudioRoom: String, CaseIterable, Identifiable {
         case .art: return "Paint, color, and save your pictures"
         case .crossword: return "Find the words, with friendly hints"
         case .words: return "Build sentences and type words"
+        case .dictation: return "Hear a sentence, type it on the keyboard"
         case .math: return "Numbers with step-by-step help"
         case .patterns: return "Color repeating patterns, square by square"
         case .gallery: return "Your paintings and sentences, all saved"
@@ -46,6 +49,7 @@ enum StudioRoom: String, CaseIterable, Identifiable {
         case .art: return "🎨"
         case .crossword: return "🧩"
         case .words: return "💬"
+        case .dictation: return "🎧"
         case .math: return "🔢"
         case .patterns: return "🌈"
         case .gallery: return "🖼️"
@@ -60,6 +64,7 @@ enum StudioRoom: String, CaseIterable, Identifiable {
         case .art: return StudioTheme.artCoral
         case .crossword: return StudioTheme.crosswordTeal
         case .words: return StudioTheme.wordLavender
+        case .dictation: return StudioTheme.dictationMagenta
         case .math: return StudioTheme.mathAmber
         case .patterns: return StudioTheme.patternMint
         case .gallery: return StudioTheme.galleryRose
@@ -74,6 +79,7 @@ enum StudioRoom: String, CaseIterable, Identifiable {
         case .art: return StudioTheme.artCoralSoft
         case .crossword: return StudioTheme.crosswordTealSoft
         case .words: return StudioTheme.wordLavenderSoft
+        case .dictation: return StudioTheme.dictationMagentaSoft
         case .math: return StudioTheme.mathAmberSoft
         case .patterns: return StudioTheme.patternMintSoft
         case .gallery: return StudioTheme.galleryRoseSoft
@@ -129,6 +135,7 @@ struct HomeView: View {
         case .art: ArtStudioView()
         case .crossword: CrosswordView()
         case .words: WordStudioView()
+        case .dictation: DictationView()
         case .math: MathView()
         case .patterns: PatternView()
         case .gallery: GalleryView()
@@ -283,6 +290,9 @@ struct HomeView: View {
                          accent: room.accent)
         case .trace:
             progressText("Letters · numbers · words",
+                         accent: room.accent)
+        case .dictation:
+            progressText("5 levels · levels up by itself 🚀",
                          accent: room.accent)
         }
     }

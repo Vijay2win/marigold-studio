@@ -9,8 +9,9 @@ In-app display strings are product copy and are out of scope for this rule.
 ## What this is
 
 A SwiftUI iPad app (iPadOS 17+, Swift 5.9, XcodeGen project) bundling
-nine calm learning "rooms": Art Studio, Crossword Corner, Word Studio,
-Math Meadow, Pattern Play, Story Corner, Brain Games, Trace & Write,
+ten calm learning "rooms": Art Studio, Crossword Corner, Word Studio,
+Listen & Type, Math Meadow, Pattern Play, Story Corner, Brain Games,
+Trace & Write,
 and My Gallery & Book. It is a single app target plus a unit-test target.
 There is no backend, no account system, and no network use; all data is
 stored on-device.
