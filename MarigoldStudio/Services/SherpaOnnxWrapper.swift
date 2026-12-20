@@ -1737,7 +1737,7 @@ class SherpaOnnxOnlinePunctuationWrapper {
 func sherpaOnnxOfflineSpeakerSegmentationPyannoteModelConfig(model: String)
   -> SherpaOnnxOfflineSpeakerSegmentationPyannoteModelConfig
 {
-  return SherpaOnnxOfflineSpeakerSegmentationPyannoteModelConfig(model: toCPointer(model))
+  return SherpaOnnxOfflineSpeakerSegmentationPyannoteModelConfig(model: toCPointer(model), window_shift_ratio: 0.1)
 }
 
 func sherpaOnnxOfflineSpeakerSegmentationModelConfig(
