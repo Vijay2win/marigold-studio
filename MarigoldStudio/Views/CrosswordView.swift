@@ -98,11 +98,25 @@ struct CrosswordPlayView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 24) {
-            leftColumn
-            rightColumn
+        GeometryReader { geo in
+            Group {
+                if geo.size.width >= 1000 {
+                    HStack(alignment: .top, spacing: 24) {
+                        leftColumn
+                        ScrollView { rightColumn }
+                            .frame(width: 380)
+                    }
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 24) {
+                            leftColumn
+                            rightColumn
+                        }
+                    }
+                }
+            }
+            .padding(28)
         }
-        .padding(28)
         .onAppear {
             if selectedClueID == nil, let first = puzzle.clues.first {
                 select(clue: first)
@@ -221,7 +235,7 @@ struct CrosswordPlayView: View {
                             Text(String(letter))
                                 .font(.system(.title3, design: .rounded).weight(.bold))
                                 .foregroundStyle(StudioTheme.inkPrimary)
-                                .frame(width: 52, height: 56)
+                                .frame(maxWidth: .infinity, minHeight: 56)
                                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                     .fill(Color.white))
                                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -236,7 +250,7 @@ struct CrosswordPlayView: View {
                             Image(systemName: "delete.left.fill")
                                 .font(.system(.title3))
                                 .foregroundStyle(StudioTheme.artCoral)
-                                .frame(width: 68, height: 56)
+                                .frame(width: 64, height: 56)
                                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                     .fill(StudioTheme.artCoralSoft))
                         }
@@ -253,16 +267,14 @@ struct CrosswordPlayView: View {
     // MARK: Right: clue panel
 
     private var rightColumn: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                if let clue = selectedClue {
-                    cluePanel(clue)
-                }
-                clueList
+        VStack(alignment: .leading, spacing: 18) {
+            if let clue = selectedClue {
+                cluePanel(clue)
             }
-            .padding(.trailing, 4)
+            clueList
         }
-        .frame(width: 400)
+        .padding(.trailing, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func cluePanel(_ clue: CrosswordClue) -> some View {

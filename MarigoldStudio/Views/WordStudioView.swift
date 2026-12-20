@@ -218,7 +218,8 @@ struct SentenceBuilderView: View {
         // correct sentence first, then can change any part.
         picks = [:]
         for slot in scene.slots {
-            if let match = slot.options.first(where: { scene.sampleSentence.contains($0) }) {
+            let contained = slot.options.filter { scene.sampleSentence.contains($0) }
+            if let match = contained.max(by: { $0.count < $1.count }) {
                 picks[slot.id] = match
             } else {
                 picks[slot.id] = slot.options.first
@@ -407,7 +408,8 @@ struct FreeWritingView: View {
                 .font(.system(.title3, design: .rounded))
                 .foregroundStyle(StudioTheme.inkSecondary)
 
-            HStack(spacing: 10) {
+            ScrollView(.horizontal, showsIndicators: false) {
+              HStack(spacing: 10) {
                 ForEach(WordStudioLibrary.quickStarters, id: \.self) { starter in
                     ChoiceChip(text: starter.trimmingCharacters(in: .whitespaces) + "…",
                                accent: StudioTheme.wordLavender,
@@ -416,6 +418,7 @@ struct FreeWritingView: View {
                         fieldFocused = true
                     }
                 }
+              }
             }
 
             TextEditor(text: $text)

@@ -101,7 +101,7 @@ enum WordStudioLibrary {
                 SentenceSlot(id: "action", label: "Action", accentHex: "E86A5E", options: ["sit cozy and", "listen to rain and", "drink warm milk and", "smile and"]),
                 SentenceSlot(id: "what", label: "Activity", accentHex: "2A9D8F", options: ["paint colorful patterns.", "solve crossword puzzles.", "read a good story.", "draw by the window."])
             ],
-            sampleSentence: "When it rains, I paint colorful patterns."
+            sampleSentence: "When it rains, I sit cozy and paint colorful patterns."
         ),
         SentenceScene(
             id: "school",

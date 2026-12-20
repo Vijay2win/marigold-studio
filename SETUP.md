@@ -72,6 +72,15 @@ present, generates the project, and opens it.
    - Bundle Identifier stays `com.marigoldstudio.app`. If Xcode says
      it is taken, append a suffix, e.g. `com.marigoldstudio.app.family`.
 
+> **Regenerating resets signing.** The Xcode project is generated from
+> `project.yml`, so re-running `./scripts/setup-mac.sh` or
+> `xcodegen generate` wipes the Team (and any bundle-ID suffix) you set
+> in Xcode, and the "requires a development team" error returns.
+> Either just re-pick the team (10 seconds), or make it permanent:
+> add `DEVELOPMENT_TEAM: YOURTEAMID` under `settings: base:` in
+> `project.yml` (find the ID in Xcode → Settings → Apple Accounts →
+> your team), then regenerate once.
+
 ## Step 5 — Prepare the iPad (one time)
 
 1. Connect the iPad to the Mac with the cable, unlock it, and tap

@@ -8,7 +8,7 @@ options:
 
 settings:
   base:
-    SWIFT_VERSION: "5.9"
+    SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "2"
     CODE_SIGN_STYLE: Automatic
     GENERATE_INFOPLIST_FILE: YES
@@ -19,6 +19,9 @@ targets:
   MarigoldStudio:
     type: application
     platform: iOS
+    scheme:
+      testTargets:
+        - MarigoldStudioTests
     sources:
       - path: MarigoldStudio
     info:

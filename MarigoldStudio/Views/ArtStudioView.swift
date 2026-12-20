@@ -1,11 +1,12 @@
 import PencilKit
 import SwiftUI
+import UIKit
 
 // MARK: - PencilKit canvas wrapper
 
 struct PaintingCanvas: UIViewRepresentable {
     @Binding var canvasView: PKCanvasView
-    let tool: PKTool
+    let tool: any PKTool
 
     func makeUIView(context: Context) -> PKCanvasView {
         canvasView.drawingPolicy = .anyInput
@@ -429,7 +430,7 @@ struct ArtStudioView: View {
         Color(hex: "8C6148"), Color(hex: "2D2638"), Color(hex: "FFFFFF")
     ]
 
-    private var currentTool: PKTool {
+    private var currentTool: any PKTool {
         switch toolKind {
         case .marker:
             return PKInkingTool(.marker, color: UIColor(selectedColor), width: brushWidth)
@@ -550,6 +551,7 @@ struct ArtStudioView: View {
 
     private var toolbar: some View {
         VStack(spacing: 14) {
+          ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 ForEach(palette, id: \.self) { color in
                     Button {
@@ -582,6 +584,8 @@ struct ArtStudioView: View {
                     }
                 }
             }
+          }
+          ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 18) {
                 Image(systemName: "circle.fill")
                     .font(.system(size: 10))
@@ -610,6 +614,7 @@ struct ArtStudioView: View {
                 } label: { Label("Save to Gallery", systemImage: "heart.fill") }
                     .buttonStyle(StudioPillButtonStyle(background: StudioTheme.artCoral))
             }
+          }
         }
         .padding(18)
         .studioCard(accent: StudioTheme.artCoral)

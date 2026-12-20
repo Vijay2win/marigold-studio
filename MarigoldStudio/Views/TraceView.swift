@@ -1,5 +1,6 @@
 import PencilKit
 import SwiftUI
+import UIKit
 
 /// Trace big letters, numbers, and words with a finger or Apple Pencil.
 /// Calm repetition that builds handwriting confidence.

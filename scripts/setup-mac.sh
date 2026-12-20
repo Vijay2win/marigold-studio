@@ -18,7 +18,8 @@ say ""
 chip="$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo unknown)"
 case "$chip" in
   *Apple*) pass "Apple silicon Mac ($chip)" ;;
-  *) fail "Current Xcode needs an Apple silicon Mac (M1+). Found: $chip" ;;
+  *) say "  [..] Intel Mac ($chip): the latest Xcode needs Apple silicon,"
+     say "       but Xcode 16+ on this Mac can still build the app." ;;
 esac
 
 # macOS version (Xcode 27 needs Tahoe 26.6+; project needs Xcode 16+)
@@ -27,7 +28,9 @@ major="${macos%%.*}"
 if [ "$major" -ge 26 ] 2>/dev/null; then
   pass "macOS $macos"
 else
-  fail "macOS $macos: latest Xcode needs Tahoe 26.6+. Update macOS, or get an older Xcode (16+) from developer.apple.com/download/all"
+  say "  [..] macOS $macos: the latest Xcode needs Tahoe 26.6+, but any"
+  say "       Xcode 16+ works for this project (older Xcodes:"
+  say "       developer.apple.com/download/all)."
 fi
 
 # Disk space (~15 GB)
@@ -40,7 +43,13 @@ fi
 
 # Xcode
 if [ -d /Applications/Xcode.app ]; then
-  pass "Xcode installed: $(xcodebuild -version 2>/dev/null | head -1)"
+  xcode_ver="$(xcodebuild -version 2>/dev/null | head -1)"
+  xcode_major="$(printf '%s' "$xcode_ver" | sed -E 's/Xcode ([0-9]+).*/\1/')"
+  if [ "${xcode_major:-0}" -ge 16 ] 2>/dev/null; then
+    pass "Xcode installed: $xcode_ver"
+  else
+    fail "Xcode too old ($xcode_ver); this project needs Xcode 16 or newer."
+  fi
 else
   fail "Xcode not found. Install it free from the Mac App Store: https://apps.apple.com/app/xcode/id497799835"
 fi
@@ -52,7 +61,11 @@ if command -v brew >/dev/null 2>&1; then
     pass "XcodeGen installed: $(xcodegen --version)"
   else
     say "  Installing XcodeGen..."
-    brew install xcodegen && pass "XcodeGen installed"
+    if brew install xcodegen; then
+      pass "XcodeGen installed"
+    else
+      fail "brew install xcodegen failed; see the output above."
+    fi
   fi
 else
   fail "Homebrew not found. Install: /bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\" then: brew install xcodegen"
