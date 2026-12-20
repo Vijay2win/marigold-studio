@@ -99,13 +99,14 @@ struct DictationView: View {
 
                 wordFeedback
 
-                TextField("Type what you hear…", text: $typed, axis: .vertical)
+                TextField("Tap here and type what you hear…", text: $typed)
                     .font(.system(size: 30, weight: .semibold, design: .rounded))
                     .multilineTextAlignment(.center)
                     .autocorrectionDisabled(true)
                     .textInputAutocapitalization(.sentences)
                     .focused($fieldFocused)
-                    .lineLimit(1...3)
+                    .keyboardType(.default)
+                    .submitLabel(.done)
                     .padding(18)
                     .frame(maxWidth: 760)
                     .background(RoundedRectangle(cornerRadius: 18)
@@ -160,9 +161,13 @@ struct DictationView: View {
             .studioCard(accent: StudioTheme.wordLavender)
         }
         .onAppear {
-            fieldFocused = true
             speech.speak(sentence)
+            // Bring up the iPad keyboard right away so she can type.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                fieldFocused = true
+            }
         }
+        .onTapGesture { fieldFocused = true }
         .overlay(alignment: .top) {
             if let praise {
                 Text(praise)
@@ -214,9 +219,9 @@ struct DictationView: View {
         let target = targetWords[i]
         guard i < typedWords.count else { return "_____ " }
         let typedWord = typedWords[i]
-        if typedWord == target { return "✅ \(target)" }
+        if typedWord == target { return "✅ \(typedWord)" }
         if TypoChecker.isClose(typedWord, to: target) {
-            return "🔍 \(typedWord) → \(WordSplitter.splitDisplay(target))"
+            return "🔍 \(typedWord) (close!)"
         }
         return "❌ \(typedWord)"
     }
