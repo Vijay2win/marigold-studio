@@ -79,9 +79,10 @@ final class KokoroSpeechEngine {
             tokens: paths.tokens,
             dataDir: dataDir,
             lexicon: paths.lexicon)
-        // CoreML provider uses the Neural Engine/GPU on device;
-        // fall back to CPU if it cannot load (e.g. simulator).
-        for provider in ["coreml", "cpu"] {
+        // CPU only: the CoreML provider crashes inside ORT on
+        // this model (uncaught Ort::Exception), so it cannot be
+        // tried with a fallback.
+        for provider in ["cpu"] {
             let modelConfig = sherpaOnnxOfflineTtsModelConfig(
                 kokoro: kokoro,
                 numThreads: max(4, ProcessInfo.processInfo.activeProcessorCount),
