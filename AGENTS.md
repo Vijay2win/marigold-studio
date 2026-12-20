@@ -88,9 +88,10 @@ stored on-device.
 - **Pixel patterns** (`PatternModels.swift`): 8×8 grids of `PixelColor`
   raw values (0 = empty). The picture must be recognizable from the
   filled cells alone.
-- **Stories** (`StoryModels.swift`): 6 short sentences, one
-  comprehension question with 3 choices and a correct index. Sentences
-  are read aloud individually, so each must stand alone.
+- **Stories** (`StoryModels.swift`): 12 sentences and 4 comprehension
+  questions per story, each question with 3 choices and a correct
+  index, answerable from the story text. Sentences are read aloud
+  individually, so each must stand alone.
 - **Coloring pages** (`ColoringCatalog.swift`): 135 pages. Classics
   are hand-drawn `ColoringTemplate` outlines; the rest are detailed
   scenes composed by `SceneOutlineView` from a seed. Scene style is

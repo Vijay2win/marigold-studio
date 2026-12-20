@@ -99,12 +99,18 @@ final class MarigoldStudioTests: XCTestCase {
     }
 
     func testStoriesAreWellFormed() {
-        XCTAssertEqual(StoryLibrary.stories.count, 10)
+        XCTAssertEqual(StoryLibrary.stories.count, 12)
+        XCTAssertEqual(Set(StoryLibrary.stories.map(\.id)).count, 12)
+        XCTAssertEqual(Set(StoryLibrary.stories.map(\.title)).count, 12)
         for story in StoryLibrary.stories {
-            XCTAssertEqual(story.sentences.count, 6, story.id)
-            XCTAssertEqual(story.question.choices.count, 3, story.id)
-            XCTAssertTrue(story.question.choices.indices.contains(story.question.correctIndex),
-                          story.id)
+            XCTAssertGreaterThanOrEqual(story.sentences.count, 12, story.id)
+            XCTAssertEqual(story.questions.count, 4, story.id)
+            for question in story.questions {
+                XCTAssertEqual(question.choices.count, 3, story.id)
+                XCTAssertTrue(question.choices.indices.contains(question.correctIndex),
+                              story.id)
+                XCTAssertFalse(question.question.isEmpty, story.id)
+            }
             for sentence in story.sentences {
                 XCTAssertTrue(sentence.hasSuffix("."), "\(story.id): \(sentence)")
             }

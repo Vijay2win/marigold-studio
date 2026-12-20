@@ -57,9 +57,9 @@ tap away, and everything created is saved on the device.
 - **🌈 Pattern Play** — color-by-number pixel art, 20 pictures.
   Tap or drag to paint, peek at the finished picture, progress bar,
   checkmarks as squares land right.
-- **📖 Story Corner** — 10 read-along stories, 6 sentences each.
+- **📖 Story Corner** — 12 read-along stories, 12 sentences each.
   Tap any sentence to hear it, hear the whole story (normal or slow),
-  then answer one gentle comprehension question.
+  then answer four gentle comprehension questions, one at a time.
 - **🧠 Brain Games** — Memory Match (4 themes) and a Sorting Game
   (4 sorting sets: food/animal, sky/sea, big/small, warm/cool colors).
   Unlimited tries, everything spoken.

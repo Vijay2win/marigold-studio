@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Read-along stories: tap any sentence to hear it, read the whole story
-/// aloud, then answer one gentle question. Tapping sentences in order is
+/// aloud, then answer four gentle questions, one at a time. Tapping sentences in order is
 /// a calm, repeatable routine that builds sentence sense.
 struct StoryView: View {
     @EnvironmentObject private var appState: AppState
@@ -10,6 +10,8 @@ struct StoryView: View {
     @State private var selectedStory: ReadAlongStory? = nil
     @State private var highlightedSentence: Int? = nil
     @State private var pickedChoice: Int? = nil
+    @State private var questionIndex = 0
+    @State private var advanceToken = 0
     @State private var finishedStories: Set<String> = []
     @State private var celebration: String? = nil
 
@@ -21,6 +23,7 @@ struct StoryView: View {
                 storyPicker
             }
         }
+        .onDisappear { advanceToken += 1 }
         .studioPage()
         .navigationTitle("Stories")
         .navigationBarTitleDisplayMode(.inline)
@@ -61,7 +64,7 @@ struct StoryView: View {
                                     .font(.system(.title2, design: .rounded).weight(.bold))
                                     .foregroundStyle(StudioTheme.inkPrimary)
                                     .multilineTextAlignment(.leading)
-                                Text("\(story.sentences.count) sentences")
+                                Text("\(story.sentences.count) sentences · \(story.questions.count) questions")
                                     .font(.system(.headline, design: .rounded))
                                     .foregroundStyle(StudioTheme.inkSecondary)
                             }
@@ -84,6 +87,7 @@ struct StoryView: View {
             VStack(alignment: .leading, spacing: 22) {
                 HStack(spacing: 14) {
                     Button {
+                        advanceToken += 1
                         selectedStory = nil
                         speech.stop()
                     } label: {
@@ -157,34 +161,40 @@ struct StoryView: View {
     }
 
     private func questionCard(_ story: ReadAlongStory) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        let question = story.questions[min(questionIndex, story.questions.count - 1)]
+        return VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 Text("🤔").font(.system(size: 34))
-                Text(story.question.question)
-                    .font(.system(.title2, design: .rounded).weight(.bold))
-                    .foregroundStyle(StudioTheme.inkPrimary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Question \(questionIndex + 1) of \(story.questions.count)")
+                        .font(.system(.headline, design: .rounded).weight(.bold))
+                        .foregroundStyle(StudioTheme.inkSecondary)
+                    Text(question.question)
+                        .font(.system(.title2, design: .rounded).weight(.bold))
+                        .foregroundStyle(StudioTheme.inkPrimary)
+                }
                 Spacer()
-                SpeakButton(text: story.question.question, tint: StudioTheme.bookBlue)
+                SpeakButton(text: question.question, tint: StudioTheme.bookBlue)
             }
             HStack(spacing: 14) {
-                ForEach(Array(story.question.choices.enumerated()), id: \.offset) { index, choice in
+                ForEach(Array(question.choices.enumerated()), id: \.offset) { index, choice in
                     Button {
                         answer(story, choice: index)
                     } label: {
                         HStack(spacing: 8) {
                             if pickedChoice == index {
-                                Image(systemName: index == story.question.correctIndex
+                                Image(systemName: index == question.correctIndex
                                       ? "checkmark.circle.fill" : "arrow.counterclockwise.circle.fill")
                             }
                             Text(choice)
                                 .font(.system(.title3, design: .rounded).weight(.bold))
                         }
-                        .foregroundStyle(choiceForeground(story, index: index))
+                        .foregroundStyle(choiceForeground(question, index: index))
                         .padding(.horizontal, 22)
                         .padding(.vertical, 16)
                         .frame(maxWidth: .infinity)
                         .background(RoundedRectangle(cornerRadius: 18)
-                            .fill(choiceBackground(story, index: index)))
+                            .fill(choiceBackground(question, index: index)))
                         .overlay(RoundedRectangle(cornerRadius: 18)
                             .strokeBorder(StudioTheme.bookBlue.opacity(0.35), lineWidth: 1.5))
                     }
@@ -192,11 +202,11 @@ struct StoryView: View {
                 }
             }
             if let pickedChoice {
-                Text(pickedChoice == story.question.correctIndex
+                Text(pickedChoice == question.correctIndex
                      ? "Yes! Great remembering. 🌟"
                      : "Good try! Listen to the story again and pick another answer.")
                     .font(.system(.headline, design: .rounded).weight(.semibold))
-                    .foregroundStyle(pickedChoice == story.question.correctIndex
+                    .foregroundStyle(pickedChoice == question.correctIndex
                                      ? StudioTheme.successGreen : StudioTheme.artCoral)
             }
         }
@@ -204,32 +214,50 @@ struct StoryView: View {
         .studioCard(accent: StudioTheme.bookBlue, background: StudioTheme.bookBlueSoft)
     }
 
-    private func choiceForeground(_ story: ReadAlongStory, index: Int) -> Color {
+    private func choiceForeground(_ question: StoryQuestion, index: Int) -> Color {
         guard pickedChoice == index else { return StudioTheme.inkPrimary }
-        return index == story.question.correctIndex ? .white : StudioTheme.artCoral
+        return index == question.correctIndex ? .white : StudioTheme.artCoral
     }
 
-    private func choiceBackground(_ story: ReadAlongStory, index: Int) -> Color {
+    private func choiceBackground(_ question: StoryQuestion, index: Int) -> Color {
         guard pickedChoice == index else { return Color.white }
-        return index == story.question.correctIndex
+        return index == question.correctIndex
             ? StudioTheme.successGreen : StudioTheme.artCoralSoft
     }
 
     private func open(_ story: ReadAlongStory) {
+        advanceToken += 1
         selectedStory = story
         highlightedSentence = nil
         pickedChoice = nil
+        questionIndex = 0
     }
 
     private func answer(_ story: ReadAlongStory, choice: Int) {
+        let question = story.questions[min(questionIndex, story.questions.count - 1)]
+        // Ignore taps while a correct answer is celebrating / advancing.
+        if let pickedChoice, pickedChoice == question.correctIndex { return }
         pickedChoice = choice
-        if choice == story.question.correctIndex {
-            if !finishedStories.contains(story.id) {
-                finishedStories.insert(story.id)
-                appState.addStars(3)
-                celebration = "You answered the question about \(story.title). Wonderful reading!"
+        if choice == question.correctIndex {
+            let isLast = questionIndex >= story.questions.count - 1
+            speech.speak(isLast ? "Yes! Great remembering. You finished all the questions!"
+                                : "Yes! Great remembering.")
+            advanceToken += 1
+            let token = advanceToken
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                guard token == advanceToken, selectedStory?.id == story.id else { return }
+                if isLast {
+                    if !finishedStories.contains(story.id) {
+                        finishedStories.insert(story.id)
+                        appState.addStars(3)
+                    }
+                    celebration = "You answered all \(story.questions.count) questions about \(story.title). Wonderful reading!"
+                } else {
+                    questionIndex += 1
+                    pickedChoice = nil
+                    speech.speak(story.questions[questionIndex].question)
+                }
             }
-            speech.speak("Yes! Great remembering.")
         } else {
             speech.speak("Good try! Listen to the story again and pick another answer.")
         }
