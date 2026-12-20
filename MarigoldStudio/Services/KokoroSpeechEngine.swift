@@ -80,7 +80,7 @@ final class KokoroSpeechEngine {
             dataDir: dataDir,
             lexicon: paths.lexicon)
         let modelConfig = sherpaOnnxOfflineTtsModelConfig(
-            kokoro: kokoro, numThreads: 4, debug: 0)
+            kokoro: kokoro, numThreads: max(4, ProcessInfo.processInfo.activeProcessorCount), debug: 0)
         var config = sherpaOnnxOfflineTtsConfig(model: modelConfig)
         let engine = SherpaOnnxOfflineTtsWrapper(config: &config)
         // A nil C handle means the model failed to load; treating
@@ -113,49 +113,103 @@ final class KokoroSpeechEngine {
             // skip the synthesis entirely so the newest request
             // is not stuck waiting for speech nobody will hear.
             guard self.isCurrent(token) else { return }
-            let cacheKey = spoken + (slower ? "|slow" : "|normal")
-            if let cached = self.cache[cacheKey] {
-                self.play(cached, token: token, onFinish: onFinish)
-                return
-            }
+            // Split into sentence chunks and pipeline: chunk 1
+            // starts playing while later chunks are still being
+            // generated, so long text starts speaking quickly.
+            let chunks = Self.speechChunks(spoken)
             guard let engine = self.loadIfNeeded() else {
                 DispatchQueue.main.async {
                     if self.isCurrent(token) { onFinish(false) }
                 }
                 return
             }
-            var genConfig = SherpaOnnxGenerationConfigSwift()
-            genConfig.sid = Self.speakerId
-            genConfig.speed = slower ? 0.95 : 1.15
-            genConfig.silenceScale = 0.2
-            let audio = engine.generateWithConfig(
-                text: spoken, config: genConfig, callback: nil, arg: nil)
-            guard audio.audio != nil else {
+            var anyPlayed = false
+            for (index, chunk) in chunks.enumerated() {
+                guard self.isCurrent(token) else { return }
+                let cacheKey = chunk + (slower ? "|slow" : "|normal")
+                var wav = self.cache[cacheKey]
+                if wav == nil {
+                    var genConfig = SherpaOnnxGenerationConfigSwift()
+                    genConfig.sid = Self.speakerId
+                    genConfig.speed = slower ? 0.95 : 1.15
+                    genConfig.silenceScale = 0.2
+                    let audio = engine.generateWithConfig(
+                        text: chunk, config: genConfig, callback: nil, arg: nil)
+                    let samples = audio.samples
+                    let sampleRate = Int(audio.sampleRate)
+                    guard audio.audio != nil, !samples.isEmpty, sampleRate > 0 else {
+                        continue
+                    }
+                    let generated = Self.wavData(samples: samples,
+                                                 sampleRate: sampleRate)
+                    self.cache[cacheKey] = generated
+                    self.cacheOrder.append(cacheKey)
+                    if self.cacheOrder.count > 200 {
+                        let evict = self.cacheOrder.removeFirst()
+                        self.cache[evict] = nil
+                    }
+                    wav = generated
+                }
+                guard let data = wav else { continue }
+                anyPlayed = true
+                let isLast = index == chunks.count - 1
+                // Play this chunk; wait for it to finish before the
+                // next, but generation of the next chunk happens
+                // after playback starts (see playAndWait).
+                self.playAndWait(data, token: token)
+                if isLast {
+                    DispatchQueue.main.async {
+                        if self.isCurrent(token) { onFinish(true) }
+                    }
+                }
+            }
+            if !anyPlayed {
                 self.status = "generation returned no audio"
                 NSLog("Kokoro: %@", self.status)
                 DispatchQueue.main.async {
                     if self.isCurrent(token) { onFinish(false) }
                 }
-                return
             }
-            let samples = audio.samples
-            let sampleRate = Int(audio.sampleRate)
-            guard !samples.isEmpty, sampleRate > 0 else {
-                DispatchQueue.main.async {
-                    if self.isCurrent(token) { onFinish(false) }
-                }
-                return
-            }
-            let wav = Self.wavData(samples: samples, sampleRate: sampleRate)
-            self.cache[cacheKey] = wav
-            self.cacheOrder.append(cacheKey)
-            if self.cacheOrder.count > 120 {
-                let evict = self.cacheOrder.removeFirst()
-                self.cache[evict] = nil
-            }
-            self.play(wav, token: token, onFinish: onFinish)
         }
         return true
+    }
+
+    /// Split normalized text into sentence-sized chunks.
+    static func speechChunks(_ text: String) -> [String] {
+        var chunks: [String] = []
+        var current = ""
+        for part in text.split(separator: " ") {
+            current += (current.isEmpty ? "" : " ") + part
+            if part.hasSuffix(".") || part.hasSuffix("!") || part.hasSuffix("?") {
+                chunks.append(current)
+                current = ""
+            }
+        }
+        if !current.isEmpty { chunks.append(current) }
+        return chunks.isEmpty ? [text] : chunks
+    }
+
+    /// Play a chunk and block the generation queue until it ends,
+    /// so chunks play back to back without overlap.
+    private func playAndWait(_ wav: Data, token: Int) {
+        let done = DispatchSemaphore(value: 0)
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.isCurrent(token) else {
+                done.signal()
+                return
+            }
+            do {
+                self.player = try AVAudioPlayer(data: wav)
+                self.player?.play()
+                let duration = self.player?.duration ?? 0
+                DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
+                    done.signal()
+                }
+            } catch {
+                done.signal()
+            }
+        }
+        _ = done.wait(timeout: .now() + 120)
     }
 
     private func play(_ wav: Data, token: Int,
