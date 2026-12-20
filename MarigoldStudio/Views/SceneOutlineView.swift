@@ -13,7 +13,8 @@ struct SceneOutlineView: View {
             TemplateOutlineView(template: template)
         } else {
             Canvas { context, size in
-                var scene = Scene(context: context, size: size, seed: page.seed)
+                var scene = Scene(context: context, size: size, seed: page.seed,
+                                  variant: page.title.unicodeScalars.reduce(0) { $0 + Int($1.value) })
                 scene.draw(kind: page.kind)
             }
         }
@@ -40,11 +41,13 @@ private struct Scene {
     var context: GraphicsContext
     let size: CGSize
     var rng: SeededRandom
+    let variant: Int
 
-    init(context: GraphicsContext, size: CGSize, seed: Int) {
+    init(context: GraphicsContext, size: CGSize, seed: Int, variant: Int) {
         self.context = context
         self.size = size
         self.rng = SeededRandom(seed: seed)
+        self.variant = variant
     }
 
     private var w: CGFloat { size.width }
@@ -263,7 +266,91 @@ private struct Scene {
         circle(x, y - s * 0.45, s * 0.22)
     }
 
-    // MARK: Scenes (few elements, big shapes)
+    // MARK: Detail layers (the rich coloring-book look: pattern
+    // inside big shapes, organized, never random clutter)
+
+    private mutating func grassTufts(base: Double, count: Int) {
+        for _ in 0..<count {
+            let x = rng.range(0.03, 0.97)
+            let y = base + rng.range(0, 0.06)
+            curve([(x, y), (x - 0.01, y - 0.035)])
+            curve([(x + 0.012, y), (x + 0.012, y - 0.045)])
+            curve([(x + 0.024, y), (x + 0.034, y - 0.035)])
+        }
+    }
+
+    private mutating func leafCircles(x: Double, y: Double, r: Double) {
+        for _ in 0..<9 {
+            let a = rng.range(0, 2 * .pi)
+            let d = rng.range(0.15, 0.78) * r
+            circle(x + cos(a) * d, y + sin(a) * d * Double(w / h),
+                   rng.range(0.014, 0.026))
+        }
+    }
+
+    private mutating func stonePath(fromX: Double, fromY: Double) {
+        for i in 0..<4 {
+            let y = fromY + Double(i) * 0.035
+            let x = fromX + Double(i) * 0.018
+            var stone = Path()
+            stone.addEllipse(in: CGRect(x: w * (x - 0.035), y: h * y,
+                                        width: w * (0.07 + Double(i) * 0.012),
+                                        height: h * 0.028))
+            stroke(stone)
+        }
+    }
+
+    private mutating func fence(y: Double, from: Double, to: Double) {
+        curve([(from, y), (to, y)])
+        curve([(from, y + 0.04), (to, y + 0.04)])
+        var x = from
+        while x <= to {
+            curve([(x, y - 0.025), (x + 0.008, y - 0.04),
+                   (x + 0.016, y - 0.025), (x + 0.016, y + 0.06),
+                   (x, y + 0.06), (x, y - 0.025)], close: true)
+            x += 0.05
+        }
+    }
+
+    private mutating func castle(x: Double, base: Double, s: Double) {
+        // two towers + center keep, battlements, flags, arched gate
+        for (tx, th) in [(x - 0.13 * s, 0.34 * s), (x + 0.13 * s, 0.34 * s),
+                         (x, 0.44 * s)] {
+            var tower = Path()
+            tower.addRect(CGRect(x: w * (tx - 0.045 * s),
+                                 y: h * (base - th),
+                                 width: w * 0.09 * s, height: h * th))
+            fillWhite(tower)
+            stroke(tower)
+            for i in 0..<3 {
+                let bx = tx - 0.045 * s + Double(i) * 0.032 * s
+                var merlon = Path()
+                merlon.addRect(CGRect(x: w * bx, y: h * (base - th - 0.03 * s),
+                                      width: w * 0.02 * s, height: h * 0.03 * s))
+                fillWhite(merlon)
+                stroke(merlon)
+            }
+            curve([(tx, base - th - 0.03 * s), (tx, base - th - 0.11 * s)])
+            curve([(tx, base - th - 0.11 * s), (tx + 0.045 * s, base - th - 0.085 * s),
+                   (tx, base - th - 0.06 * s)], close: true)
+            circle(tx, base - th + 0.09 * s, 0.016 * s)
+            curve([(tx - 0.016 * s, base - th + 0.16 * s),
+                   (tx - 0.016 * s, base - th + 0.22 * s),
+                   (tx + 0.016 * s, base - th + 0.22 * s),
+                   (tx + 0.016 * s, base - th + 0.16 * s)])
+        }
+        var wall = Path()
+        wall.addRect(CGRect(x: w * (x - 0.13 * s), y: h * (base - 0.2 * s),
+                            width: w * 0.26 * s, height: h * 0.2 * s))
+        fillWhite(wall)
+        stroke(wall)
+        curve([(x - 0.04 * s, base), (x - 0.04 * s, base - 0.11 * s),
+               (x, base - 0.16 * s), (x + 0.04 * s, base - 0.11 * s),
+               (x + 0.04 * s, base)])
+        curve([(x, base - 0.155 * s), (x, base)])
+    }
+
+    // MARK: Scenes (big shapes, rich detail inside them)
 
     private mutating func landscape() {
         sun(x: rng.pick([0.15, 0.85]), y: 0.17, r: 0.055)
@@ -272,13 +359,19 @@ private struct Scene {
         mountain(x: 0.3, base: 0.64, width: 0.55, height: 0.4)
         mountain(x: 0.72, base: 0.64, width: 0.5, height: 0.32)
         hillBand(top: 0.7, lift: 0.05)
-        house(x: 0.38, base: 0.94, s: 1.15)
-        tree(x: 0.68, base: 0.94, height: 0.34)
+        if variant % 3 == 0 {
+            castle(x: 0.42, base: 0.95, s: 1.05)
+        } else {
+            house(x: 0.38, base: 0.94, s: 1.15)
+        }
+        tree(x: 0.72, base: 0.94, height: 0.36)
+        leafCircles(x: 0.72, y: 0.94 - 0.36 * 0.68, r: 0.11)
         pine(x: 0.13, base: 0.95, height: 0.3)
-        // winding path from the door
-        curve([(0.36, 0.94), (0.42, 1.02)])
-        curve([(0.41, 0.94), (0.52, 1.02)])
-        fewFlowers(base: 0.93, count: 5)
+        fence(y: 0.88, from: 0.8, to: 0.98)
+        stonePath(fromX: 0.4, fromY: 0.95)
+        grassTufts(base: 0.94, count: 10)
+        fewFlowers(base: 0.93, count: 7)
+        butterfly(x: 0.58, y: 0.42, s: 0.04)
     }
 
     private mutating func garden() {
@@ -291,7 +384,14 @@ private struct Scene {
         curve([(0.36, 0.92), (0.37, 0.6), (0.5, 0.46), (0.63, 0.6),
                (0.64, 0.92)])
         butterfly(x: 0.68, y: 0.36, s: 0.045)
-        fewFlowers(base: 0.9, count: 8)
+        butterfly(x: 0.3, y: 0.3, s: 0.035)
+        leafCircles(x: 0.15, y: 0.8 - 0.46 * 0.68, r: 0.13)
+        leafCircles(x: 0.87, y: 0.78 - 0.4 * 0.68, r: 0.12)
+        fence(y: 0.84, from: 0.02, to: 0.3)
+        fence(y: 0.84, from: 0.7, to: 0.98)
+        stonePath(fromX: 0.5, fromY: 0.93)
+        grassTufts(base: 0.92, count: 12)
+        fewFlowers(base: 0.9, count: 10)
     }
 
     private mutating func ocean() {
@@ -326,14 +426,31 @@ private struct Scene {
         curve([(0.83, 0.33), (0.875, 0.27), (0.92, 0.33)])
         curve([(0.77, 0.72), (0.83, 0.66), (0.92, 0.66), (0.98, 0.72)])
         // three gentle wave bands
+        bird(x: 0.66, y: 0.26, s: 0.026)
         for row in 0..<3 {
             let y = 0.74 + Double(row) * 0.09
             curve([(-0.02, y), (0.14, y - 0.045), (0.3, y), (0.46, y - 0.045),
                    (0.62, y), (0.78, y - 0.045), (0.94, y), (1.02, y - 0.03)])
         }
+        // fish between the waves
+        for (fx, fy) in [(0.18, 0.82), (0.55, 0.9), (0.8, 0.84)] {
+            curve([(fx - 0.045, fy), (fx, fy - 0.035), (fx + 0.045, fy),
+                   (fx, fy + 0.035), (fx - 0.045, fy)], close: true)
+            curve([(fx + 0.045, fy), (fx + 0.075, fy - 0.03),
+                   (fx + 0.075, fy + 0.03), (fx + 0.045, fy)], close: true)
+            circle(fx - 0.022, fy - 0.006, 0.006)
+        }
     }
 
     private mutating func animals() {
+        switch variant % 6 {
+        case 1: tigerFace(); return
+        case 2: owl(); return
+        case 3: sheep(); return
+        case 4: fox(); return
+        case 5: peacock(); return
+        default: break
+        }
         sun(x: 0.86, y: 0.16, r: 0.05)
         cloud(x: 0.22, y: 0.13, s: 0.075)
         hillBand(top: 0.62, lift: 0.05)
@@ -355,6 +472,178 @@ private struct Scene {
         }
         curve([(0.36, 0.54), (0.32, 0.66), (0.33, 0.74)])
         fewFlowers(base: 0.9, count: 5)
+    }
+
+    private mutating func tigerFace() {
+        sun(x: 0.88, y: 0.14, r: 0.045)
+        // ears
+        circle(0.3, 0.24, 0.075, fill: true)
+        circle(0.7, 0.24, 0.075, fill: true)
+        circle(0.3, 0.24, 0.038)
+        circle(0.7, 0.24, 0.038)
+        // big face
+        var face = Path()
+        face.addEllipse(in: CGRect(x: w * 0.24, y: h * 0.16,
+                                   width: w * 0.52, height: h * 0.72))
+        fillWhite(face)
+        stroke(face)
+        // stripes
+        for (sx, sy, ex, ey) in [(0.5, 0.18, 0.5, 0.3), (0.4, 0.2, 0.43, 0.31),
+                                 (0.6, 0.2, 0.57, 0.31), (0.27, 0.42, 0.38, 0.47),
+                                 (0.73, 0.42, 0.62, 0.47), (0.28, 0.58, 0.39, 0.58),
+                                 (0.72, 0.58, 0.61, 0.58)] {
+            curve([(sx, sy), ((sx + ex) / 2, (sy + ey) / 2 + 0.015), (ex, ey)])
+        }
+        // eyes, nose, muzzle, whiskers
+        circle(0.41, 0.44, 0.032)
+        circle(0.59, 0.44, 0.032)
+        circle(0.41, 0.44, 0.013)
+        circle(0.59, 0.44, 0.013)
+        curve([(0.465, 0.6), (0.535, 0.6), (0.5, 0.66), (0.465, 0.6)], close: true)
+        curve([(0.5, 0.66), (0.5, 0.71)])
+        curve([(0.5, 0.71), (0.45, 0.75), (0.41, 0.72)])
+        curve([(0.5, 0.71), (0.55, 0.75), (0.59, 0.72)])
+        for side in [-1.0, 1.0] {
+            for i in 0..<3 {
+                let y = 0.63 + Double(i) * 0.045
+                curve([(0.5 + side * 0.07, y), (0.5 + side * 0.2, y - 0.02)])
+            }
+        }
+        grassTufts(base: 0.94, count: 8)
+        fewFlowers(base: 0.93, count: 5)
+    }
+
+    private mutating func owl() {
+        cloud(x: 0.18, y: 0.13, s: 0.07)
+        circle(0.86, 0.16, 0.055)
+        circle(0.84, 0.14, 0.014)
+        // branch with leaves
+        curve([(0.08, 0.82), (0.5, 0.76), (0.94, 0.8)])
+        curve([(0.08, 0.86), (0.5, 0.8), (0.94, 0.84)])
+        leafCircles(x: 0.16, y: 0.72, r: 0.09)
+        leafCircles(x: 0.86, y: 0.7, r: 0.09)
+        // body
+        var body = Path()
+        body.addEllipse(in: CGRect(x: w * 0.34, y: h * 0.2,
+                                   width: w * 0.32, height: h * 0.58))
+        fillWhite(body)
+        stroke(body)
+        // ear tufts
+        curve([(0.38, 0.26), (0.34, 0.14), (0.45, 0.21)])
+        curve([(0.62, 0.26), (0.66, 0.14), (0.55, 0.21)])
+        // big eyes
+        circle(0.45, 0.38, 0.055)
+        circle(0.55, 0.38, 0.055)
+        circle(0.45, 0.38, 0.024)
+        circle(0.55, 0.38, 0.024)
+        curve([(0.475, 0.47), (0.525, 0.47), (0.5, 0.52), (0.475, 0.47)],
+              close: true)
+        // belly scallops + wings
+        for row in 0..<3 {
+            for col in 0..<3 {
+                let x = 0.44 + Double(col) * 0.06
+                let y = 0.58 + Double(row) * 0.07
+                curve([(x - 0.028, y), (x, y + 0.035), (x + 0.028, y)])
+            }
+        }
+        curve([(0.36, 0.42), (0.31, 0.62), (0.38, 0.72)])
+        curve([(0.64, 0.42), (0.69, 0.62), (0.62, 0.72)])
+        curve([(0.45, 0.78), (0.45, 0.83)])
+        curve([(0.55, 0.78), (0.55, 0.83)])
+    }
+
+    private mutating func sheep() {
+        sun(x: 0.14, y: 0.16, r: 0.05)
+        cloud(x: 0.6, y: 0.13, s: 0.08)
+        hillBand(top: 0.66, lift: 0.05)
+        fence(y: 0.72, from: 0.02, to: 0.3)
+        fence(y: 0.72, from: 0.72, to: 0.98)
+        // woolly body: overlapping scallop circles
+        for i in 0..<14 {
+            let a = Double(i) / 14 * 2 * .pi
+            circle(0.48 + cos(a) * 0.17, 0.56 + sin(a) * 0.15, 0.055,
+                   fill: true)
+        }
+        var body = Path()
+        body.addEllipse(in: CGRect(x: w * 0.32, y: h * 0.42,
+                                   width: w * 0.32, height: h * 0.28))
+        fillWhite(body)
+        for i in 0..<8 {
+            circle(rng.range(0.38, 0.58), rng.range(0.48, 0.64), 0.032)
+        }
+        // face + ears + topknot
+        circle(0.68, 0.52, 0.07, fill: true)
+        circle(0.655, 0.5, 0.011)
+        circle(0.705, 0.5, 0.011)
+        curve([(0.665, 0.57), (0.68, 0.59), (0.695, 0.57)])
+        circle(0.615, 0.47, 0.03, fill: true)
+        circle(0.745, 0.47, 0.03, fill: true)
+        circle(0.68, 0.435, 0.038, fill: true)
+        for lx in [0.4, 0.54] {
+            curve([(lx, 0.68), (lx, 0.86), (lx + 0.04, 0.86), (lx + 0.04, 0.68)])
+        }
+        grassTufts(base: 0.9, count: 12)
+        fewFlowers(base: 0.89, count: 7)
+    }
+
+    private mutating func fox() {
+        sun(x: 0.86, y: 0.15, r: 0.048)
+        hillBand(top: 0.7, lift: 0.05)
+        pine(x: 0.12, base: 0.88, height: 0.42)
+        pine(x: 0.9, base: 0.88, height: 0.36)
+        // ears
+        curve([(0.36, 0.34), (0.33, 0.14), (0.47, 0.26)], close: true)
+        curve([(0.64, 0.34), (0.67, 0.14), (0.53, 0.26)], close: true)
+        curve([(0.375, 0.3), (0.36, 0.19), (0.44, 0.26)])
+        curve([(0.625, 0.3), (0.64, 0.19), (0.56, 0.26)])
+        // face with cheek points
+        curve([(0.35, 0.32), (0.32, 0.52), (0.4, 0.72), (0.5, 0.8),
+               (0.6, 0.72), (0.68, 0.52), (0.65, 0.32), (0.5, 0.26),
+               (0.35, 0.32)], close: true)
+        curve([(0.36, 0.56), (0.44, 0.66), (0.5, 0.68), (0.56, 0.66),
+               (0.64, 0.56)])
+        circle(0.43, 0.46, 0.026)
+        circle(0.57, 0.46, 0.026)
+        circle(0.43, 0.46, 0.011)
+        circle(0.57, 0.46, 0.011)
+        curve([(0.47, 0.66), (0.53, 0.66), (0.5, 0.71), (0.47, 0.66)],
+              close: true)
+        grassTufts(base: 0.92, count: 10)
+        fewFlowers(base: 0.91, count: 6)
+    }
+
+    private mutating func peacock() {
+        sun(x: 0.12, y: 0.14, r: 0.045)
+        hillBand(top: 0.82, lift: 0.03)
+        // fan of tail feathers with eye spots
+        for i in 0..<9 {
+            let a = Double(i) / 8 * .pi
+            let ex = 0.5 + cos(a) * 0.36
+            let ey = 0.78 - sin(a) * 0.52
+            curve([(0.5, 0.78), ((0.5 + ex) / 2, (0.78 + ey) / 2), (ex, ey)])
+            circle(ex, ey, 0.045, fill: true)
+            circle(ex, ey, 0.024)
+            circle(ex, ey, 0.01)
+        }
+        // body, neck, head, crest
+        var body = Path()
+        body.addEllipse(in: CGRect(x: w * 0.44, y: h * 0.62,
+                                   width: w * 0.12, height: h * 0.2))
+        fillWhite(body)
+        stroke(body)
+        curve([(0.485, 0.64), (0.485, 0.5)])
+        curve([(0.515, 0.64), (0.515, 0.5)])
+        circle(0.5, 0.46, 0.038, fill: true)
+        circle(0.512, 0.45, 0.008)
+        curve([(0.535, 0.46), (0.57, 0.48), (0.535, 0.5)])
+        for dx in [-0.03, 0.0, 0.03] {
+            curve([(0.5, 0.43), (0.5 + dx, 0.36)])
+            circle(0.5 + dx, 0.345, 0.014)
+        }
+        curve([(0.48, 0.82), (0.48, 0.9)])
+        curve([(0.52, 0.82), (0.52, 0.9)])
+        grassTufts(base: 0.92, count: 10)
+        fewFlowers(base: 0.91, count: 6)
     }
 
     private mutating func city() {
