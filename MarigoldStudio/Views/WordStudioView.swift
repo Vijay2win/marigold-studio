@@ -238,6 +238,7 @@ struct TypingPracticeView: View {
     @State private var wordIndex: Int = 0
     @State private var typed: String = ""
     @State private var showSentenceHint = false
+    @State private var showSpellingHelp = false
     @State private var finishedCount: Int = 0
     @State private var celebration: String? = nil
     @FocusState private var fieldFocused: Bool
@@ -274,12 +275,14 @@ struct TypingPracticeView: View {
                 Text(practiceWord.emoji)
                     .font(.system(size: 84))
 
-                // Letter tiles: green when the typed letter matches
+                // Blank tiles: the word is NOT spelled out. She
+                // hears it and types from memory. Letters appear
+                // only when she asks for spelling help.
                 HStack(spacing: 8) {
                     ForEach(Array(practiceWord.word.enumerated()), id: \.offset) { index, letter in
                         let typedLetter: Character? = index < typedUpper.count
                             ? Array(typedUpper)[index] : nil
-                        Text(String(letter))
+                        Text(showSpellingHelp ? String(letter) : (typedLetter.map(String.init) ?? "·"))
                             .font(.system(size: 40, weight: .bold, design: .rounded))
                             .foregroundStyle(tileForeground(typed: typedLetter, answer: letter))
                             .frame(width: 56, height: 68)
@@ -287,6 +290,29 @@ struct TypingPracticeView: View {
                                 .fill(tileBackground(typed: typedLetter, answer: letter)))
                             .overlay(RoundedRectangle(cornerRadius: 14)
                                 .strokeBorder(StudioTheme.borderSoft, lineWidth: 1.2))
+                    }
+                }
+
+                if showSpellingHelp {
+                    VStack(spacing: 10) {
+                        Text("Split it and sound it out:")
+                            .font(.system(.headline, design: .rounded).weight(.semibold))
+                            .foregroundStyle(StudioTheme.inkSecondary)
+                        HStack(spacing: 10) {
+                            ForEach(Array(WordSplitter.split(practiceWord.word).enumerated()),
+                                    id: \.offset) { _, chunk in
+                                Text(chunk.uppercased())
+                                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                                    .foregroundStyle(StudioTheme.wordLavender)
+                                    .padding(.horizontal, 18)
+                                    .padding(.vertical, 10)
+                                    .background(RoundedRectangle(cornerRadius: 16)
+                                        .fill(StudioTheme.wordLavenderSoft))
+                            }
+                        }
+                        Text(practiceWord.word.map(String.init).joined(separator: " - "))
+                            .font(.system(.title3, design: .rounded).weight(.bold))
+                            .foregroundStyle(StudioTheme.inkPrimary)
                     }
                 }
 
@@ -326,6 +352,17 @@ struct TypingPracticeView: View {
                     .buttonStyle(StudioPillButtonStyle(background: StudioTheme.wordLavender))
 
                     Button {
+                        showSpellingHelp = true
+                        let chunks = WordSplitter.split(practiceWord.word)
+                        speech.speak("Let's split it. " + chunks.joined(separator: ", ")
+                                     + ". " + practiceWord.word.map(String.init).joined(separator: ", ")
+                                     + ". " + practiceWord.word.lowercased() + "!")
+                    } label: {
+                        Label("Help Me Spell", systemImage: "textformat.abc")
+                    }
+                    .buttonStyle(StudioSoftButtonStyle(tint: StudioTheme.bookBlue))
+
+                    Button {
                         showSentenceHint.toggle()
                         if showSentenceHint { speech.speak(practiceWord.sentence) }
                     } label: {
@@ -350,7 +387,10 @@ struct TypingPracticeView: View {
             .frame(maxWidth: .infinity)
             .studioCard(accent: Color(hex: category.accentHex))
         }
-        .onAppear { fieldFocused = true }
+        .onAppear {
+            fieldFocused = true
+            speech.speak(practiceWord.word.lowercased())
+        }
         .overlay {
             if let celebration {
                 CelebrationOverlay(title: "Perfect spelling! ⌨️",
@@ -377,7 +417,9 @@ struct TypingPracticeView: View {
     private func resetWord() {
         typed = ""
         showSentenceHint = false
+        showSpellingHelp = false
         fieldFocused = true
+        speech.speak(practiceWord.word.lowercased())
     }
 
     private func wordFinished() {
