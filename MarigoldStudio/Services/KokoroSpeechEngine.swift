@@ -18,6 +18,16 @@ final class KokoroSpeechEngine {
     private let queue = DispatchQueue(label: "kokoro.tts", qos: .userInitiated)
     private let lock = NSLock()
     private var generation = 0
+    /// Generated audio by normalized text + speed. Praise lines,
+    /// instructions, and repeated words replay instantly.
+    private var cache: [String: Data] = [:]
+    private var cacheOrder: [String] = []
+
+    /// Load the model in the background at app start so the first
+    /// tap does not pay the multi-second model load.
+    func preload() {
+        queue.async { [weak self] in _ = self?.loadIfNeeded() }
+    }
 
     /// Warm female reader (af_heart in Kokoro en-v0_19 voice list).
     static let speakerId = 3
@@ -103,6 +113,11 @@ final class KokoroSpeechEngine {
             // skip the synthesis entirely so the newest request
             // is not stuck waiting for speech nobody will hear.
             guard self.isCurrent(token) else { return }
+            let cacheKey = spoken + (slower ? "|slow" : "|normal")
+            if let cached = self.cache[cacheKey] {
+                self.play(cached, token: token, onFinish: onFinish)
+                return
+            }
             guard let engine = self.loadIfNeeded() else {
                 DispatchQueue.main.async {
                     if self.isCurrent(token) { onFinish(false) }
@@ -132,21 +147,32 @@ final class KokoroSpeechEngine {
                 return
             }
             let wav = Self.wavData(samples: samples, sampleRate: sampleRate)
-            DispatchQueue.main.async {
-                guard self.isCurrent(token) else { return }
-                do {
-                    self.player = try AVAudioPlayer(data: wav)
-                    self.player?.play()
-                    let duration = self.player?.duration ?? 0
-                    DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.1) {
-                        if self.isCurrent(token) { onFinish(true) }
-                    }
-                } catch {
-                    onFinish(false)
-                }
+            self.cache[cacheKey] = wav
+            self.cacheOrder.append(cacheKey)
+            if self.cacheOrder.count > 120 {
+                let evict = self.cacheOrder.removeFirst()
+                self.cache[evict] = nil
             }
+            self.play(wav, token: token, onFinish: onFinish)
         }
         return true
+    }
+
+    private func play(_ wav: Data, token: Int,
+                      onFinish: @escaping (Bool) -> Void) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.isCurrent(token) else { return }
+            do {
+                self.player = try AVAudioPlayer(data: wav)
+                self.player?.play()
+                let duration = self.player?.duration ?? 0
+                DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.1) {
+                    if self.isCurrent(token) { onFinish(true) }
+                }
+            } catch {
+                onFinish(false)
+            }
+        }
     }
 
     func stop() {

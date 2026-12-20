@@ -77,6 +77,7 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         super.init()
         synthesizer.delegate = self
         refreshVoice()
+        kokoro.preload()
     }
 
     func speak(_ text: String, slower: Bool = false) {
