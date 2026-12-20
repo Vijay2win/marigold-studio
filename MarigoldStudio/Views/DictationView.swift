@@ -12,7 +12,7 @@ struct DictationView: View {
     /// she finishes sentences: every 5 finished, one level up.
     @State private var level = 3
     @State private var finishedAtLevel = 0
-    static let sentencesPerLevelUp = 5
+    static let sentencesPerLevelUp = 3
     @State private var index = 0
     @State private var typed = ""
     @State private var finishedCount = 0
