@@ -96,6 +96,9 @@ struct PaintingCanvas: UIViewRepresentable {
 struct TemplateOutlineView: View {
     let template: ColoringTemplate
     var lineColor: Color = Color(hex: "C9BBA8")
+    /// Multiplier for every stroke; 1 keeps the small-tile default,
+    /// the big canvas passes a bigger value.
+    var lineWidthScale: CGFloat = 1
 
     var body: some View {
         GeometryReader { geo in
@@ -112,36 +115,36 @@ struct TemplateOutlineView: View {
                 case .mandala:
                     ForEach(0..<4, id: \.self) { i in
                         Circle()
-                            .stroke(lineColor, lineWidth: 2)
+                            .stroke(lineColor, lineWidth: 2 * lineWidthScale)
                             .frame(width: r * 2 * CGFloat(1.0 - Double(i) * 0.22),
                                    height: r * 2 * CGFloat(1.0 - Double(i) * 0.22))
                             .position(x: cx, y: cy)
                     }
                     ForEach(0..<12, id: \.self) { i in
                         Ellipse()
-                            .stroke(lineColor, lineWidth: 2)
+                            .stroke(lineColor, lineWidth: 2 * lineWidthScale)
                             .frame(width: r * 0.34, height: r * 0.72)
                             .offset(y: -r * 0.58)
                             .rotationEffect(.degrees(Double(i) * 30))
                             .position(x: cx, y: cy)
                     }
                 case .butterfly:
-                    Ellipse().stroke(lineColor, lineWidth: 2.5)
+                    Ellipse().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.28, height: r * 1.5).position(x: cx, y: cy)
                     ForEach([-1.0, 1.0], id: \.self) { side in
-                        Ellipse().stroke(lineColor, lineWidth: 2.5)
+                        Ellipse().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                             .frame(width: r * 1.05, height: r * 0.85)
                             .rotationEffect(.degrees(side * -28))
                             .position(x: cx + side * r * 0.62, y: cy - r * 0.38)
-                        Ellipse().stroke(lineColor, lineWidth: 2.5)
+                        Ellipse().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                             .frame(width: r * 0.9, height: r * 0.72)
                             .rotationEffect(.degrees(side * 24))
                             .position(x: cx + side * r * 0.55, y: cy + r * 0.42)
-                        Circle().stroke(lineColor, lineWidth: 2)
+                        Circle().stroke(lineColor, lineWidth: 2 * lineWidthScale)
                             .frame(width: r * 0.34, height: r * 0.34)
                             .position(x: cx + side * r * 0.62, y: cy - r * 0.38)
                     }
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.36, height: r * 0.36)
                         .position(x: cx, y: cy - r * 0.88)
                 case .stainedGlass:
@@ -149,45 +152,45 @@ struct TemplateOutlineView: View {
                         Path { p in
                             p.move(to: CGPoint(x: w * CGFloat(i) / 4, y: 0))
                             p.addLine(to: CGPoint(x: w * CGFloat(i) / 4, y: h))
-                        }.stroke(lineColor, lineWidth: 2)
+                        }.stroke(lineColor, lineWidth: 2 * lineWidthScale)
                         Path { p in
                             p.move(to: CGPoint(x: 0, y: h * CGFloat(i) / 4))
                             p.addLine(to: CGPoint(x: w, y: h * CGFloat(i) / 4))
-                        }.stroke(lineColor, lineWidth: 2)
+                        }.stroke(lineColor, lineWidth: 2 * lineWidthScale)
                     }
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 1.1, height: r * 1.1).position(x: cx, y: cy)
-                    DiamondShape().stroke(lineColor, lineWidth: 2.5)
+                    DiamondShape().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 1.5, height: r * 1.5).position(x: cx, y: cy)
                 case .oceanWaves:
                     ForEach(0..<6, id: \.self) { row in
                         WavePath(amplitude: 26, wavelength: 150)
-                            .stroke(lineColor, lineWidth: 2.5)
+                            .stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                             .frame(height: 60)
                             .offset(y: -h / 2 + 70 + CGFloat(row) * (h - 120) / 5)
                     }
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: 110, height: 110)
                         .position(x: w - 110, y: 110)
                 case .mountainSunset:
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.62, height: r * 0.62)
                         .position(x: cx, y: h * 0.34)
-                    TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                    TriangleShape().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: w * 0.62, height: h * 0.52)
                         .position(x: w * 0.34, y: h * 0.72)
-                    TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                    TriangleShape().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: w * 0.55, height: h * 0.42)
                         .position(x: w * 0.72, y: h * 0.78)
                     Path { p in
                         p.move(to: CGPoint(x: 0, y: h * 0.94))
                         p.addLine(to: CGPoint(x: w, y: h * 0.94))
-                    }.stroke(lineColor, lineWidth: 2.5)
+                    }.stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                 case .cozyCat:
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 1.25, height: r * 1.25).position(x: cx, y: cy + r * 0.1)
                     ForEach([-1.0, 1.0], id: \.self) { side in
-                        TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                        TriangleShape().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                             .frame(width: r * 0.5, height: r * 0.55)
                             .position(x: cx + side * r * 0.48, y: cy - r * 0.62)
                         Circle().fill(lineColor)
@@ -198,24 +201,24 @@ struct TemplateOutlineView: View {
                                 let y = cy + r * 0.28 + CGFloat(i - 1) * 16
                                 p.move(to: CGPoint(x: cx + side * r * 0.22, y: y))
                                 p.addLine(to: CGPoint(x: cx + side * r * 0.85, y: y + CGFloat(i - 1) * 10))
-                            }.stroke(lineColor, lineWidth: 2)
+                            }.stroke(lineColor, lineWidth: 2 * lineWidthScale)
                         }
                     }
-                    Ellipse().stroke(lineColor, lineWidth: 2)
+                    Ellipse().stroke(lineColor, lineWidth: 2 * lineWidthScale)
                         .frame(width: r * 0.22, height: r * 0.14)
                         .position(x: cx, y: cy + r * 0.28)
                 case .spacePlanets:
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.95, height: r * 0.95)
                         .position(x: cx - r * 0.25, y: cy)
-                    Ellipse().stroke(lineColor, lineWidth: 2.5)
+                    Ellipse().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 1.7, height: r * 0.42)
                         .rotationEffect(.degrees(-16))
                         .position(x: cx - r * 0.25, y: cy + r * 0.08)
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.5, height: r * 0.5)
                         .position(x: cx + r * 0.85, y: cy - r * 0.62)
-                    Circle().stroke(lineColor, lineWidth: 2)
+                    Circle().stroke(lineColor, lineWidth: 2 * lineWidthScale)
                         .frame(width: r * 0.34, height: r * 0.34)
                         .position(x: cx + r * 0.7, y: cy + r * 0.68)
                     ForEach(0..<14, id: \.self) { i in
@@ -229,7 +232,7 @@ struct TemplateOutlineView: View {
                 case .geometricQuilt:
                     ForEach(0..<4, id: \.self) { row in
                         ForEach(0..<5, id: \.self) { col in
-                            DiamondShape().stroke(lineColor, lineWidth: 2)
+                            DiamondShape().stroke(lineColor, lineWidth: 2 * lineWidthScale)
                                 .frame(width: w / 5, height: h / 4)
                                 .position(x: w * (CGFloat(col) + 0.5) / 5,
                                           y: h * (CGFloat(row) + 0.5) / 4)
@@ -244,17 +247,17 @@ struct TemplateOutlineView: View {
                                      startAngle: .degrees(180),
                                      endAngle: .degrees(0),
                                      clockwise: false)
-                        }.stroke(lineColor, lineWidth: 2.5)
+                        }.stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                     }
                     ForEach([-1.0, 1.0], id: \.self) { side in
-                        Ellipse().stroke(lineColor, lineWidth: 2.5)
+                        Ellipse().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                             .frame(width: r * 0.85, height: r * 0.42)
                             .position(x: cx + side * r * 1.22, y: h * 0.82)
-                        Circle().stroke(lineColor, lineWidth: 2)
+                        Circle().stroke(lineColor, lineWidth: 2 * lineWidthScale)
                             .frame(width: r * 0.42, height: r * 0.42)
                             .position(x: cx + side * r * 1.05, y: h * 0.74)
                     }
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.5, height: r * 0.5)
                         .position(x: w * 0.88, y: h * 0.16)
                 case .flowerGarden:
@@ -262,20 +265,20 @@ struct TemplateOutlineView: View {
                         let fx = w * (0.14 + CGFloat(i) * 0.18)
                         let fy = h * (i % 2 == 0 ? 0.34 : 0.46)
                         ForEach(0..<8, id: \.self) { petal in
-                            Ellipse().stroke(lineColor, lineWidth: 2)
+                            Ellipse().stroke(lineColor, lineWidth: 2 * lineWidthScale)
                                 .frame(width: r * 0.2, height: r * 0.4)
                                 .offset(y: -r * 0.24)
                                 .rotationEffect(.degrees(Double(petal) * 45))
                                 .position(x: fx, y: fy)
                         }
-                        Circle().stroke(lineColor, lineWidth: 2)
+                        Circle().stroke(lineColor, lineWidth: 2 * lineWidthScale)
                             .frame(width: r * 0.26, height: r * 0.26)
                             .position(x: fx, y: fy)
                         Path { p in
                             p.move(to: CGPoint(x: fx, y: fy + r * 0.2))
                             p.addLine(to: CGPoint(x: fx, y: h * 0.92))
-                        }.stroke(lineColor, lineWidth: 2.5)
-                        Ellipse().stroke(lineColor, lineWidth: 2)
+                        }.stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
+                        Ellipse().stroke(lineColor, lineWidth: 2 * lineWidthScale)
                             .frame(width: r * 0.34, height: r * 0.16)
                             .rotationEffect(.degrees(-30))
                             .position(x: fx + r * 0.16, y: h * 0.72)
@@ -283,12 +286,12 @@ struct TemplateOutlineView: View {
                     Path { p in
                         p.move(to: CGPoint(x: 0, y: h * 0.92))
                         p.addLine(to: CGPoint(x: w, y: h * 0.92))
-                    }.stroke(lineColor, lineWidth: 2.5)
+                    }.stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                 case .tropicalFish:
-                    Ellipse().stroke(lineColor, lineWidth: 2.5)
+                    Ellipse().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 1.7, height: r * 1.0)
                         .position(x: cx - r * 0.18, y: cy)
-                    TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                    TriangleShape().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.72, height: r * 0.95)
                         .rotationEffect(.degrees(-90))
                         .position(x: cx + r * 0.92, y: cy)
@@ -301,33 +304,33 @@ struct TemplateOutlineView: View {
                             p.move(to: CGPoint(x: x, y: cy - r * 0.46))
                             p.addQuadCurve(to: CGPoint(x: x, y: cy + r * 0.46),
                                            control: CGPoint(x: x + r * 0.16, y: cy))
-                        }.stroke(lineColor, lineWidth: 2)
+                        }.stroke(lineColor, lineWidth: 2 * lineWidthScale)
                     }
-                    Ellipse().stroke(lineColor, lineWidth: 2)
+                    Ellipse().stroke(lineColor, lineWidth: 2 * lineWidthScale)
                         .frame(width: r * 0.42, height: r * 0.24)
                         .rotationEffect(.degrees(28))
                         .position(x: cx - r * 0.1, y: cy + r * 0.24)
                     ForEach(0..<6, id: \.self) { i in
-                        Circle().stroke(lineColor, lineWidth: 2)
+                        Circle().stroke(lineColor, lineWidth: 2 * lineWidthScale)
                             .frame(width: CGFloat(18 + i * 7), height: CGFloat(18 + i * 7))
                             .position(x: cx - r * 1.05 + CGFloat(i % 3) * 34,
                                       y: cy - r * 0.55 - CGFloat(i / 3) * 52)
                     }
                 case .cozyHouse:
-                    Rectangle().stroke(lineColor, lineWidth: 2.5)
+                    Rectangle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 1.45, height: r * 1.05)
                         .position(x: cx, y: cy + r * 0.34)
-                    TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                    TriangleShape().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 1.85, height: r * 0.8)
                         .position(x: cx, y: cy - r * 0.58)
-                    Rectangle().stroke(lineColor, lineWidth: 2.5)
+                    Rectangle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.42, height: r * 0.72)
                         .position(x: cx, y: cy + r * 0.52)
-                    Circle().stroke(lineColor, lineWidth: 2)
+                    Circle().stroke(lineColor, lineWidth: 2 * lineWidthScale)
                         .frame(width: 12, height: 12)
                         .position(x: cx + r * 0.13, y: cy + r * 0.52)
                     ForEach([-1.0, 1.0], id: \.self) { side in
-                        Rectangle().stroke(lineColor, lineWidth: 2.5)
+                        Rectangle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                             .frame(width: r * 0.42, height: r * 0.42)
                             .position(x: cx + side * r * 0.48, y: cy + r * 0.14)
                         Path { p in
@@ -336,36 +339,36 @@ struct TemplateOutlineView: View {
                             p.addLine(to: CGPoint(x: wx, y: cy + r * 0.35))
                             p.move(to: CGPoint(x: wx - r * 0.21, y: cy + r * 0.14))
                             p.addLine(to: CGPoint(x: wx + r * 0.21, y: cy + r * 0.14))
-                        }.stroke(lineColor, lineWidth: 1.8)
+                        }.stroke(lineColor, lineWidth: 1.8 * lineWidthScale)
                     }
-                    Rectangle().stroke(lineColor, lineWidth: 2.5)
+                    Rectangle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.26, height: r * 0.5)
                         .position(x: cx + r * 0.58, y: cy - r * 0.72)
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.46, height: r * 0.46)
                         .position(x: w * 0.12, y: h * 0.16)
                     Path { p in
                         p.move(to: CGPoint(x: 0, y: h * 0.9))
                         p.addLine(to: CGPoint(x: w, y: h * 0.9))
-                    }.stroke(lineColor, lineWidth: 2.5)
+                    }.stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                 case .rocketShip:
-                    Ellipse().stroke(lineColor, lineWidth: 2.5)
+                    Ellipse().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.78, height: r * 1.7)
                         .position(x: cx, y: cy - r * 0.18)
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.4, height: r * 0.4)
                         .position(x: cx, y: cy - r * 0.48)
                     ForEach([-1.0, 1.0], id: \.self) { side in
-                        TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                        TriangleShape().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                             .frame(width: r * 0.52, height: r * 0.78)
                             .rotationEffect(.degrees(side * 24))
                             .position(x: cx + side * r * 0.52, y: cy + r * 0.52)
                     }
-                    TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                    TriangleShape().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.5, height: r * 0.72)
                         .rotationEffect(.degrees(180))
                         .position(x: cx, y: cy + r * 0.98)
-                    TriangleShape().stroke(lineColor, lineWidth: 2)
+                    TriangleShape().stroke(lineColor, lineWidth: 2 * lineWidthScale)
                         .frame(width: r * 0.28, height: r * 0.44)
                         .rotationEffect(.degrees(180))
                         .position(x: cx, y: cy + r * 0.92)
@@ -377,11 +380,11 @@ struct TemplateOutlineView: View {
                             .foregroundStyle(lineColor)
                             .position(x: cx + cos(angle) * dist, y: cy + sin(angle) * dist * 0.85)
                     }
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.44, height: r * 0.44)
                         .position(x: w * 0.86, y: h * 0.18)
                 case .iceCream:
-                    TriangleShape().stroke(lineColor, lineWidth: 2.5)
+                    TriangleShape().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.95, height: r * 1.25)
                         .rotationEffect(.degrees(180))
                         .position(x: cx, y: cy + r * 0.55)
@@ -391,25 +394,25 @@ struct TemplateOutlineView: View {
                             let half = r * (0.42 - CGFloat(i) * 0.09)
                             p.move(to: CGPoint(x: cx - half, y: y))
                             p.addLine(to: CGPoint(x: cx + half, y: y))
-                        }.stroke(lineColor, lineWidth: 1.8)
+                        }.stroke(lineColor, lineWidth: 1.8 * lineWidthScale)
                     }
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.92, height: r * 0.92)
                         .position(x: cx - r * 0.36, y: cy - r * 0.28)
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.92, height: r * 0.92)
                         .position(x: cx + r * 0.36, y: cy - r * 0.28)
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.85, height: r * 0.85)
                         .position(x: cx, y: cy - r * 0.78)
-                    Circle().stroke(lineColor, lineWidth: 2.5)
+                    Circle().stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                         .frame(width: r * 0.24, height: r * 0.24)
                         .position(x: cx, y: cy - r * 1.32)
                     Path { p in
                         p.move(to: CGPoint(x: cx, y: cy - r * 1.44))
                         p.addQuadCurve(to: CGPoint(x: cx + r * 0.24, y: cy - r * 1.66),
                                        control: CGPoint(x: cx + r * 0.06, y: cy - r * 1.62))
-                    }.stroke(lineColor, lineWidth: 2.5)
+                    }.stroke(lineColor, lineWidth: 2.5 * lineWidthScale)
                 }
             }
         }
@@ -481,7 +484,7 @@ struct ArtStudioView: View {
     @EnvironmentObject private var speech: SpeechService
 
     @State private var canvasView = PKCanvasView()
-    @State private var page: ColoringPage = ColoringCatalog.pages[0]
+    @State private var page: ColoringPage = ColoringCatalog.allPages[0]
     @State private var pendingPage: ColoringPage? = nil
     @State private var showPicker = false
     @State private var saveThenSwitch = false
@@ -835,10 +838,12 @@ struct ArtStudioView: View {
         let drawingImage = canvasView.drawing.image(
             from: CGRect(origin: .zero, size: size), scale: 2
         )
-        // Composite: white paper + template guide lines + her paint on top.
+        // Composite: white paper + heavy template lines + her paint.
         let renderer = UIGraphicsImageRenderer(size: size)
         let templateImage = ImageRenderer(
-            content: SceneOutlineView(page: page)
+            content: SceneOutlineView(page: page,
+                                      lineWidthScale: CanvasInk.lineWidthScale,
+                                      lineColor: CanvasInk.swiftUIColor)
                 .frame(width: size.width, height: size.height)
         ).uiImage
         let finalImage = renderer.image { _ in
@@ -871,11 +876,14 @@ struct ArtStudioView: View {
     }
 
     /// Render the outline into the canvas so pinch zoom and pan move
-    /// outline and paint together, perfectly aligned.
+    /// outline and paint together, perfectly aligned. Uses the heavier
+    /// canvas ink so lines stay readable under colorful paint.
     private func renderOutline() {
         guard canvasSize.width > 10, canvasSize.height > 10 else { return }
         let renderer = ImageRenderer(
-            content: SceneOutlineView(page: page)
+            content: SceneOutlineView(page: page,
+                                      lineWidthScale: CanvasInk.lineWidthScale,
+                                      lineColor: CanvasInk.swiftUIColor)
                 .frame(width: canvasSize.width, height: canvasSize.height))
         renderer.scale = 2
         outlineImage = renderer.uiImage
@@ -1002,7 +1010,7 @@ struct ColoringPickerView: View {
                 ScrollView {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 16)],
                               spacing: 16) {
-                        ForEach(ColoringCatalog.pages(in: category)) { page in
+                        ForEach(ColoringCatalog.allPages(in: category)) { page in
                             Button {
                                 onPick(page)
                                 dismiss()

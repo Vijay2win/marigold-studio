@@ -15,7 +15,7 @@ tap away, and everything created is saved on the device.
 - **🎨 Art Studio** — Finger or Apple Pencil painting (PencilKit) with
   marker / pencil / crayon / eraser, a color palette plus a full color
   picker, brush size, and undo/redo, all in one slim icon toolbar so
-  the canvas owns the screen. **135 coloring pages** in a thumbnail
+  the canvas owns the screen. **128 coloring pages** in a thumbnail
   picker with categories (Classics, Landscapes, Gardens, Ocean,
   Animals, City & Home, Space, Patterns): detailed scenes with houses,
   trees, mountains, rivers, fences and flowers, plus mandalas and

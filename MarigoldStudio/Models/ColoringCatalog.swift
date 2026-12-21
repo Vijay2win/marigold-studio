@@ -16,6 +16,7 @@ struct ColoringPage: Identifiable, Equatable {
         case space
         case mandala
         case quilt
+        case downloadedImage(String)
     }
 
     let id: String
@@ -125,4 +126,15 @@ enum ColoringCatalog {
             "Ocean Quilt", "Sunset Quilt", "Festival Quilt",
             "Meadow Quilt", "Rainbow Quilt"
         ])
+    private static let crayolaArt: [ColoringPage] = [
+        ColoringPage(id: "crayola-penguin", title: "Penguin", category: "Animals", emoji: "🐧", kind: .downloadedImage("penguin"), seed: 9001),
+        ColoringPage(id: "crayola-flamingo", title: "Flamingo", category: "Animals", emoji: "🦩", kind: .downloadedImage("flamingo"), seed: 9002),
+        ColoringPage(id: "crayola-shark", title: "Shark", category: "Animals", emoji: "🦈", kind: .downloadedImage("shark"), seed: 9003),
+        ColoringPage(id: "crayola-panda", title: "Panda", category: "Animals", emoji: "🐼", kind: .downloadedImage("panda"), seed: 9004),
+        ColoringPage(id: "crayola-foxes", title: "Woodland Foxes", category: "Animals", emoji: "🦊", kind: .downloadedImage("foxes"), seed: 9005),
+        ColoringPage(id: "crayola-horses", title: "Horse Friends", category: "Animals", emoji: "🐴", kind: .downloadedImage("horses"), seed: 9006),
+        ColoringPage(id: "crayola-pasta", title: "Pasta Night", category: "Food", emoji: "🍝", kind: .downloadedImage("pasta"), seed: 9007),
+        ColoringPage(id: "crayola-pbj", title: "PB&J Bike Ride", category: "Food", emoji: "🥪", kind: .downloadedImage("pbj"), seed: 9008),
+    ]
+    static let allPages: [ColoringPage] = pages + crayolaArt
 }

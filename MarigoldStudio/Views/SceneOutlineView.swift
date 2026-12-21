@@ -5,16 +5,51 @@ import SwiftUI
 /// shapes, smooth curves everywhere, thick rounded strokes, and
 /// closed regions a child can actually color inside. If it looks
 /// busy, it is wrong.
+///
+/// `lineColor` and `lineWidthScale` let the caller make the outlines
+/// heavier for the big canvas (see `CanvasInk`). The thumbnail picker
+/// keeps the light default so small tiles do not turn into ink.
 struct SceneOutlineView: View {
     let page: ColoringPage
+    var lineWidthScale: CGFloat = 1
+    var lineColor: Color? = nil
+
+    private var resolvedLineColor: Color {
+        lineColor ?? CanvasInk.swiftUIColor
+    }
+    private var uiLineColor: UIColor {
+        UIColor(resolvedLineColor)
+    }
 
     var body: some View {
         if case .classic(let template) = page.kind {
-            TemplateOutlineView(template: template)
+            TemplateOutlineView(template: template,
+                                lineColor: resolvedLineColor,
+                                lineWidthScale: lineWidthScale)
+        } else if case .downloadedImage(let imageName) = page.kind {
+            // Display downloaded Crayola artwork
+            if let uiImage = UIImage(named: imageName),
+               let cgImage = uiImage.cgImage {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .accessibilityLabel(page.title)
+            } else {
+                // Fallback to generated scene if image not found
+                Canvas { context, size in
+                    var scene = Scene(context: context, size: size, seed: page.seed,
+                                      variant: page.title.unicodeScalars.reduce(0) { $0 + Int($1.value) })
+                    scene.lineColor = uiLineColor
+                    scene.lineWidthScale = lineWidthScale
+                    scene.draw(kind: page.kind)
+                }
+            }
         } else {
             Canvas { context, size in
                 var scene = Scene(context: context, size: size, seed: page.seed,
                                   variant: page.title.unicodeScalars.reduce(0) { $0 + Int($1.value) })
+                scene.lineColor = uiLineColor
+                scene.lineWidthScale = lineWidthScale
                 scene.draw(kind: page.kind)
             }
         }
@@ -42,6 +77,10 @@ private struct Scene {
     let size: CGSize
     var rng: SeededRandom
     let variant: Int
+    /// Ink for every line, and a multiplier so the same drawing can
+    /// render thin in a thumbnail and heavy on the canvas.
+    var lineColor: UIColor = CanvasInk.color
+    var lineWidthScale: CGFloat = 1
 
     init(context: GraphicsContext, size: CGSize, seed: Int, variant: Int) {
         self.context = context
@@ -52,8 +91,8 @@ private struct Scene {
 
     private var w: CGFloat { size.width }
     private var h: CGFloat { size.height }
-    private var lineWidth: CGFloat { max(2.2, min(w, h) / 210) }
-    private var ink: Color { StudioTheme.inkPrimary.opacity(0.72) }
+    private var lineWidth: CGFloat { max(2.2, min(w, h) / 210) * lineWidthScale }
+    private var ink: Color { Color(lineColor) }
 
     mutating func draw(kind: ColoringPage.Kind) {
         switch kind {
@@ -66,6 +105,7 @@ private struct Scene {
         case .mandala: mandala()
         case .quilt: quilt()
         case .classic: break
+        case .downloadedImage: break  // Raster images rendered separately
         }
     }
 
