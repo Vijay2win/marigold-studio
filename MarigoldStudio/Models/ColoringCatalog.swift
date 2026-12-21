@@ -32,10 +32,10 @@ struct ColoringPage: Identifiable, Equatable {
 enum ColoringCatalog {
     static let categories = ["All", "Classics", "Landscapes", "Gardens",
                              "Ocean", "Animals", "City & Home", "Space",
-                             "Patterns"]
+                             "Patterns", "Food"]
 
     static let pages: [ColoringPage] = classics + landscapes + gardens
-        + ocean + animals + city + space + patterns
+        + ocean + animals + city + space + patterns + crayolaArt
 
     static func pages(in category: String) -> [ColoringPage] {
         category == "All" ? pages : pages.filter { $0.category == category }
@@ -136,5 +136,5 @@ enum ColoringCatalog {
         ColoringPage(id: "crayola-pasta", title: "Pasta Night", category: "Food", emoji: "🍝", kind: .downloadedImage("pasta"), seed: 9007),
         ColoringPage(id: "crayola-pbj", title: "PB&J Bike Ride", category: "Food", emoji: "🥪", kind: .downloadedImage("pbj"), seed: 9008),
     ]
-    static let allPages: [ColoringPage] = pages + crayolaArt
+
 }

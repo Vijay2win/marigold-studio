@@ -484,7 +484,7 @@ struct ArtStudioView: View {
     @EnvironmentObject private var speech: SpeechService
 
     @State private var canvasView = PKCanvasView()
-    @State private var page: ColoringPage = ColoringCatalog.allPages[0]
+    @State private var page: ColoringPage = ColoringCatalog.pages[0]
     @State private var pendingPage: ColoringPage? = nil
     @State private var showPicker = false
     @State private var saveThenSwitch = false
@@ -986,60 +986,22 @@ struct SaveArtworkSheet: View {
 
 
 /// Full-page picture chooser: category chips and a thumbnail grid so
-/// she can see and pick what inspires her. 135 pages in all.
+/// she can see and pick what inspires her.
 struct ColoringPickerView: View {
     @Environment(\.dismiss) private var dismiss
     let current: ColoringPage
     let onPick: (ColoringPage) -> Void
     @State private var category = "All"
 
+    private var shownPages: [ColoringPage] {
+        ColoringCatalog.pages(in: category)
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 14) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        ForEach(ColoringCatalog.categories, id: \.self) { item in
-                            ChoiceChip(text: item, accent: StudioTheme.artCoral,
-                                       isSelected: category == item) {
-                                category = item
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                }
-                ScrollView {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 16)],
-                              spacing: 16) {
-                        ForEach(ColoringCatalog.allPages(in: category)) { page in
-                            Button {
-                                onPick(page)
-                                dismiss()
-                            } label: {
-                                VStack(spacing: 8) {
-                                    SceneOutlineView(page: page)
-                                        .frame(height: 170)
-                                        .frame(maxWidth: .infinity)
-                                        .background(RoundedRectangle(cornerRadius: 18)
-                                            .fill(Color.white))
-                                        .overlay(RoundedRectangle(cornerRadius: 18)
-                                            .strokeBorder(page.id == current.id
-                                                          ? StudioTheme.artCoral
-                                                          : StudioTheme.borderSoft,
-                                                          lineWidth: page.id == current.id ? 3.5 : 1.5))
-                                        .clipShape(RoundedRectangle(cornerRadius: 18))
-                                    Text("\(page.emoji) \(page.title)")
-                                        .font(.system(.headline, design: .rounded).weight(.semibold))
-                                        .foregroundStyle(StudioTheme.inkPrimary)
-                                        .lineLimit(1)
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(page.title)
-                            .accessibilityAddTraits(page.id == current.id ? [.isSelected] : [])
-                        }
-                    }
-                    .padding(20)
-                }
+                categoryChips
+                gridScroll
             }
             .padding(.top, 14)
             .studioPage()
@@ -1052,5 +1014,79 @@ struct ColoringPickerView: View {
                 }
             }
         }
+    }
+
+    private var categoryChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                ForEach(ColoringCatalog.categories, id: \.self) { item in
+                    ChoiceChip(text: item, accent: StudioTheme.artCoral,
+                               isSelected: category == item) {
+                        category = item
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+        }
+    }
+
+    private var gridScroll: some View {
+        ScrollView {
+            LazyVGrid(columns: Self.gridColumns, spacing: 16) {
+                ForEach(shownPages) { page in
+                    ColoringThumb(page: page,
+                                  isSelected: page.id == current.id,
+                                  onPick: onPick,
+                                  onDismiss: { dismiss() })
+                }
+            }
+            .padding(20)
+        }
+    }
+
+    private static let gridColumns = [
+        GridItem(.adaptive(minimum: 240), spacing: 16)
+    ]
+}
+
+/// One thumbnail tile, pulled out of the grid so the compiler
+/// type-checks a small expression instead of the whole sheet.
+private struct ColoringThumb: View {
+    let page: ColoringPage
+    let isSelected: Bool
+    let onPick: (ColoringPage) -> Void
+    let onDismiss: () -> Void
+
+    private var borderColor: Color {
+        isSelected ? StudioTheme.artCoral : StudioTheme.borderSoft
+    }
+
+    private var borderWidth: CGFloat {
+        isSelected ? 3.5 : 1.5
+    }
+
+    var body: some View {
+        Button {
+            onPick(page)
+            onDismiss()
+        } label: {
+            VStack(spacing: 8) {
+                SceneOutlineView(page: page)
+                    .frame(height: 170)
+                    .frame(maxWidth: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 18)
+                        .fill(Color.white))
+                    .overlay(RoundedRectangle(cornerRadius: 18)
+                        .strokeBorder(borderColor, lineWidth: borderWidth))
+                    .clipShape(RoundedRectangle(cornerRadius: 18))
+                Text("\(page.emoji) \(page.title)")
+                    .font(.system(.headline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(StudioTheme.inkPrimary)
+                    .lineLimit(1)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(page.title)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }

@@ -5,3 +5,5 @@ DerivedData/
 MarigoldStudio/Info.plist
 MarigoldStudio/Kokoro/
 Vendor/SherpaOnnx/Frameworks/
+build/
+*.log
